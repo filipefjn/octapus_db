@@ -123,6 +123,10 @@ pnpm tauri build   # empacota o app de produção
 cd src-tauri && cargo build && cargo clippy && cargo test
 ```
 
+No Linux, rode `bash scripts/prepare-appimage-tools.sh` antes do `pnpm tauri build`:
+ele tira do AppImage a `libwayland-client` do Ubuntu 22.04, que deixa a janela
+vazia em distros mais novas (o `release.yml` já faz isso no build da release).
+
 ## Lançar uma versão
 
 Cada versão é uma tag anotada `app-v<versão>` num commit da `main`. O push da tag

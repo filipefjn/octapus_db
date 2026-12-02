@@ -151,6 +151,12 @@ jobs:
             libdbus-1-dev \
             pkg-config
 
+      # Tira a libwayland-client do Ubuntu 22.04 do AppImage: em distros mais
+      # novas ela quebra o driver EGL do Mesa e a janela abre em cinza (Fedora 44).
+      - name: Preparar as ferramentas do AppImage (Linux)
+        if: runner.os == 'Linux'
+        run: bash scripts/prepare-appimage-tools.sh
+
       - name: Instalar Rust
         uses: dtolnay/rust-toolchain@stable
         with:
@@ -193,6 +199,36 @@ jobs:
           tagName: ${{ github.ref_name }}
           includeUpdaterJson: true
           args: ${{ matrix.args }}
+
+      # O passo acima depende de um detalhe interno do tauri-bundler: da 2.10
+      # em diante ele reescreve esse cache com o plugin embutido e o patch some
+      # sem aviso. Conferir o AppImage pronto transforma esse dia num build
+      # vermelho, em vez de uma release com a janela cinza de volta. Não é um
+      # teste de execução: só garante esta biblioteca fora do pacote.
+      - name: Conferir o AppImage (Linux)
+        if: runner.os == 'Linux'
+        shell: bash
+        env:
+          ARTIFACT_PATHS: ${{ steps.tauri.outputs.artifactPaths }}
+        run: |
+          set -euo pipefail
+          : "${ARTIFACT_PATHS:=[]}"
+          imagem="$(printf '%s' "$ARTIFACT_PATHS" | jq -r 'first(.[] | select(endswith(".AppImage"))) // empty')"
+          if [ -z "$imagem" ]; then
+            echo "::error::Nenhum AppImage em ARTIFACT_PATHS: $ARTIFACT_PATHS"
+            exit 1
+          fi
+          imagem="$(realpath "$imagem")"
+
+          cd "$(mktemp -d)"
+          "$imagem" --appimage-extract >/dev/null
+          empacotadas="$(find squashfs-root -path '*/usr/lib*' -name 'libwayland-client.so*' -print)"
+          if [ -n "$empacotadas" ]; then
+            echo "::error::O AppImage ainda leva a libwayland-client do Ubuntu 22.04 (janela cinza em distros novas):"
+            echo "$empacotadas"
+            exit 1
+          fi
+          echo "$(basename "$imagem"): sem a libwayland-client do host de build"
 
       # Os instaladores levam a versão no nome, então a URL muda a cada
       # release. Aqui sobe uma cópia de cada um com nome fixo, para a landing
