@@ -12,16 +12,12 @@ import { HugeiconsIcon } from '@hugeicons/react';
 import { Button } from '@/components/ui/button';
 import { ContentState } from '@/components/ui/content-state';
 import { Kbd } from '@/components/ui/kbd';
-import { Separator } from '@/components/ui/separator';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Tooltip } from '@/components/ui/tooltip/tooltip';
 import { OctapusAnimated } from '@/components/octapus-animated/octapus-animated';
 import { OctapusThinking } from '@/components/octapus-thinking/octapus-thinking';
-import {
-  TrafficLights,
-  WindowControls,
-} from '@/features/window-controls/window-controls';
-import { customTitlebar } from '@/lib/platform';
+import { TrafficLights } from '@/features/window-controls/window-controls';
+import { customTitlebar, deepContentDragRegion } from '@/lib/platform';
 import {
   useShortcutLabel,
   withShortcut,
@@ -79,7 +75,7 @@ export function AssistantPanel() {
       )}
     >
       <header
-        data-tauri-drag-region="deep"
+        data-tauri-drag-region={deepContentDragRegion}
         className="flex h-11 shrink-0 items-center gap-1 border-b border-line-subtle px-1.5"
       >
         {agentMode && customTitlebar === 'mac' && (
@@ -192,16 +188,6 @@ export function AssistantPanel() {
             <HugeiconsIcon icon={Cancel01Icon} />
           </Button>
         </Tooltip>
-
-        {agentMode && customTitlebar === 'linux' && (
-          <>
-            <Separator
-              orientation="vertical"
-              className="mx-1 h-[18px]! bg-line"
-            />
-            <WindowControls />
-          </>
-        )}
       </header>
 
       <div className="flex min-h-0 flex-1">

@@ -1,3 +1,4 @@
+import { contentDragRegion } from '@/lib/platform';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { ServerStack01Icon } from '@hugeicons/core-free-icons';
 import { memo } from 'react';
@@ -35,7 +36,7 @@ export const StatusBar = memo(() => {
 
   return (
     <footer
-      data-tauri-drag-region
+      data-tauri-drag-region={contentDragRegion}
       className="flex h-8 shrink-0 items-center gap-2 px-2.5 text-small text-fg-muted"
     >
       {showMascot &&

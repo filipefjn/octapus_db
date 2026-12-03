@@ -1,3 +1,4 @@
+import { contentDragRegion } from '@/lib/platform';
 import { useEffect } from 'react';
 import {
   ResizableHandle,
@@ -107,7 +108,7 @@ const App = () => {
             )}
           >
             <ResizablePanelGroup
-              data-tauri-drag-region
+              data-tauri-drag-region={contentDragRegion}
               direction="horizontal"
               className="min-h-0 w-full flex-1 gap-1 bg-bg p-2 pb-0 text-fg"
             >
@@ -164,7 +165,7 @@ const App = () => {
           {/* Modo agente: o assistente é a janela inteira */}
           {agentMode && (
             <div
-              data-tauri-drag-region
+              data-tauri-drag-region={contentDragRegion}
               className="h-screen w-full bg-bg p-2 text-fg"
             >
               <ErrorBoundary area="no assistente">

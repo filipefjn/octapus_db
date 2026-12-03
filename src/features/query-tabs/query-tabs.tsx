@@ -21,15 +21,13 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { ContentState } from '@/components/ui/content-state';
 import { Kbd } from '@/components/ui/kbd';
-import { Separator } from '@/components/ui/separator';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Tooltip } from '@/components/ui/tooltip/tooltip';
 import { DefinitionTab } from '@/features/definition-viewer/definition-tab';
 import { QueryEditorPanel } from '@/features/query-editor/query-editor-panel';
 import { TableBrowser } from '@/features/table-browser/table-browser';
-import { WindowControls } from '@/features/window-controls/window-controls';
 import { DB_TYPE_TEXT_COLOR } from '@/lib/db-defaults';
-import { customTitlebar } from '@/lib/platform';
+import { deepContentDragRegion } from '@/lib/platform';
 import {
   useShortcutLabel,
   withShortcut,
@@ -261,21 +259,7 @@ export const QueryTabs = memo(() => {
       />
     );
 
-    // Sem abas não há linha de abas: no Linux os controles ganham uma faixa
-    // própria, senão a janela ficaria sem como fechar/maximizar.
-    if (customTitlebar !== 'linux') return emptyState;
-
-    return (
-      <div className="flex h-full w-full flex-col gap-1.5">
-        <div
-          data-tauri-drag-region="deep"
-          className="flex h-9 shrink-0 items-center justify-end"
-        >
-          <WindowControls />
-        </div>
-        <div className="min-h-0 flex-1">{emptyState}</div>
-      </div>
-    );
+    return emptyState;
   }
 
   return (
@@ -288,7 +272,7 @@ export const QueryTabs = memo(() => {
           Estreita (container query), Assistente e Comandos ficam só com o
           ícone e as abas ganham o espaço. */}
       <div
-        data-tauri-drag-region="deep"
+        data-tauri-drag-region={deepContentDragRegion}
         className="@container flex h-[38px] shrink-0 items-center gap-1"
       >
         <TabsList
@@ -405,16 +389,6 @@ export const QueryTabs = memo(() => {
             {paletteKey && <Kbd className="@max-2xl:hidden">{paletteKey}</Kbd>}
           </Button>
         </Tooltip>
-
-        {customTitlebar === 'linux' && (
-          <>
-            <Separator
-              orientation="vertical"
-              className="mx-1 h-[18px]! bg-line"
-            />
-            <WindowControls />
-          </>
-        )}
       </div>
 
       {activeTab && (

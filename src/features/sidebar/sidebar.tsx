@@ -27,7 +27,7 @@ import { ServerForm } from '@/features/server-form/server-form';
 import { SettingsDialog } from '@/features/settings/settings-dialog';
 import { StructureEditor } from '@/features/structure-editor/structure-editor';
 import { TrafficLights } from '@/features/window-controls/window-controls';
-import { customTitlebar } from '@/lib/platform';
+import { customTitlebar, deepContentDragRegion } from '@/lib/platform';
 import { useShortcutLabel } from '@/lib/keybindings/use-shortcuts';
 import { useSidebar } from './use-sidebar';
 
@@ -56,7 +56,7 @@ export const Sidebar = memo(() => {
       {/* Também é a barra de título: arrastar move a janela, duplo clique
           maximiza. `deep` vale para os filhos; botões continuam clicáveis. */}
       <div
-        data-tauri-drag-region="deep"
+        data-tauri-drag-region={deepContentDragRegion}
         className="flex h-12 shrink-0 items-center gap-2.5 pr-2.5 pl-3.5"
       >
         {/* No macOS o semáforo ocupa o lugar da marca — os dois não cabem. */}

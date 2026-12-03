@@ -9,14 +9,9 @@ export const isLinux =
   /Linux/.test(navigator.platform || navigator.userAgent) &&
   !/Android/.test(navigator.userAgent);
 
-/**
- * Qual barra de título o front desenha. macOS: semáforo à esquerda, com a
- * barra nativa em Overlay (`tauri.macos.conf.json`). Linux: controles à
- * direita da linha de abas, janela sem decoração (`tauri.linux.conf.json`).
- * Windows segue com a barra do sistema.
- */
-export const customTitlebar: 'mac' | 'linux' | null = isMac
-  ? 'mac'
-  : isLinux
-    ? 'linux'
-    : null;
+/** Linux and Windows use native decorations; macOS keeps its overlay controls. */
+export const customTitlebar = isMac ? 'mac' : null;
+
+/** Omit drag attributes on Linux, where the native titlebar handles moving. */
+export const contentDragRegion = isLinux ? undefined : '';
+export const deepContentDragRegion = isLinux ? undefined : 'deep';
