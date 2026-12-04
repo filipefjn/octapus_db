@@ -222,6 +222,7 @@ jobs:
 
           cd "$(mktemp -d)"
           "$imagem" --appimage-extract >/dev/null
+          node "$GITHUB_WORKSPACE/scripts/check-appimage-icon.mjs" squashfs-root
           empacotadas="$(find squashfs-root -path '*/usr/lib*' -name 'libwayland-client.so*' -print)"
           if [ -n "$empacotadas" ]; then
             echo "::error::O AppImage ainda leva a libwayland-client do Ubuntu 22.04 (janela cinza em distros novas):"

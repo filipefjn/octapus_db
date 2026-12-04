@@ -30,11 +30,9 @@ export const SCRIM_MOTION = [
   'duration-180 data-[state=closed]:duration-120',
 ].join(' ');
 
-/** Diálogo e paleta: sobem 8 px e crescem de 98%. */
+/** Keep modal text out of transformed layers, including after entry finishes. */
 export const DIALOG_MOTION = [
-  'data-[state=open]:animate-in data-[state=closed]:animate-out',
-  'data-[state=open]:fade-in-0 data-[state=closed]:fade-out-0',
-  'data-[state=open]:zoom-in-98 data-[state=closed]:zoom-out-98',
-  'data-[state=open]:slide-in-from-bottom-2',
-  'duration-240 ease-out data-[state=closed]:duration-120 data-[state=closed]:ease-in',
+  'data-[state=open]:animate-[dialog-fade-in_180ms_ease-out]',
+  'data-[state=closed]:animate-[dialog-fade-out_120ms_ease-in]',
+  'motion-reduce:animate-none',
 ].join(' ');
