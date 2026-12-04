@@ -1,3 +1,5 @@
+import { nativeMessage } from '@/i18n/native-messages';
+import { t, useLocale } from '@/i18n';
 import { Spinner } from '@/components/ui/spinner';
 import { cn } from '@/lib/utils';
 
@@ -16,10 +18,11 @@ export function CommandPreview({
   error,
   isLoading,
 }: CommandPreviewProps) {
+  useLocale();
   return (
     <div className="flex flex-col gap-1.5">
       <div className="flex h-4 items-center gap-2 text-small font-medium text-fg-muted">
-        Comando
+        {t('backup.command')}
         {isLoading && <Spinner className="size-3 text-fg-subtle" />}
       </div>
       <pre
@@ -28,7 +31,12 @@ export function CommandPreview({
           error ? 'text-danger' : 'text-fg-muted',
         )}
       >
-        {error ?? command ?? ' '}
+        {error ??
+          command
+            ?.split('\n')
+            .map(line => nativeMessage(line))
+            .join('\n') ??
+          ' '}
       </pre>
     </div>
   );

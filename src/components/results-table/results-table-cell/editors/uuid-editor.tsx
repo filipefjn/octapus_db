@@ -1,3 +1,4 @@
+import { t, useLocale } from '@/i18n';
 import { memo, useEffect, useId, useState } from 'react';
 import { EditorFooter } from './editor-footer';
 
@@ -17,6 +18,7 @@ export const UuidEditor = memo(function UuidEditor({
   onCancel,
   onSetNull,
 }: UuidEditorProps) {
+  useLocale();
   const [editValue, setEditValue] = useState(value);
   const fieldId = useId();
   const [error, setError] = useState<string | null>(null);
@@ -27,7 +29,7 @@ export const UuidEditor = memo(function UuidEditor({
 
   const validate = (v: string): boolean => {
     if (!UUID_REGEX.test(v.trim())) {
-      setError('UUID inválido');
+      setError(t('results-table.invalid_uuid'));
       return false;
     }
     setError(null);
@@ -52,7 +54,7 @@ export const UuidEditor = memo(function UuidEditor({
         htmlFor={fieldId}
         className="font-display text-section font-semibold text-fg-subtle"
       >
-        Editar UUID
+        {t('results-table.edit_uuid')}
       </label>
       <input
         id={fieldId}

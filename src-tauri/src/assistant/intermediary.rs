@@ -60,7 +60,7 @@ impl TurnJournal for Intermediary<'_> {
     async fn record_attempt(&self, _: &str, _: &AttemptRequest, _: &Generation) -> Result<()> {
         Err(Error::UnsupportedType(
             "the assistant API only records the attempts it generates".into(),
-        ))
+        ).localized("The assistant API only records the attempts it generates".to_string(), "A API do assistente só registra as tentativas que ela gera".to_string()))
     }
 
     async fn report_outcome(&self, attempt_id: &str, outcome: &AttemptOutcome) -> Result<()> {

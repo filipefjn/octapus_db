@@ -5,6 +5,9 @@ use crate::assistant::AssistantError;
 #[derive(Debug)]
 #[allow(dead_code)]
 pub enum Error {
+    /// Application-owned presentation text. The source remains unchanged for
+    /// diagnostics, assistant validation, and database error classification.
+    Localized { source: Box<Error>, english: String, portuguese: String },
     // Storage errors (local SQLite)
     Storage(String),
 
@@ -76,6 +79,7 @@ pub enum Error {
 impl fmt::Display for Error {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
+            Self::Localized { source, .. } => source.fmt(f),
             Self::Storage(msg) => write!(f, "Storage error: {msg}"),
             Self::Connection(msg) => write!(f, "Connection error: {msg}"),
             Self::PoolExhausted => write!(f, "Connection pool exhausted"),
@@ -188,16 +192,61 @@ impl serde::Serialize for Error {
     {
         use serde::ser::SerializeStruct;
 
-        let mut state = serializer.serialize_struct("Error", 2)?;
+        let localized = self.localized_messages();
+        let mut fields = 2;
+        if localized.is_some() { fields = 3; }
+        let mut state = serializer.serialize_struct("Error", fields)?;
         state.serialize_field("code", &self.code())?;
         state.serialize_field("message", &self.to_string())?;
+        if let Some(messages) = localized { state.serialize_field("localizedMessages", &messages)?; }
         state.end()
     }
 }
 
 impl Error {
+    pub fn localized(self, english: String, portuguese: String) -> Self {
+        Self::Localized { source: Box::new(self), english, portuguese }
+    }
+
+    pub fn localized_messages(&self) -> Option<std::collections::HashMap<String, String>> {
+        // Driver diagnostics remain verbatim. Only application-owned wrappers
+        // are localized; query/connection titles are already supplied by the UI.
+        let diagnostic = match self {
+            Self::Query(message) | Self::Connection(message)
+            | Self::DbQuery { message, .. } | Self::MongoQuery { message, .. } => {
+                Some((message.clone(), message.clone()))
+            }
+            Self::RedisQuery { code, message } => {
+                let detail = format!("{code} {message}");
+                Some((detail.clone(), detail))
+            }
+            Self::Storage(message) => Some((format!("Local storage error: {message}"), format!("Erro no armazenamento local: {message}"))),
+            Self::UnsupportedDatabase(name) => Some((format!("Unsupported database: {name}"), format!("Banco de dados não suportado: {name}"))),
+            Self::UnsupportedType(name) => Some((format!("Unsupported type: {name}"), format!("Tipo não suportado: {name}"))),
+            _ => None,
+        };
+        if let Some((english, portuguese)) = diagnostic {
+            return Some(std::collections::HashMap::from([("en".into(), english), ("pt-BR".into(), portuguese)]));
+        }
+        let (english, portuguese) = match self {
+            Self::Localized { english, portuguese, .. } => (english.as_str(), portuguese.as_str()),
+            Self::PoolExhausted => ("No connections available right now", "Sem conexões livres no momento"),
+            Self::ConnectionTimeout => ("Connection timed out", "A conexão excedeu o tempo limite"),
+            Self::Cancelled => ("Operation canceled", "Operação cancelada"),
+            Self::AssistantNotConfigured => ("Assistant is not configured", "O assistente não está configurado"),
+            _ => return None,
+        };
+        Some(std::collections::HashMap::from([("en".into(), english.into()), ("pt-BR".into(), portuguese.into())]))
+    }
+
+    pub fn source_error(&self) -> &Self {
+        if let Self::Localized { source, .. } = self { return source.source_error(); }
+        self
+    }
+
     pub fn code(&self) -> &'static str {
         match self {
+            Self::Localized { source, .. } => source.code(),
             Self::Storage(_) => "STORAGE_ERROR",
             Self::Connection(_) => "CONNECTION_ERROR",
             Self::PoolExhausted => "POOL_EXHAUSTED",
@@ -237,8 +286,24 @@ mod tests {
             serde_json::json!({
                 "code": "QUERY_ERROR",
                 "message": "Query error: relation \"x\" does not exist",
+                "localizedMessages": {
+                    "en": "relation \"x\" does not exist",
+                    "pt-BR": "relation \"x\" does not exist"
+                },
             })
         );
+    }
+
+    #[test]
+    fn localization_preserves_source_and_code() {
+        let error = Error::InvalidQuery("Empty query".into())
+            .localized("Query is empty".into(), "A consulta está vazia".into());
+        assert_eq!(error.to_string(), "Invalid query: Empty query");
+        assert_eq!(error.code(), "INVALID_QUERY");
+        assert!(matches!(error.source_error(), Error::InvalidQuery(_)));
+        let json = serde_json::to_value(error).unwrap();
+        assert_eq!(json["localizedMessages"]["en"], "Query is empty");
+        assert_eq!(json["localizedMessages"]["pt-BR"], "A consulta está vazia");
     }
 
     #[test]

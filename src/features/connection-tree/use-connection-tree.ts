@@ -1,3 +1,6 @@
+import { localizedNotice } from '@/i18n/notification';
+import { useLocalizedMemo } from '@/i18n/use-localized-memo';
+import { t, useLocale, getLocale } from '@/i18n';
 import {
   Add01Icon,
   AiChat02Icon,
@@ -18,7 +21,7 @@ import {
 } from '@hugeicons/core-free-icons';
 import { useQueries, type UseQueryResult } from '@tanstack/react-query';
 import { writeText } from '@tauri-apps/plugin-clipboard-manager';
-import { useMemo, useRef } from 'react';
+import { useRef } from 'react';
 import toast from 'react-hot-toast';
 import { getCapabilities } from '@/api/connection';
 import {
@@ -128,18 +131,61 @@ const schemaKey = (ref: NodeRef) =>
 
 /** Nome de cada pasta de objetos e o texto do filtro dela */
 const FOLDERS: Record<CatalogObjectKind, { label: string; filter: string }> = {
-  view: { label: 'Views', filter: 'Filtrar views' },
-  materializedView: {
-    label: 'Views materializadas',
-    filter: 'Filtrar views materializadas',
+  view: {
+    get label() {
+      return t('connection-tree.views');
+    },
+    get filter() {
+      return t('connection-tree.filter_views');
+    },
   },
-  index: { label: 'Índices', filter: 'Filtrar índices' },
-  function: { label: 'Funções', filter: 'Filtrar funções' },
-  sequence: { label: 'Sequences', filter: 'Filtrar sequences' },
-  trigger: { label: 'Triggers', filter: 'Filtrar triggers' },
+  materializedView: {
+    get label() {
+      return t('connection-tree.materialized_views');
+    },
+    get filter() {
+      return t('connection-tree.filter_materialized_views');
+    },
+  },
+  index: {
+    get label() {
+      return t('connection-tree.indexes');
+    },
+    get filter() {
+      return t('connection-tree.filter_indexes');
+    },
+  },
+  function: {
+    get label() {
+      return t('connection-tree.functions');
+    },
+    get filter() {
+      return t('connection-tree.filter_functions');
+    },
+  },
+  sequence: {
+    get label() {
+      return t('connection-tree.sequences');
+    },
+    get filter() {
+      return t('connection-tree.filter_sequences');
+    },
+  },
+  trigger: {
+    get label() {
+      return t('connection-tree.triggers');
+    },
+    get filter() {
+      return t('connection-tree.filter_triggers');
+    },
+  },
   foreignKey: {
-    label: 'Chaves estrangeiras',
-    filter: 'Filtrar chaves estrangeiras',
+    get label() {
+      return t('connection-tree.foreign_keys');
+    },
+    get filter() {
+      return t('connection-tree.filter_foreign_keys');
+    },
   },
 };
 
@@ -153,13 +199,27 @@ const COUNTED_FOLDERS: ReadonlySet<CatalogObjectKind> =
 
 /** O que a pasta aberta e vazia diz */
 const EMPTY_FOLDER: Record<CatalogObjectKind, string> = {
-  view: 'Nenhuma view',
-  materializedView: 'Nenhuma view materializada',
-  index: 'Nenhum índice',
-  function: 'Nenhuma função',
-  sequence: 'Nenhuma sequence',
-  trigger: 'Nenhum trigger',
-  foreignKey: 'Nenhuma chave estrangeira',
+  get view() {
+    return t('connection-tree.no_views');
+  },
+  get materializedView() {
+    return t('connection-tree.no_materialized_views');
+  },
+  get index() {
+    return t('connection-tree.no_indexes');
+  },
+  get function() {
+    return t('connection-tree.no_functions');
+  },
+  get sequence() {
+    return t('connection-tree.no_sequences');
+  },
+  get trigger() {
+    return t('connection-tree.no_triggers');
+  },
+  get foreignKey() {
+    return t('connection-tree.no_foreign_keys');
+  },
 };
 
 /** Relações com índices próprios (pasta Índices dentro delas) */
@@ -198,10 +258,16 @@ const tablesFolderId = (
   });
 
 const FUNCTION_KINDS = {
-  function: 'função',
+  get function() {
+    return t('connection-tree.function');
+  },
   procedure: 'procedure',
-  aggregate: 'agregada',
-  window: 'janela',
+  get aggregate() {
+    return t('connection-tree.aggregate');
+  },
+  get window() {
+    return t('connection-tree.window');
+  },
 } as const;
 
 const isViewKind = (kind: CatalogNodeKind | undefined) =>
@@ -284,8 +350,12 @@ function indexLabel(
   inRelation: boolean,
 ) {
   const columns = `(${index.columns.join(', ')})`;
-  const role = index.primary ? ' · primário' : index.unique ? ' · único' : '';
-  const partial = index.predicate ? ' · parcial' : '';
+  const role = index.primary
+    ? t('connection-tree.primary')
+    : index.unique
+      ? t('connection-tree.unique')
+      : '';
+  const partial = index.predicate ? t('connection-tree.partial') : '';
   return `${inRelation ? columns : `${index.table} ${columns}`} · ${index.method}${role}${partial}`;
 }
 
@@ -313,6 +383,7 @@ export const useConnectionTree = ({
   onEditServer,
   onCreateServer,
 }: ConnectionTreeProps) => {
+  useLocale();
   useCatalogEvents();
 
   const serversQuery = useServers();
@@ -348,17 +419,20 @@ export const useConnectionTree = ({
   // campo a cada letra digitada.
   const lastPages = useRef(new Map<string, CatalogPage<unknown>>());
 
-  const servers = useMemo(() => serversQuery.data ?? [], [serversQuery.data]);
+  const servers = useLocalizedMemo(
+    () => serversQuery.data ?? [],
+    [serversQuery.data],
+  );
   /** O "Editar servidor" dos detalhes de um erro de conexão */
   const editServer = (serverId: number) => {
     const server = servers.find(item => item.id === serverId);
     return server ? () => onEditServer(server) : undefined;
   };
-  const serverIds = useMemo(
+  const serverIds = useLocalizedMemo(
     () => new Set(servers.map(server => server.id)),
     [servers],
   );
-  const catalogServerIds = useMemo(
+  const catalogServerIds = useLocalizedMemo(
     () =>
       new Set(
         servers
@@ -367,11 +441,11 @@ export const useConnectionTree = ({
       ),
     [servers, capsByType],
   );
-  const dbTypes = useMemo(
+  const dbTypes = useLocalizedMemo(
     () => new Map(servers.map(server => [server.id, server.dbType])),
     [servers],
   );
-  const flatServerIds = useMemo(
+  const flatServerIds = useLocalizedMemo(
     () =>
       new Set(
         servers
@@ -382,11 +456,11 @@ export const useConnectionTree = ({
   );
 
   // Decode the expansion set into the entities whose children must be fetched.
-  const expandedRefs = useMemo(
+  const expandedRefs = useLocalizedMemo(
     () => Array.from(expanded).map(decodeNodeId),
     [expanded],
   );
-  const expandedServerIds = useMemo(
+  const expandedServerIds = useLocalizedMemo(
     () =>
       expandedRefs
         .filter(
@@ -395,7 +469,7 @@ export const useConnectionTree = ({
         .map(ref => ref.serverId),
     [expandedRefs, serverIds],
   );
-  const expandedDbRefs = useMemo(
+  const expandedDbRefs = useLocalizedMemo(
     () =>
       expandedRefs.filter(
         ref => nodeKind(ref) === 'database' && serverIds.has(ref.serverId),
@@ -405,7 +479,7 @@ export const useConnectionTree = ({
   // Estrutura inteira (Redis) só com as capabilities já em mãos: enquanto
   // carregam, um Postgres pareceria "sem catálogo" e pediria a estrutura
   // inteira — o que derrubava servidores com milhares de schemas
-  const legacyServerIds = useMemo(
+  const legacyServerIds = useLocalizedMemo(
     () =>
       new Set(
         servers
@@ -417,11 +491,11 @@ export const useConnectionTree = ({
       ),
     [servers, capsByType],
   );
-  const legacyDbRefs = useMemo(
+  const legacyDbRefs = useLocalizedMemo(
     () => expandedDbRefs.filter(ref => legacyServerIds.has(ref.serverId)),
     [expandedDbRefs, legacyServerIds],
   );
-  const catalogDbRefs = useMemo(
+  const catalogDbRefs = useLocalizedMemo(
     () =>
       expandedDbRefs.filter(
         ref =>
@@ -430,13 +504,13 @@ export const useConnectionTree = ({
       ),
     [expandedDbRefs, catalogServerIds, flatServerIds],
   );
-  const flatDbRefs = useMemo(
+  const flatDbRefs = useLocalizedMemo(
     () => expandedDbRefs.filter(ref => flatServerIds.has(ref.serverId)),
     [expandedDbRefs, flatServerIds],
   );
   // Só schemas visíveis: um schema continua no conjunto expandido quando o
   // database fecha, e não vale ir ao backend por ele
-  const catalogSchemaRefs = useMemo(
+  const catalogSchemaRefs = useLocalizedMemo(
     () =>
       expandedRefs.filter(
         ref =>
@@ -448,7 +522,7 @@ export const useConnectionTree = ({
       ),
     [expandedRefs, catalogServerIds, expanded],
   );
-  const expandedTableRefs = useMemo(
+  const expandedTableRefs = useLocalizedMemo(
     () =>
       expandedRefs.filter(
         ref => nodeKind(ref) === 'table' && serverIds.has(ref.serverId),
@@ -457,7 +531,7 @@ export const useConnectionTree = ({
   );
 
   // Tamanho só da tabela aberta (de um banco com catálogo), sob demanda
-  const openRef = useMemo(() => {
+  const openRef = useLocalizedMemo(() => {
     if (!activeTabId) return null;
     const ref = decodeNodeId(activeTabId);
     return nodeKind(ref) === 'table' && catalogServerIds.has(ref.serverId)
@@ -500,7 +574,7 @@ export const useConnectionTree = ({
     })),
   });
 
-  const catalogStatusRefs = useMemo(
+  const catalogStatusRefs = useLocalizedMemo(
     () => [...catalogDbRefs, ...flatDbRefs],
     [catalogDbRefs, flatDbRefs],
   );
@@ -923,14 +997,14 @@ export const useConnectionTree = ({
       ...(isTable
         ? [
             {
-              label: 'Nova coluna',
+              label: t('connection-tree.new_column'),
               icon: ColumnInsertIcon,
               separated: true,
               onSelect: () =>
                 openStructureDialog({ kind: 'addColumn', target, table }),
             },
             {
-              label: 'Renomear',
+              label: t('connection-tree.rename'),
               icon: PencilEdit02Icon,
               onSelect: () =>
                 openStructureDialog({ kind: 'renameTable', target, table }),
@@ -938,7 +1012,9 @@ export const useConnectionTree = ({
           ]
         : []),
       {
-        label: isView ? 'Excluir view' : 'Excluir tabela',
+        label: isView
+          ? t('connection-tree.drop_view')
+          : t('connection-tree.drop_table'),
         icon: Delete02Icon,
         danger: true,
         separated: true,
@@ -968,7 +1044,7 @@ export const useConnectionTree = ({
     capsOf(serverId)?.supportsBackup
       ? [
           {
-            label: 'Fazer backup…',
+            label: t('connection-tree.back_up'),
             icon: DatabaseExportIcon,
             separated: true,
             onSelect: () =>
@@ -983,7 +1059,7 @@ export const useConnectionTree = ({
     database: string,
     base: string | null,
   ): NodeRowAction => ({
-    label: 'Comparar schemas',
+    label: t('connection-tree.compare_schemas'),
     icon: GitCompareIcon,
     onSelect: () =>
       openStructureDialog({ kind: 'compareSchemas', serverId, database, base }),
@@ -998,7 +1074,7 @@ export const useConnectionTree = ({
     assistantStatus?.configured && capsOf(serverId)?.supportsAssistant
       ? [
           {
-            label: 'Perguntar ao assistente',
+            label: t('connection-tree.ask_the_assistant'),
             icon: AiChat02Icon,
             onSelect: () => openAssistant({ serverId, database, schema }),
           },
@@ -1020,7 +1096,7 @@ export const useConnectionTree = ({
   };
 
   const definitionAction = (onSelect: () => void): NodeRowAction => ({
-    label: 'Ver definição',
+    label: t('connection-tree.view_definition'),
     icon: SourceCodeIcon,
     onSelect,
   });
@@ -1061,7 +1137,7 @@ export const useConnectionTree = ({
       const refSchema =
         object.refSchema === FLAT_SCHEMA ? null : object.refSchema;
       actions.unshift({
-        label: 'Abrir tabela referenciada',
+        label: t('connection-tree.open_referenced_table'),
         icon: Table01Icon,
         onSelect: () =>
           openTable(serverId, database, refSchema, object.refTable),
@@ -1168,7 +1244,7 @@ export const useConnectionTree = ({
       table === null && schema !== null
         ? [
             {
-              label: 'Atualizar',
+              label: t('connection-tree.refresh'),
               icon: RefreshIcon,
               onSelect: () => void refreshSchema(serverId, database, schema),
             },
@@ -1238,7 +1314,7 @@ export const useConnectionTree = ({
       folderNodeId,
       level,
       'tables',
-      isMongo ? 'Coleções' : 'Tabelas',
+      isMongo ? t('connection-tree.collections') : t('connection-tree.tables'),
       count,
       relations?.isFetching ?? false,
     );
@@ -1247,7 +1323,9 @@ export const useConnectionTree = ({
       folderNodeId,
       level + 1,
       relations,
-      isMongo ? 'Filtrar coleções' : 'Filtrar tabelas',
+      isMongo
+        ? t('connection-tree.filter_collections')
+        : t('connection-tree.filter_tables'),
       relation =>
         pushTable(
           serverId,
@@ -1327,13 +1405,13 @@ export const useConnectionTree = ({
         },
         actions: [
           {
-            label: 'Atualizar',
+            label: t('connection-tree.refresh'),
             icon: RefreshIcon,
             onSelect: () =>
               void refreshTable(serverId, database, schema, table),
           },
           {
-            label: 'Nova aba',
+            label: t('connection-tree.new_tab'),
             icon: Add01Icon,
             onSelect: () =>
               openQueryTab({
@@ -1404,7 +1482,9 @@ export const useConnectionTree = ({
       columnsFolderId,
       level + 1,
       'columns',
-      dbTypes.get(serverId) === 'mongodb' ? 'Campos' : 'Colunas',
+      dbTypes.get(serverId) === 'mongodb'
+        ? t('connection-tree.fields')
+        : t('connection-tree.columns'),
       colQuery?.data?.length ?? null,
       colQuery?.isFetching ?? false,
     );
@@ -1427,7 +1507,7 @@ export const useConnectionTree = ({
       partitionsFolderId,
       level + 1,
       'partitions',
-      'Partições',
+      t('connection-tree.partitions'),
       !partitionsFilter && partitions?.data ? partitions.data.total : null,
       partitions?.isFetching ?? false,
     );
@@ -1436,7 +1516,7 @@ export const useConnectionTree = ({
       partitionsFolderId,
       level + 2,
       partitions,
-      'Filtrar partições',
+      t('connection-tree.filter_partitions'),
       node =>
         pushTable(
           serverId,
@@ -1482,7 +1562,7 @@ export const useConnectionTree = ({
           actions: target
             ? [
                 {
-                  label: 'Editar coluna',
+                  label: t('connection-tree.edit_column'),
                   icon: PencilEdit02Icon,
                   onSelect: () =>
                     openStructureDialog({
@@ -1493,7 +1573,7 @@ export const useConnectionTree = ({
                     }),
                 },
                 {
-                  label: 'Excluir coluna',
+                  label: t('connection-tree.drop_column'),
                   icon: Delete02Icon,
                   danger: true,
                   separated: true,
@@ -1520,12 +1600,12 @@ export const useConnectionTree = ({
     const target = structureTarget(serverId, database, schema);
     return [
       {
-        label: 'Atualizar',
+        label: t('connection-tree.refresh'),
         icon: RefreshIcon,
         onSelect: () => void refreshSchema(serverId, database, schema),
       },
       {
-        label: 'Nova aba',
+        label: t('connection-tree.new_tab'),
         icon: Add01Icon,
         onSelect: () =>
           openQueryTab({ serverId, database, schema, title: schema }),
@@ -1534,7 +1614,7 @@ export const useConnectionTree = ({
       ...(target
         ? [
             {
-              label: 'Nova tabela',
+              label: t('connection-tree.new_table'),
               icon: Table01Icon,
               separated: true,
               onSelect: () =>
@@ -1592,7 +1672,9 @@ export const useConnectionTree = ({
     // A sincronização falhou antes de qualquer schema chegar: sem lista,
     // o erro é o que há para mostrar
     const page = children?.data;
-    const syncError = status?.data?.error;
+    const syncError =
+      status?.data?.errorLocalizedMessages?.[getLocale()] ??
+      status?.data?.error;
     if (syncError && !page?.total && !status?.data?.stats.schemas) {
       rows.push({
         variant: 'error',
@@ -1630,8 +1712,12 @@ export const useConnectionTree = ({
       return;
     }
 
-    pushWindowed(dbNodeId, 2, children, 'Filtrar schemas', node =>
-      pushCatalogSchema(serverId, database, node, 2, true),
+    pushWindowed(
+      dbNodeId,
+      2,
+      children,
+      t('connection-tree.filter_schemas'),
+      node => pushCatalogSchema(serverId, database, node, 2, true),
     );
   };
 
@@ -1666,8 +1752,12 @@ export const useConnectionTree = ({
 
     if (!isGroupExpanded) return;
     // Dentro do grupo a diferença já está no próprio grupo: sem aviso por schema
-    pushWindowed(groupNodeId, 3, schemas, 'Filtrar schemas', node =>
-      pushCatalogSchema(serverId, database, node, 3, false),
+    pushWindowed(
+      groupNodeId,
+      3,
+      schemas,
+      t('connection-tree.filter_schemas'),
+      node => pushCatalogSchema(serverId, database, node, 3, false),
     );
   };
 
@@ -1727,9 +1817,15 @@ export const useConnectionTree = ({
     try {
       const data = await diagnostics.mutateAsync({ serverId, database });
       await writeText(formatCatalogDiagnostics(data, dbType));
-      toast.success('Diagnóstico copiado.');
+      toast.success(
+        localizedNotice(() => t('connection-tree.diagnostics_copied')),
+      );
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : String(error));
+      toast.error(
+        localizedNotice(() =>
+          error instanceof Error ? error.message : String(error),
+        ),
+      );
     }
   };
 
@@ -1753,7 +1849,9 @@ export const useConnectionTree = ({
       ...(!isFlatCatalog(caps) && (repeats || grouped)
         ? [
             {
-              label: grouped ? 'Lista simples' : 'Agrupar por formato',
+              label: grouped
+                ? t('connection-tree.flat_list')
+                : t('connection-tree.group_by_structure'),
               icon: grouped ? ListViewIcon : LayoutGridIcon,
               onSelect: () => toggleShapeGrouping(dbNodeId),
             },
@@ -1766,7 +1864,7 @@ export const useConnectionTree = ({
       ...(caps?.supportsBackup
         ? [
             {
-              label: 'Restaurar backup…',
+              label: t('connection-tree.restore_backup'),
               icon: DatabaseImportIcon,
               onSelect: () =>
                 openBackupDialog({ kind: 'restore', serverId, database }),
@@ -1776,7 +1874,7 @@ export const useConnectionTree = ({
       ...(flatTarget
         ? [
             {
-              label: 'Nova tabela',
+              label: t('connection-tree.new_table'),
               icon: Table01Icon,
               onSelect: () =>
                 openStructureDialog({
@@ -1787,7 +1885,7 @@ export const useConnectionTree = ({
           ]
         : []),
       {
-        label: 'Copiar diagnóstico',
+        label: t('connection-tree.copy_diagnostics'),
         icon: Stethoscope02Icon,
         onSelect: () => void copyDiagnostics(serverId, database, dbType),
       },
@@ -1827,17 +1925,17 @@ export const useConnectionTree = ({
         onClick: () => toggleNode(serverNodeId),
         actions: [
           {
-            label: 'Atualizar',
+            label: t('connection-tree.refresh'),
             icon: RefreshIcon,
             onSelect: () => void refreshServer(server.id),
           },
           {
-            label: 'Editar',
+            label: t('connection-tree.edit'),
             icon: Edit01Icon,
             onSelect: () => onEditServer(server),
           },
           {
-            label: 'Nova aba',
+            label: t('connection-tree.new_tab'),
             icon: Add01Icon,
             onSelect: () =>
               openQueryTab({
@@ -1847,7 +1945,7 @@ export const useConnectionTree = ({
               }),
           },
           {
-            label: 'Mover para grupo…',
+            label: t('connection-tree.move_to_group'),
             icon: FolderTransferIcon,
             onSelect: () => openGroupDialog({ kind: 'move', server }),
           },
@@ -1878,136 +1976,151 @@ export const useConnectionTree = ({
 
     // Um database por tenant: milhares de databases ganham filtro e janela
     const page = localPage(serverNodeId, databases, db => db.name);
-    pushPage(serverNodeId, 1, page, false, 'Filtrar databases', db => {
-      const dbNodeId = encodeNodeId({ serverId: server.id, database: db.name });
-      const isDbExpanded = expanded.has(dbNodeId);
-      const key = `${server.id}|${db.name}`;
-      const structureQuery = structureByKey.get(key);
-      const catalogStatus = statusByKey.get(key);
-      const childList = dbChildrenByKey.get(key);
-      const shapes = shapesByKey.get(key);
-      // Agrupado não há lista: a contagem vem do estado do catálogo
-      const childTotal =
-        childList?.data?.total ??
-        (shapes?.data?.length ? catalogStatus?.data?.stats.schemas : undefined);
-
-      rows.push({
-        variant: 'node',
-        id: dbNodeId,
-        props: {
-          level: 1,
-          kind: 'database',
-          name: db.name,
-          // Com catálogo: quantos schemas, ou relações quando não há schema
-          // (o filtro aparece acima de 50)
-          subLabel:
-            withCatalog && isDbExpanded && childTotal && !filters.get(dbNodeId)
-              ? formatCount(childTotal)
-              : undefined,
-          hasChildren: true,
-          isExpanded: isDbExpanded,
-          // Com catálogo, gira também durante a revalidação em segundo plano
-          isLoading:
-            isDbExpanded &&
-            (withCatalog
-              ? (catalogStatus?.data?.syncing ??
-                  catalogStatus?.isFetching ??
-                  false) ||
-                (childList?.isFetching ?? false) ||
-                (shapes?.isFetching ?? false)
-              : (structureQuery?.isFetching ?? false)),
-          onClick: () => toggleNode(dbNodeId),
-          actions: [
-            {
-              label: 'Atualizar',
-              icon: RefreshIcon,
-              onSelect: () => void refreshDatabase(server.id, db.name),
-            },
-            {
-              label: 'Nova aba',
-              icon: Add01Icon,
-              onSelect: () =>
-                openQueryTab({ serverId: server.id, database: db.name }),
-            },
-            ...assistantAction(server.id, db.name, null),
-            ...(withCatalog
-              ? catalogActions(
-                  server.id,
-                  db.name,
-                  server.dbType,
-                  catalogStatus?.data,
-                )
-              : []),
-          ],
-        },
-      });
-
-      if (!isDbExpanded) return;
-
-      if (withCatalog) {
-        pushCatalogDatabase(server.id, db.name, server.dbType);
-        return;
-      }
-
-      if (structureQuery?.isError) {
-        rows.push({
-          variant: 'error',
-          id: `${dbNodeId}|err`,
-          level: 2,
-          message: structureQuery.error.message,
-          error: structureQuery.error,
-          onRetry: () => void structureQuery.refetch(),
-          onEdit: () => onEditServer(server),
+    pushPage(
+      serverNodeId,
+      1,
+      page,
+      false,
+      t('connection-tree.filter_databases'),
+      db => {
+        const dbNodeId = encodeNodeId({
+          serverId: server.id,
+          database: db.name,
         });
-        return;
-      }
+        const isDbExpanded = expanded.has(dbNodeId);
+        const key = `${server.id}|${db.name}`;
+        const structureQuery = structureByKey.get(key);
+        const catalogStatus = statusByKey.get(key);
+        const childList = dbChildrenByKey.get(key);
+        const shapes = shapesByKey.get(key);
+        // Agrupado não há lista: a contagem vem do estado do catálogo
+        const childTotal =
+          childList?.data?.total ??
+          (shapes?.data?.length
+            ? catalogStatus?.data?.stats.schemas
+            : undefined);
 
-      const structure = structureQuery?.data;
-      if (!structure) return;
+        rows.push({
+          variant: 'node',
+          id: dbNodeId,
+          props: {
+            level: 1,
+            kind: 'database',
+            name: db.name,
+            // Com catálogo: quantos schemas, ou relações quando não há schema
+            // (o filtro aparece acima de 50)
+            subLabel:
+              withCatalog &&
+              isDbExpanded &&
+              childTotal &&
+              !filters.get(dbNodeId)
+                ? formatCount(childTotal)
+                : undefined,
+            hasChildren: true,
+            isExpanded: isDbExpanded,
+            // Com catálogo, gira também durante a revalidação em segundo plano
+            isLoading:
+              isDbExpanded &&
+              (withCatalog
+                ? (catalogStatus?.data?.syncing ??
+                    catalogStatus?.isFetching ??
+                    false) ||
+                  (childList?.isFetching ?? false) ||
+                  (shapes?.isFetching ?? false)
+                : (structureQuery?.isFetching ?? false)),
+            onClick: () => toggleNode(dbNodeId),
+            actions: [
+              {
+                label: t('connection-tree.refresh'),
+                icon: RefreshIcon,
+                onSelect: () => void refreshDatabase(server.id, db.name),
+              },
+              {
+                label: t('connection-tree.new_tab'),
+                icon: Add01Icon,
+                onSelect: () =>
+                  openQueryTab({ serverId: server.id, database: db.name }),
+              },
+              ...assistantAction(server.id, db.name, null),
+              ...(withCatalog
+                ? catalogActions(
+                    server.id,
+                    db.name,
+                    server.dbType,
+                    catalogStatus?.data,
+                  )
+                : []),
+            ],
+          },
+        });
 
-      if (hasSchemas) {
-        for (const schema of structure.schemas) {
-          const schemaNodeId = encodeNodeId({
-            serverId: server.id,
-            database: db.name,
-            schema: schema.name,
-          });
-          const isSchemaExpanded = expanded.has(schemaNodeId);
+        if (!isDbExpanded) return;
 
+        if (withCatalog) {
+          pushCatalogDatabase(server.id, db.name, server.dbType);
+          return;
+        }
+
+        if (structureQuery?.isError) {
           rows.push({
-            variant: 'node',
-            id: schemaNodeId,
-            props: {
-              level: 2,
-              kind: 'schema',
-              name: schema.name,
-              subLabel: String(schema.tables.length),
-              hasChildren: schema.tables.length > 0,
-              isExpanded: isSchemaExpanded,
-              onClick: () => toggleNode(schemaNodeId),
-              actions: schemaActions(server.id, db.name, schema.name),
-            },
+            variant: 'error',
+            id: `${dbNodeId}|err`,
+            level: 2,
+            message: structureQuery.error.message,
+            error: structureQuery.error,
+            onRetry: () => void structureQuery.refetch(),
+            onEdit: () => onEditServer(server),
           });
+          return;
+        }
 
-          if (!isSchemaExpanded) continue;
+        const structure = structureQuery?.data;
+        if (!structure) return;
 
-          for (const table of schema.tables) {
-            pushTable(
-              server.id,
-              db.name,
-              schema.name,
-              table.name,
-              table.sizeBytes,
-              3,
-            );
+        if (hasSchemas) {
+          for (const schema of structure.schemas) {
+            const schemaNodeId = encodeNodeId({
+              serverId: server.id,
+              database: db.name,
+              schema: schema.name,
+            });
+            const isSchemaExpanded = expanded.has(schemaNodeId);
+
+            rows.push({
+              variant: 'node',
+              id: schemaNodeId,
+              props: {
+                level: 2,
+                kind: 'schema',
+                name: schema.name,
+                subLabel: String(schema.tables.length),
+                hasChildren: schema.tables.length > 0,
+                isExpanded: isSchemaExpanded,
+                onClick: () => toggleNode(schemaNodeId),
+                actions: schemaActions(server.id, db.name, schema.name),
+              },
+            });
+
+            if (!isSchemaExpanded) continue;
+
+            for (const table of schema.tables) {
+              pushTable(
+                server.id,
+                db.name,
+                schema.name,
+                table.name,
+                table.sizeBytes,
+                3,
+              );
+            }
+          }
+        } else {
+          for (const table of structure.schemas.flatMap(s => s.tables)) {
+            pushTable(server.id, db.name, null, table.name, table.sizeBytes, 2);
           }
         }
-      } else {
-        for (const table of structure.schemas.flatMap(s => s.tables)) {
-          pushTable(server.id, db.name, null, table.name, table.sizeBytes, 2);
-        }
-      }
-    });
+      },
+    );
   };
 
   /**
@@ -2040,17 +2153,17 @@ export const useConnectionTree = ({
         onClick: () => toggleNode(nodeId),
         actions: [
           {
-            label: 'Novo servidor aqui',
+            label: t('connection-tree.new_server_here'),
             icon: Add01Icon,
             onSelect: () => onCreateServer(group.id),
           },
           {
-            label: 'Renomear',
+            label: t('connection-tree.rename'),
             icon: PencilEdit02Icon,
             onSelect: () => openGroupDialog({ kind: 'rename', group }),
           },
           {
-            label: 'Excluir grupo',
+            label: t('connection-tree.delete_group'),
             icon: Delete02Icon,
             danger: true,
             separated: true,

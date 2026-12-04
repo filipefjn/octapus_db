@@ -74,6 +74,10 @@ pub fn inspect(op: &ReadOnlyOp, db_type: DatabaseType) -> Result<Option<Rejectio
         _ => Err(Error::UnsupportedType(format!(
             "no read-only guard for {:?} on {db_type:?}",
             op.language()
+        )).localized(format!("No read-only guard for {:?} on {db_type:?}",
+            op.language()
+        ), format!("Não há verificação de leitura para {:?} em {db_type:?}",
+            op.language()
         ))),
     }
 }

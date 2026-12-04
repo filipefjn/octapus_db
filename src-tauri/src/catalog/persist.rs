@@ -86,7 +86,7 @@ impl CatalogKey<'_> {
 }
 
 fn io_error(context: &str, error: io::Error) -> Error {
-    Error::Storage(format!("{context}: {error}"))
+    Error::Storage(format!("{context}: {error}")).localized(format!("{context}: {error}"), format!("{context}: {error}"))
 }
 
 impl Catalog {
@@ -203,7 +203,7 @@ impl Catalog {
 /// Serializa, comprime e cifra: `OCTCAT | versão (u16 LE) | seal(lz4(postcard))`.
 pub(super) fn encode(catalog: &Catalog, identity: &str) -> Result<Vec<u8>> {
     let payload = postcard::to_stdvec(&catalog.to_snapshot(identity))
-        .map_err(|e| Error::Storage(format!("Failed to serialize catalog: {e}")))?;
+        .map_err(|e| Error::Storage(format!("Failed to serialize catalog: {e}")).localized(format!("Failed to serialize catalog: {e}"), format!("Falha ao serializar o catálogo: {e}")))?;
     let sealed = vault::seal(&lz4_flex::compress_prepend_size(&payload))?;
 
     let mut bytes = Vec::with_capacity(HEADER_LEN + sealed.len());

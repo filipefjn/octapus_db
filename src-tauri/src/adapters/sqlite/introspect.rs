@@ -36,7 +36,7 @@ impl SqliteSource {
         let path = super::resolve_path(server)?;
         let conn = tokio::task::spawn_blocking(move || super::open(&path))
             .await
-            .map_err(|e| Error::InvalidState(format!("SQLite task failed: {e}")))??;
+            .map_err(|e| Error::InvalidState(format!("SQLite task failed: {e}")).localized(format!("SQLite task failed: {e}"), format!("Falha na tarefa SQLite: {e}")))??;
 
         let version: String = conn
             .query_row("SELECT sqlite_version()", [], |row| row.get(0))
@@ -61,7 +61,7 @@ impl SqliteSource {
         let database = self.database.clone();
         let result = tokio::task::spawn_blocking(move || work(&conn.lock(), &database))
             .await
-            .map_err(|e| Error::InvalidState(format!("SQLite task failed: {e}")))?;
+            .map_err(|e| Error::InvalidState(format!("SQLite task failed: {e}")).localized(format!("SQLite task failed: {e}"), format!("Falha na tarefa SQLite: {e}")))?;
 
         result.map_err(|error| match error.sqlite_error_code() {
             Some(rusqlite::ErrorCode::OperationInterrupted) => Error::Cancelled,

@@ -39,7 +39,7 @@ pub async fn create_adapter(
             Ok(Arc::new(adapter))
         }
         DatabaseType::Mysql => {
-            Err(Error::UnsupportedDatabase("MySQL support coming soon".into()))
+            Err(Error::UnsupportedDatabase("MySQL support coming soon".into()).localized("MySQL is not supported yet".to_string(), "O MySQL ainda não é suportado".to_string()))
         }
         DatabaseType::Sqlite => {
             let adapter = sqlite::SqliteAdapter::new(server, database)?;
@@ -73,6 +73,8 @@ pub async fn create_catalog_source(server: &Server, database: &str) -> Result<Bo
         DatabaseType::Sqlite => Ok(Box::new(sqlite::introspect::SqliteSource::connect(server, database).await?)),
         other => Err(Error::UnsupportedDatabase(format!(
             "metadata catalog is not available for {other:?}"
+        )).localized(format!("Metadata catalog is not available for {other:?}"
+        ), format!("O catálogo de metadados não está disponível para {other:?}"
         ))),
     }
 }

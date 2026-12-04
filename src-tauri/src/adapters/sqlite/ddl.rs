@@ -60,6 +60,10 @@ fn parse_column(column: &ColumnDefinition) -> Result<ColumnDef> {
         _ => Err(Error::InvalidQuery(format!(
             "Invalid column definition: {}",
             column.name.trim()
+        )).localized(format!("Invalid column definition: {}",
+            column.name.trim()
+        ), format!("Definição de coluna inválida: {}",
+            column.name.trim()
         ))),
     }
 }
@@ -74,9 +78,9 @@ fn rebuild_statements(conn: &Connection, table: &str, column: &ColumnDefinition)
         )
         .optional()
         .map_err(db_err)?
-        .ok_or_else(|| Error::NotFound(format!("Table {table} not found")))?;
+        .ok_or_else(|| Error::NotFound(format!("Table {table} not found")).localized(format!("Table {table} not found"), format!("Tabela {table} não encontrada")))?;
 
-    let unreadable = || Error::InvalidQuery(format!("Could not read the definition of {table}"));
+    let unreadable = || Error::InvalidQuery(format!("Could not read the definition of {table}")).localized(format!("Could not read the definition of {table}"), format!("Não foi possível ler a definição de {table}"));
     let Some(Statement::CreateTable(mut definition)) = Parser::parse_sql(&SQLiteDialect {}, &create)
         .map_err(|_| unreadable())?
         .pop()
@@ -89,7 +93,7 @@ fn rebuild_statements(conn: &Connection, table: &str, column: &ColumnDefinition)
         .columns
         .iter_mut()
         .find(|existing| existing.name.value.eq_ignore_ascii_case(name))
-        .ok_or_else(|| Error::NotFound(format!("Column {name} not found in {table}")))?;
+        .ok_or_else(|| Error::NotFound(format!("Column {name} not found in {table}")).localized(format!("Column {name} not found in {table}"), format!("Coluna {name} não encontrada em {table}")))?;
     let replacement = parse_column(column)?;
     target.data_type = replacement.data_type;
     // O resto (PRIMARY KEY, UNIQUE, CHECK, REFERENCES, COLLATE…) fica
@@ -270,6 +274,8 @@ pub fn apply(conn: &mut Connection, change: &StructureChange) -> Result<Statemen
             if let Some(table) = broken {
                 return Err(Error::Query(format!(
                     "The change breaks a foreign key in {table}"
+                )).localized(format!("The change violates a foreign key constraint in {table}"
+                ), format!("A alteração viola uma restrição de chave estrangeira em {table}"
                 )));
             }
         }

@@ -1,3 +1,5 @@
+import { nativeMessage, guardMessage } from '@/i18n/native-messages';
+import { t, getLocale } from '@/i18n';
 import { invoke } from '@tauri-apps/api/core';
 import type { RustCommand } from './commands';
 import type { BackendError, BackendErrorCode } from './types/error.types';
@@ -14,9 +16,31 @@ export class ApiError extends Error {
     message: string,
     public readonly command: RustCommand,
     public readonly code: ApiErrorCode = 'UNKNOWN',
+    public readonly localizedMessages?: BackendError['localizedMessages'],
   ) {
     super(message);
     this.name = 'ApiError';
+    if (
+      !localizedMessages &&
+      (code === 'EXTERNAL_ERROR' || command === 'check_beta_update')
+    ) {
+      Object.defineProperty(this, 'message', {
+        get: () => nativeMessage(message),
+        configurable: true,
+      });
+    }
+    if (!localizedMessages && code === 'GUARD_REJECTED') {
+      Object.defineProperty(this, 'message', {
+        get: () => guardMessage(message),
+        configurable: true,
+      });
+    }
+    if (localizedMessages) {
+      Object.defineProperty(this, 'message', {
+        get: () => localizedMessages[getLocale()],
+        configurable: true,
+      });
+    }
   }
 }
 
@@ -31,14 +55,19 @@ function isBackendError(error: unknown): error is BackendError {
 
 function toApiError(error: unknown, command: RustCommand): ApiError {
   if (isBackendError(error)) {
-    return new ApiError(error.message, command, error.code);
+    return new ApiError(
+      error.message,
+      command,
+      error.code,
+      error.localizedMessages,
+    );
   }
   const message =
     typeof error === 'string'
       ? error
       : error instanceof Error
         ? error.message
-        : 'Unknown backend error';
+        : t('api.unknown_backend_error');
   return new ApiError(message, command);
 }
 

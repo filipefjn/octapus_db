@@ -1,3 +1,4 @@
+import { t, useLocale } from '@/i18n';
 import {
   Alert02Icon,
   Copy01Icon,
@@ -27,6 +28,7 @@ export function ErrorDetails({
   actions,
   className,
 }: ErrorDetailsProps) {
+  useLocale();
   const { copied, copy } = useErrorDetails(details);
 
   return (
@@ -50,7 +52,7 @@ export function ErrorDetails({
       <div className="flex flex-wrap items-center gap-1.5">
         <Button variant="ghost" size="xs" onClick={() => void copy()}>
           <HugeiconsIcon icon={copied ? Tick02Icon : Copy01Icon} />
-          {copied ? 'Copiado' : 'Copiar erro'}
+          {copied ? t('error-details.copied') : t('error-details.copy_error')}
         </Button>
         {actions}
       </div>

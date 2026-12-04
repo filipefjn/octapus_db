@@ -1,3 +1,5 @@
+import { getLocale as currentLocale } from '@/i18n/locale';
+import { t, useLocale } from '@/i18n';
 import { ArrowUp02Icon, StopIcon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { useEffect, useRef } from 'react';
@@ -22,7 +24,10 @@ import { useComposer } from './use-composer';
 import { useConversationView } from './use-conversation-view';
 import { useTargetPicker } from './use-target-picker';
 
-const tokens = new Intl.NumberFormat('pt-BR');
+const tokens = {
+  format: (value: number | Date) =>
+    new Intl.NumberFormat(currentLocale()).format(value as number),
+};
 
 /** No modo agente a conversa fica numa coluna centrada, com folga dos lados */
 const WIDE_COLUMN = 'mx-auto w-full max-w-4xl';
@@ -38,6 +43,7 @@ export function ConversationView({
   /** Modo agente: a janela inteira */
   wide?: boolean;
 }) {
+  useLocale();
   const conversation = useConversationView({ tab, me });
   const picker = useTargetPicker({
     tab,
@@ -78,8 +84,12 @@ export function ConversationView({
               onValueChange={conversation.setModel}
               disabled={conversation.running}
             >
-              <SelectTrigger size="sm" aria-label="Modelo" className="max-w-36">
-                <SelectValue placeholder="Modelo" />
+              <SelectTrigger
+                size="sm"
+                aria-label={t('assistant.model')}
+                className="max-w-36"
+              >
+                <SelectValue placeholder={t('assistant.model')} />
               </SelectTrigger>
               <SelectContent>
                 {conversation.models.map(model => (
@@ -111,22 +121,26 @@ export function ConversationView({
           <div className="flex h-full flex-col items-center justify-center gap-2 px-6 text-center">
             <OctapusMark className="size-10 bg-fg-muted" />
             <p className="text-title font-semibold text-fg">
-              Pergunte sobre o banco
+              {t('assistant.ask_about_your_database')}
             </p>
             {/* Sem alvo ainda (linguagem desconhecida), o texto padrão: o da
                 amostra é só dos bancos sem catálogo (Redis) */}
             {conversation.mentions || !conversation.queryLanguage ? (
               <p className="text-body text-fg-muted">
-                Em português ou inglês. Cite {conversation.nouns.many} com @ —
-                por exemplo,
-                {conversation.flat ? ' @pedidos' : ' @public.pedidos'}. O modelo
-                vê só a estrutura, nunca os dados.
+                {t('assistant.in_english_or_portuguese_mention')}{' '}
+                {conversation.nouns.many} {t('assistant.with_for_example')}
+                {conversation.flat ? ' @pedidos' : ' @public.pedidos'}
+                {t(
+                  'assistant.the_model_sees_only_the_structure_never_the_data',
+                )}
               </p>
             ) : (
               <p className="text-body text-fg-muted">
-                Em português ou inglês. O modelo vê só os{' '}
-                {conversation.nouns.many} e os tipos, de uma amostra — nunca as
-                chaves nem os valores.
+                {t(
+                  'assistant.in_english_or_portuguese_the_model_sees_only_the',
+                )}{' '}
+                {conversation.nouns.many}{' '}
+                {t('assistant.and_types_from_a_sample_never_the_keys_or')}
               </p>
             )}
           </div>
@@ -168,18 +182,23 @@ export function ConversationView({
             placeholderText={
               conversation.blockedReason ??
               (conversation.mentions
-                ? `Pergunte algo… (@ cita uma ${conversation.nouns.one})`
-                : 'Pergunte algo…')
+                ? t('assistant.ask_a_question_mentions_a', {
+                    arg0: conversation.nouns.one,
+                  })
+                : t('assistant.ask_a_question'))
             }
             disabled={!!conversation.blockedReason}
             focusRequest={conversation.focusRequest}
-            ariaLabel="Pergunta ao assistente"
+            ariaLabel={t('assistant.question_for_the_assistant')}
           />
           <div className="flex items-center gap-2 px-2 pb-2">
             <span className="min-w-0 flex-1 truncate text-small tabular-nums text-fg-subtle">
               {conversation.quotaLeft <= 0
-                ? 'Cota esgotada'
-                : `${tokens.format(used)} de ${tokens.format(quota.limitTokens)} tokens usados`}
+                ? t('assistant.quota_exhausted')
+                : t('assistant.of_tokens_used', {
+                    arg0: tokens.format(used),
+                    arg1: tokens.format(quota.limitTokens),
+                  })}
             </span>
             {conversation.running ? (
               <Button
@@ -189,7 +208,7 @@ export function ConversationView({
                 disabled={conversation.isCancelling}
               >
                 <HugeiconsIcon icon={StopIcon} />
-                Cancelar
+                {t('assistant.cancel')}
               </Button>
             ) : (
               <Button
@@ -200,7 +219,7 @@ export function ConversationView({
                 }
               >
                 <HugeiconsIcon icon={ArrowUp02Icon} />
-                Enviar
+                {t('assistant.send')}
               </Button>
             )}
           </div>

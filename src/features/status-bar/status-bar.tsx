@@ -1,3 +1,4 @@
+import { t, useLocale, formatNumber } from '@/i18n';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { ServerStack01Icon } from '@hugeicons/core-free-icons';
 import { memo } from 'react';
@@ -24,6 +25,7 @@ const Sep = () => (
  * enquanto a consulta roda; conexão de produção leva `danger-soft`.
  */
 export const StatusBar = memo(() => {
+  useLocale();
   const status = useStatusBar();
   const paletteKey = useShortcutLabel('app.commandPalette');
   const setPaletteOpen = useCommandPaletteStore(state => state.setOpen);
@@ -42,7 +44,7 @@ export const StatusBar = memo(() => {
         (status.anyRunning ? (
           <OctapusThinking
             className="size-4 text-tinta-text"
-            label="Trabalhando"
+            label={t('status-bar.working')}
           />
         ) : (
           <OctapusIdle className="size-4" />
@@ -70,7 +72,9 @@ export const StatusBar = memo(() => {
           <Sep />
           <span className="truncate">{status.connection.database}</span>
           {status.connection.production && (
-            <span className="font-semibold text-danger">PRODUÇÃO</span>
+            <span className="font-semibold text-danger">
+              {t('status-bar.production')}
+            </span>
           )}
         </span>
       )}
@@ -80,13 +84,15 @@ export const StatusBar = memo(() => {
           <>
             <Spinner className="size-3.5 text-tinta-text" />
             <span>
-              Executando
+              {t('status-bar.running')}
               {status.elapsed !== null &&
-                ` · ${status.elapsed.toFixed(1).replace('.', ',')} s`}
+                ` · ${formatNumber(status.elapsed, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} s`}
             </span>
           </>
         ) : (
-          status.connection && <span className="text-fg-subtle">Pronto</span>
+          status.connection && (
+            <span className="text-fg-subtle">{t('status-bar.ready')}</span>
+          )
         )}
       </span>
 
@@ -94,8 +100,10 @@ export const StatusBar = memo(() => {
         <button
           type="button"
           onClick={() => setZoom(1)}
-          aria-label={`Zoom em ${Math.round(zoom * 100)}%. Voltar a 100%`}
-          title="Voltar o zoom a 100%"
+          aria-label={t('status-bar.zoom_reset_to_100', {
+            arg0: Math.round(zoom * 100),
+          })}
+          title={t('status-bar.reset_zoom_to_100')}
           className="inline-flex cursor-pointer items-center rounded-sm px-1 py-0.5 tabular-nums transition-colors hover:bg-hover hover:text-fg"
         >
           {Math.round(zoom * 100)}%
@@ -105,11 +113,11 @@ export const StatusBar = memo(() => {
       <button
         type="button"
         onClick={() => setPaletteOpen(true)}
-        aria-label="Abrir a paleta de comandos"
-        title="Paleta de comandos"
+        aria-label={t('status-bar.open_command_palette')}
+        title={t('status-bar.command_palette')}
         className="inline-flex cursor-pointer items-center rounded-sm px-1 py-0.5 transition-colors hover:bg-hover hover:text-fg"
       >
-        {paletteKey ? <Kbd>{paletteKey}</Kbd> : 'Paleta'}
+        {paletteKey ? <Kbd>{paletteKey}</Kbd> : t('status-bar.palette')}
       </button>
     </footer>
   );

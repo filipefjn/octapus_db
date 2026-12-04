@@ -49,4 +49,5 @@ export type BackendErrorCode =
 export interface BackendError {
   code: BackendErrorCode;
   message: string;
+  localizedMessages?: Record<'en' | 'pt-BR', string>;
 }

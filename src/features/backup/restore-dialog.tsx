@@ -1,3 +1,5 @@
+import { nativeMessage } from '@/i18n/native-messages';
+import { t, useLocale } from '@/i18n';
 import type { ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import {
@@ -25,6 +27,7 @@ const plural = (count: number, one: string, many: string) =>
   `${count} ${count === 1 ? one : many}`;
 
 export function RestoreDialog({ open, dialog }: RestoreDialogProps) {
+  useLocale();
   const {
     database,
     path,
@@ -52,11 +55,11 @@ export function RestoreDialog({ open, dialog }: RestoreDialogProps) {
       <DialogContent>
         <DialogHeader>
           <DialogTitle>
-            Restaurar em <span className="font-mono">{database}</span>
+            {t('backup.restore_to')}{' '}
+            <span className="font-mono">{database}</span>
           </DialogTitle>
           <DialogDescription>
-            O conteúdo do arquivo é criado neste database. Aceita backups .dump
-            (pg_dump) e scripts .sql.
+            {t('backup.the_file_contents_will_be_created_in_this_database')}
           </DialogDescription>
         </DialogHeader>
 
@@ -78,18 +81,18 @@ export function RestoreDialog({ open, dialog }: RestoreDialogProps) {
                 </span>
               ) : (
                 <span className="text-body text-fg-muted">
-                  Nenhum arquivo escolhido
+                  {t('backup.no_file_selected')}
                 </span>
               )}
               {file && (
                 <span className="text-small text-fg-muted">
-                  {custom ? 'Backup do PostgreSQL (.dump)' : 'Script SQL'} ·{' '}
+                  {custom ? t('backup.postgresql_backup_dump') : 'Script SQL'} ·{' '}
                   {formatBytes(file.sizeBytes)}
                 </span>
               )}
               {isInspecting && (
                 <span className="inline-flex items-center gap-1.5 text-small text-fg-muted">
-                  <Spinner className="size-3" /> Lendo o arquivo…
+                  <Spinner className="size-3" /> {t('backup.reading_file')}
                 </span>
               )}
             </div>
@@ -98,7 +101,7 @@ export function RestoreDialog({ open, dialog }: RestoreDialogProps) {
               size="sm"
               onClick={() => void chooseFile()}
             >
-              {path ? 'Trocar…' : 'Escolher arquivo…'}
+              {path ? t('backup.change') : t('backup.choose_file')}
             </Button>
           </div>
 
@@ -106,20 +109,22 @@ export function RestoreDialog({ open, dialog }: RestoreDialogProps) {
           {toolsProblem && <Problem>{toolsProblem}</Problem>}
           {isCheckingTools && !toolsProblem && (
             <p className="inline-flex items-center gap-1.5 text-small text-fg-muted">
-              <Spinner className="size-3" /> Verificando o pg_restore…
+              <Spinner className="size-3" /> {t('backup.checking_pg_restore')}
             </p>
           )}
 
           {file?.summary && <SummaryView summary={file.summary} />}
           {custom && file?.summaryError && (
             <Problem>
-              O pg_restore não conseguiu ler o arquivo: {file.summaryError}
+              {t('backup.pg_restore_could_not_read_the_file')}{' '}
+              {nativeMessage(file.summaryError)}
             </Problem>
           )}
           {file?.format === 'plain' && (
             <p className="text-small text-fg-muted">
-              Roda pelo psql. Dono, permissões e DROP são os que estão escritos
-              no script.
+              {t(
+                'backup.runs_through_psql_ownership_permissions_and_drop_statements_are',
+              )}
             </p>
           )}
 
@@ -129,15 +134,19 @@ export function RestoreDialog({ open, dialog }: RestoreDialogProps) {
                 <>
                   <OptionRow
                     id="restore-no-owner"
-                    label="Ignorar dono e permissões"
-                    hint="Os objetos ficam com o seu usuário; sem os GRANTs do arquivo."
+                    label={t('backup.ignore_ownership_and_permissions')}
+                    hint={t(
+                      'backup.your_user_will_own_the_objects_grant_statements_from',
+                    )}
                     checked={options.noOwner}
                     onChange={noOwner => setOptions({ noOwner })}
                   />
                   <OptionRow
                     id="restore-clean"
-                    label="Apagar objetos existentes antes"
-                    hint="DROP de cada objeto do arquivo que já existe aqui — os dados atuais dele se perdem."
+                    label={t('backup.drop_existing_objects_first')}
+                    hint={t(
+                      'backup.drops_each_object_in_the_file_that_already_exists',
+                    )}
                     danger
                     checked={options.clean}
                     onChange={clean => setOptions({ clean })}
@@ -146,8 +155,10 @@ export function RestoreDialog({ open, dialog }: RestoreDialogProps) {
               )}
               <OptionRow
                 id="restore-single-transaction"
-                label="Tudo ou nada"
-                hint="Uma transação só: no primeiro erro, nada fica. Desligado, os erros são pulados e listados no fim."
+                label={t('backup.all_or_nothing')}
+                hint={t(
+                  'backup.uses_a_single_transaction_any_error_rolls_back_the',
+                )}
                 checked={options.singleTransaction}
                 onChange={singleTransaction =>
                   setOptions({ singleTransaction })
@@ -166,9 +177,11 @@ export function RestoreDialog({ open, dialog }: RestoreDialogProps) {
 
           {confirming && (
             <Problem>
-              Os objetos do arquivo que já existem em{' '}
-              <span className="font-mono">{database}</span> vão ser apagados
-              antes de recriados. Não dá para desfazer.
+              {t('backup.objects_in_the_file_that_already_exist_in')}{' '}
+              <span className="font-mono">{database}</span>{' '}
+              {t(
+                'backup.will_be_dropped_before_being_recreated_this_cannot_be',
+              )}
             </Problem>
           )}
         </form>
@@ -179,7 +192,7 @@ export function RestoreDialog({ open, dialog }: RestoreDialogProps) {
             size="sm"
             onClick={confirming ? cancelConfirm : close}
           >
-            {confirming ? 'Voltar' : 'Cancelar'}
+            {confirming ? t('backup.back') : t('backup.cancel')}
           </Button>
           <Button
             size="sm"
@@ -188,7 +201,7 @@ export function RestoreDialog({ open, dialog }: RestoreDialogProps) {
             onClick={() => void submit()}
           >
             {isStarting && <Spinner className="size-3" />}
-            {confirming ? 'Apagar e restaurar' : 'Restaurar'}
+            {confirming ? t('backup.drop_and_restore') : t('backup.restore')}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -197,6 +210,7 @@ export function RestoreDialog({ open, dialog }: RestoreDialogProps) {
 }
 
 function Problem({ children }: { children: ReactNode }) {
+  useLocale();
   return (
     <p
       role="alert"
@@ -209,16 +223,18 @@ function Problem({ children }: { children: ReactNode }) {
 
 /** O que há no `.dump`: origem e contagens */
 function SummaryView({ summary }: { summary: ArchiveSummary }) {
+  useLocale();
   const origin = [
-    summary.database && `de ${summary.database}`,
-    summary.serverVersion && `servidor ${summary.serverVersion.split(' ')[0]}`,
+    summary.database && t('backup.from', { arg0: summary.database }),
+    summary.serverVersion &&
+      t('backup.server', { arg0: summary.serverVersion.split(' ')[0] }),
     summary.pgDumpVersion && `pg_dump ${summary.pgDumpVersion}`,
   ].filter(Boolean);
   const counts = [
     plural(summary.schemaCount, 'schema', 'schemas'),
-    plural(summary.tableCount, 'tabela', 'tabelas'),
+    plural(summary.tableCount, t('backup.table'), t('backup.tables')),
     summary.viewCount > 0 && plural(summary.viewCount, 'view', 'views'),
-    summary.hasData ? 'com dados' : 'só estrutura',
+    summary.hasData ? t('backup.with_data') : t('backup.structure_only_2'),
   ].filter(Boolean);
   const more = summary.schemaCount - summary.schemas.length;
 
@@ -231,7 +247,7 @@ function SummaryView({ summary }: { summary: ArchiveSummary }) {
       {summary.schemas.length > 0 && (
         <p className="truncate font-mono" title={summary.schemas.join(', ')}>
           {summary.schemas.join(', ')}
-          {more > 0 && ` e mais ${more}`}
+          {more > 0 && t('backup.and_more', { arg0: more })}
         </p>
       )}
     </div>

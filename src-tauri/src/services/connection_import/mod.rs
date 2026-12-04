@@ -102,7 +102,7 @@ impl ConnectionImportService {
             _ => {
                 return Err(Error::InvalidState(
                     "A prévia da importação expirou — leia as conexões de novo".into(),
-                ))
+                ).localized("The import preview has expired. Read the connections again".to_string(), "A prévia da importação expirou — leia as conexões de novo".to_string()))
             }
         }
         let Pending { raws, .. } = pending.take().expect("checado acima");
@@ -205,7 +205,7 @@ pub fn read_source(
 ) -> Result<(Option<String>, Vec<RawConnection>)> {
     let chosen = path.map(PathBuf::from);
     let not_found =
-        |app: &str| Error::NotFound(format!("Não encontrei as conexões do {app} nesta máquina"));
+        |app: &str| Error::NotFound(format!("Não encontrei as conexões do {app} nesta máquina")).localized(format!("No {app} connections found on this machine"), format!("Não encontrei as conexões do {app} nesta máquina"));
     let shown = |files: &[PathBuf]| files.first().map(|f| f.to_string_lossy().into_owned());
 
     let (files, raws) = match source {

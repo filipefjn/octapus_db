@@ -33,9 +33,9 @@ pub fn init(app_data_dir: &Path) -> Result<()> {
 
     let key = if path.exists() {
         let bytes = std::fs::read(&path)
-            .map_err(|e| Error::Storage(format!("Failed to read vault key: {e}")))?;
+            .map_err(|e| Error::Storage(format!("Failed to read vault key: {e}")).localized(format!("Failed to read vault key: {e}"), format!("Falha ao ler a chave do cofre: {e}")))?;
         <[u8; 32]>::try_from(bytes.as_slice())
-            .map_err(|_| Error::Storage("Vault key file is corrupt".into()))?
+            .map_err(|_| Error::Storage("Vault key file is corrupt".into()).localized("Vault key file is corrupt".to_string(), "O arquivo da chave do cofre está corrompido".to_string()))?
     } else {
         let mut key = [0u8; 32];
         rand::rngs::OsRng.fill_bytes(&mut key);
@@ -62,16 +62,16 @@ fn write_key(path: &Path, key: &[u8; 32]) -> Result<()> {
 
     let mut file = options
         .open(path)
-        .map_err(|e| Error::Storage(format!("Failed to create vault key: {e}")))?;
+        .map_err(|e| Error::Storage(format!("Failed to create vault key: {e}")).localized(format!("Failed to create vault key: {e}"), format!("Falha ao criar a chave do cofre: {e}")))?;
     file.write_all(key)
-        .map_err(|e| Error::Storage(format!("Failed to write vault key: {e}")))?;
+        .map_err(|e| Error::Storage(format!("Failed to write vault key: {e}")).localized(format!("Failed to write vault key: {e}"), format!("Falha ao gravar a chave do cofre: {e}")))?;
     Ok(())
 }
 
 fn cipher() -> Result<Aes256Gcm> {
     let key = KEY
         .get()
-        .ok_or_else(|| Error::Storage("Vault not initialized".into()))?;
+        .ok_or_else(|| Error::Storage("Vault not initialized".into()).localized("Vault is not initialized".to_string(), "O cofre não foi inicializado".to_string()))?;
     Ok(Aes256Gcm::new(Key::<Aes256Gcm>::from_slice(key)))
 }
 
@@ -85,7 +85,7 @@ pub fn seal(plaintext: &[u8]) -> Result<Vec<u8>> {
 
     let ciphertext = cipher
         .encrypt(Nonce::from_slice(&nonce_bytes), plaintext)
-        .map_err(|_| Error::Storage("Failed to encrypt secret".into()))?;
+        .map_err(|_| Error::Storage("Failed to encrypt secret".into()).localized("Failed to encrypt secret".to_string(), "Falha ao criptografar o segredo".to_string()))?;
 
     let mut blob = Vec::with_capacity(NONCE_LEN + ciphertext.len());
     blob.extend_from_slice(&nonce_bytes);

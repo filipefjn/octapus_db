@@ -1,3 +1,4 @@
+import { t } from '@/i18n';
 /**
  * Formatação de valores de célula para o painel de valor: JSON, XML, HTML e a
  * visão binária. Tudo puro e síncrono — recebe o texto cru da célula (toda
@@ -427,13 +428,9 @@ export function hexDump(bytes: Uint8Array): string {
   }
 
   if (bytes.length > total) {
-    lines.push(`… ${bytes.length - total} bytes omitidos`);
+    lines.push(t('shared.bytes_omitted', { arg0: bytes.length - total }));
   }
   return lines.join('\n');
 }
 
-export function formatBytes(size: number): string {
-  if (size < 1024) return `${size} B`;
-  if (size < 1024 * 1024) return `${(size / 1024).toFixed(1)} KB`;
-  return `${(size / (1024 * 1024)).toFixed(1)} MB`;
-}
+export { formatBytes } from './format-bytes';

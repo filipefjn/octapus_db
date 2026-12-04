@@ -1,3 +1,4 @@
+import { t, useLocale } from '@/i18n';
 import { HugeiconsIcon } from '@hugeicons/react';
 import {
   Add01Icon,
@@ -21,8 +22,18 @@ import type { ResultsViewMode } from '../results-table.types';
 import type { DataTableStatusBarProps } from './results-table-status-bar.types';
 
 const VIEW_MODE_OPTIONS: SegmentedControlOption<ResultsViewMode>[] = [
-  { value: 'table', label: 'Tabela' },
-  { value: 'vertical', label: 'Vertical' },
+  {
+    value: 'table',
+    get label() {
+      return t('results-table.table');
+    },
+  },
+  {
+    value: 'vertical',
+    get label() {
+      return t('results-table.vertical');
+    },
+  },
 ];
 
 /**
@@ -46,12 +57,13 @@ export const DataTableStatusBar = memo(
     onDuplicateRows,
     onExport,
   }: DataTableStatusBarProps) => {
+    useLocale();
     const duplicateKey = useShortcutLabel('grid.duplicateRows');
     return (
       <div className="@container flex h-8 shrink-0 items-center gap-3 border-t border-line-subtle bg-surface-1 pr-1.5 pl-2 text-small text-fg-muted">
-        <Tooltip content="Trocar visualização (Tab nos resultados)">
+        <Tooltip content={t('results-table.switch_view_tab_in_results')}>
           <SegmentedControl
-            aria-label="Visualização"
+            aria-label={t('results-table.view')}
             value={viewMode}
             onValueChange={onViewModeChange}
             options={VIEW_MODE_OPTIONS}
@@ -61,7 +73,10 @@ export const DataTableStatusBar = memo(
         {rowCount !== undefined && (
           <span className="whitespace-nowrap tabular-nums">
             <span className="text-fg">{rowsLength}</span>
-            {totalCount != null ? ` de ${totalCount}` : ''} linhas
+            {totalCount != null
+              ? t('results-table.of_2', { arg0: totalCount })
+              : ''}{' '}
+            {t('results-table.rows')}
           </span>
         )}
 
@@ -72,17 +87,19 @@ export const DataTableStatusBar = memo(
           </span>
         )}
 
-        {!isEditable && rowsLength > 0 && <Badge>Somente leitura</Badge>}
+        {!isEditable && rowsLength > 0 && (
+          <Badge>{t('results-table.read_only')}</Badge>
+        )}
 
         {isLoadingMore && (
           <span className="inline-flex items-center gap-1.5 text-fg-subtle">
             <Spinner className="size-3" />
-            Carregando…
+            {t('results-table.loading')}
           </span>
         )}
         {hasMore && !isLoadingMore && (
           <span className="whitespace-nowrap text-fg-subtle @max-2xl:hidden">
-            Mais resultados disponíveis
+            {t('results-table.more_results_available')}
           </span>
         )}
 
@@ -91,25 +108,29 @@ export const DataTableStatusBar = memo(
         {isEditable && onDuplicateRows && (
           <Tooltip
             content={withShortcut(
-              'Duplicar as linhas selecionadas (ou a do cursor)',
+              t('results-table.duplicate_selected_rows_or_the_current_row'),
               duplicateKey,
             )}
           >
             <Button variant="ghost" size="xs" onClick={onDuplicateRows}>
               <HugeiconsIcon icon={Copy01Icon} />
-              <span className="@max-xl:sr-only">Duplicar</span>
+              <span className="@max-xl:sr-only">
+                {t('results-table.duplicate')}
+              </span>
             </Button>
           </Tooltip>
         )}
         {isEditable && (
-          <Tooltip content="Nova linha">
+          <Tooltip content={t('results-table.new_row')}>
             <Button variant="ghost" size="xs" onClick={onAddRow}>
               <HugeiconsIcon icon={Add01Icon} />
-              <span className="@max-xl:sr-only">Nova linha</span>
+              <span className="@max-xl:sr-only">
+                {t('results-table.new_row')}
+              </span>
             </Button>
           </Tooltip>
         )}
-        <Tooltip content="Exportar">
+        <Tooltip content={t('results-table.export')}>
           <Button
             variant="ghost"
             size="xs"
@@ -117,7 +138,7 @@ export const DataTableStatusBar = memo(
             onClick={onExport}
           >
             <HugeiconsIcon icon={Download04Icon} />
-            <span className="@max-xl:sr-only">Exportar</span>
+            <span className="@max-xl:sr-only">{t('results-table.export')}</span>
           </Button>
         </Tooltip>
       </div>

@@ -1,3 +1,4 @@
+import { t, useLocale } from '@/i18n';
 import { HugeiconsIcon } from '@hugeicons/react';
 import {
   Alert02Icon,
@@ -36,6 +37,7 @@ const Crumb = () => (
  * is sent as `whereExpr` — the backend still owns SELECT/ORDER/LIMIT.
  */
 export const TableBrowser = memo(({ tab }: TableBrowserProps) => {
+  useLocale();
   const valuePanelKey = useShortcutLabel('table.toggleValuePanel');
   const reloadKey = useShortcutLabel('table.applyFilter');
   const {
@@ -80,7 +82,7 @@ export const TableBrowser = memo(({ tab }: TableBrowserProps) => {
           janela: primeiro somem servidor e schema, depois os rótulos dos botões */}
       <div className="@container flex h-11 shrink-0 items-center gap-2 border-b border-line-subtle pr-2 pl-3">
         <nav
-          aria-label="Local"
+          aria-label={t('table-browser.location')}
           className="flex min-w-0 shrink-0 items-center gap-1.5 text-body text-fg-subtle"
         >
           <HugeiconsIcon
@@ -131,7 +133,7 @@ export const TableBrowser = memo(({ tab }: TableBrowserProps) => {
         />
 
         <Tooltip
-          content={withShortcut('Painel de valor', valuePanelKey)}
+          content={withShortcut(t('table-browser.value_panel'), valuePanelKey)}
           position="bottom"
         >
           <Button
@@ -141,18 +143,18 @@ export const TableBrowser = memo(({ tab }: TableBrowserProps) => {
             onClick={toggleValuePanel}
           >
             <HugeiconsIcon icon={PanelRightIcon} />
-            <span className="@max-2xl:sr-only">Valor</span>
+            <span className="@max-2xl:sr-only">{t('table-browser.value')}</span>
           </Button>
         </Tooltip>
 
         <Tooltip
-          content={withShortcut('Recarregar', reloadKey)}
+          content={withShortcut(t('table-browser.reload'), reloadKey)}
           position="bottom"
         >
           <Button
             variant="ghost"
             size="icon"
-            aria-label="Recarregar"
+            aria-label={t('table-browser.reload')}
             onClick={() => applyWhere()}
           >
             <HugeiconsIcon icon={RefreshIcon} />
@@ -165,7 +167,7 @@ export const TableBrowser = memo(({ tab }: TableBrowserProps) => {
           className="flex-1"
           tone="danger"
           icon={Alert02Icon}
-          title="A consulta falhou"
+          title={t('table-browser.query_failed')}
           description={
             <code className="inline-block max-w-md rounded-sm bg-danger-soft px-2.5 py-1.5 font-mono text-small break-words text-danger">
               {error.message}
@@ -174,7 +176,7 @@ export const TableBrowser = memo(({ tab }: TableBrowserProps) => {
           action={
             <Button variant="outline" size="sm" onClick={() => applyWhere()}>
               <HugeiconsIcon icon={RefreshIcon} />
-              Tentar de novo
+              {t('table-browser.try_again')}
             </Button>
           }
         />
@@ -189,8 +191,8 @@ export const TableBrowser = memo(({ tab }: TableBrowserProps) => {
           activeSort={activeSort}
           emptyMessage={
             tab.whereExpr.trim().length > 0
-              ? 'Nenhum registro corresponde aos filtros'
-              : 'Sem resultados na tabela'
+              ? t('table-browser.no_records_match_the_filters')
+              : t('table-browser.no_results_in_this_table')
           }
           isLoading={isLoading}
           isLoadingMore={isLoadingMore}

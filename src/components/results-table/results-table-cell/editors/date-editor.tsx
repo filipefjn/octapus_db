@@ -1,3 +1,4 @@
+import { t, useLocale } from '@/i18n';
 import { memo, useEffect, useState } from 'react';
 import { EditorFooter } from './editor-footer';
 
@@ -16,6 +17,7 @@ export const DateEditor = memo(function DateEditor({
   onCancel,
   onSetNull,
 }: DateEditorProps) {
+  useLocale();
   const [editValue, setEditValue] = useState(value);
   const [error, setError] = useState<string | null>(null);
 
@@ -28,12 +30,12 @@ export const DateEditor = memo(function DateEditor({
 
   const validate = (v: string): boolean => {
     if (!v.trim()) {
-      setError('Valor não pode ser vazio');
+      setError(t('results-table.value_cannot_be_empty'));
       return false;
     }
     const d = new Date(v);
     if (type !== 'time' && isNaN(d.getTime())) {
-      setError('Data/hora inválida');
+      setError(t('results-table.invalid_date_or_time'));
       return false;
     }
     setError(null);
@@ -55,8 +57,7 @@ export const DateEditor = memo(function DateEditor({
   return (
     <div className="flex flex-col gap-2">
       <label className="font-display text-section font-semibold text-fg-subtle">
-        Editar{' '}
-        {type === 'date' ? 'data' : type === 'time' ? 'hora' : 'data/hora'}
+        {t(`results-table.edit_${type}`)}
       </label>
       <input
         type={inputType}

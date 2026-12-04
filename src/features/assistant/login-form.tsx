@@ -1,3 +1,4 @@
+import { t, useLocale } from '@/i18n';
 import { Key01Icon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { Button } from '@/components/ui/button';
@@ -6,6 +7,7 @@ import { useLoginForm } from './use-login-form';
 
 /** Entrada com o código de convite do participante (C-14) */
 export function LoginForm() {
+  useLocale();
   const { inviteCode, setInviteCode, canSubmit, submit, isSubmitting, error } =
     useLoginForm();
 
@@ -20,16 +22,15 @@ export function LoginForm() {
         </span>
         <div className="flex flex-col gap-1">
           <p className="text-title font-semibold text-fg">
-            Entrar no assistente
+            {t('assistant.sign_in_to_the_assistant')}
           </p>
           <p className="text-body text-fg-muted">
-            Use o código de convite que você recebeu. Ele fica guardado só nesta
-            máquina, cifrado.
+            {t('assistant.use_the_invitation_code_you_received_it_is_stored')}
           </p>
         </div>
         <Input
-          aria-label="Código de convite"
-          placeholder="Código de convite"
+          aria-label={t('assistant.invitation_code')}
+          placeholder={t('assistant.invitation_code')}
           value={inviteCode}
           onChange={event => setInviteCode(event.target.value)}
           error={!!error}
@@ -40,7 +41,7 @@ export function LoginForm() {
           inputClassName="font-mono"
         />
         <Button type="submit" className="w-full" disabled={!canSubmit}>
-          {isSubmitting ? 'Entrando…' : 'Entrar'}
+          {isSubmitting ? t('assistant.signing_in') : t('assistant.sign_in')}
         </Button>
       </form>
     </div>

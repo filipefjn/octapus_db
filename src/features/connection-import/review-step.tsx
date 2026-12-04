@@ -1,3 +1,4 @@
+import { t, useLocale } from '@/i18n';
 import { Alert02Icon, DatabaseIcon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import type { ImportCandidate, ImportPreview } from '@/api/types/import.types';
@@ -61,6 +62,7 @@ export function ReviewStep({
   targetGroupId,
   setTargetGroupId,
 }: ReviewStepProps) {
+  useLocale();
   const folderCount = result.groups.length;
 
   return (
@@ -70,15 +72,20 @@ export function ReviewStep({
           id="import-all"
           checked={allChosen ? true : someChosen ? 'indeterminate' : false}
           onCheckedChange={toggleAll}
-          aria-label="Marcar todas"
+          aria-label={t('connection-import.select_all')}
         />
         <Label
           htmlFor="import-all"
           className="shrink-0 text-small text-fg-muted"
         >
           {candidates.length === 1
-            ? `1 conexão de ${SOURCE_LABELS[result.source]}`
-            : `${candidates.length} conexões de ${SOURCE_LABELS[result.source]}`}
+            ? t('connection-import.1_connection_from', {
+                arg0: SOURCE_LABELS[result.source],
+              })
+            : t('connection-import.connections_from', {
+                arg0: candidates.length,
+                arg1: SOURCE_LABELS[result.source],
+              })}
         </Label>
         {result.path && (
           // Sem largura em porcentagem: o WebKit a ignora ao medir o mínimo e
@@ -162,13 +169,19 @@ export function ReviewStep({
                 {duplicate && (
                   <Badge
                     variant="info"
-                    title={`Parece ser o servidor "${duplicate}"`}
+                    title={t('connection-import.appears_to_be_server', {
+                      arg0: duplicate,
+                    })}
                   >
-                    Já existe
+                    {t('connection-import.already_exists')}
                   </Badge>
                 )}
                 {candidate.passwordInKeychain && (
-                  <Badge title="A senha está no Keychain: o macOS pede permissão ao importar">
+                  <Badge
+                    title={t(
+                      'connection-import.the_password_is_in_keychain_macos_will_ask_for',
+                    )}
+                  >
                     Keychain
                   </Badge>
                 )}
@@ -197,10 +210,14 @@ export function ReviewStep({
             className="mt-0.5 size-4 shrink-0 text-warning"
           />
           <p>
-            {sshCount === 1 ? '1 conexão passa' : `${sshCount} conexões passam`}{' '}
-            por túnel SSH, que o Octapus ainda não suporta. Elas são importadas,
-            mas só conectam com o túnel aberto por fora (por exemplo,{' '}
-            <span className="font-mono">ssh -L</span>) e o host trocado para{' '}
+            {sshCount === 1
+              ? t('connection-import.1_connection_uses')
+              : t('connection-import.connections_use', { arg0: sshCount })}{' '}
+            {t(
+              'connection-import.an_ssh_tunnel_which_octapus_does_not_support_yet',
+            )}{' '}
+            <span className="font-mono">ssh -L</span>
+            {t('connection-import.and_change_the_host_to')}{' '}
             <span className="font-mono">localhost</span>.
           </p>
         </div>
@@ -210,11 +227,23 @@ export function ReviewStep({
         {hasPasswords && (
           <OptionRow
             id="import-passwords"
-            label="Importar senhas"
+            label={t('connection-import.import_passwords')}
             help={
               keychainCount > 0
-                ? `O macOS vai pedir permissão para ler ${keychainCount === 1 ? 'a senha' : `as ${keychainCount} senhas`} do Keychain.`
-                : 'As senhas vão para o cofre cifrado do Octapus.'
+                ? t(
+                    'connection-import.macos_will_ask_for_permission_to_read_from_keychain',
+                    {
+                      arg0:
+                        keychainCount === 1
+                          ? t('connection-import.the_password')
+                          : t('connection-import.the_passwords', {
+                              arg0: keychainCount,
+                            }),
+                    },
+                  )
+                : t(
+                    'connection-import.passwords_are_stored_in_the_encrypted_octapus_vault',
+                  )
             }
             checked={includePasswords}
             onChange={setIncludePasswords}
@@ -223,11 +252,17 @@ export function ReviewStep({
         {folderCount > 0 && (
           <OptionRow
             id="import-groups"
-            label="Recriar as pastas como grupos"
+            label={t('connection-import.recreate_folders_as_groups')}
             help={
               folderCount === 1
-                ? `A pasta "${result.groups[0]}" vira grupo (ou entra no que já tiver o nome).`
-                : `${folderCount} pastas viram grupos (ou entram nos que já tiverem o nome).`
+                ? t(
+                    'connection-import.the_folder_becomes_a_group_or_joins_an_existing',
+                    { arg0: result.groups[0] },
+                  )
+                : t(
+                    'connection-import.folders_become_groups_or_join_existing_groups_with_matching',
+                    { arg0: folderCount },
+                  )
             }
             checked={keepGroups}
             onChange={setKeepGroups}
@@ -236,7 +271,9 @@ export function ReviewStep({
         {groups.length > 0 && (
           <div className="flex items-center justify-between gap-3">
             <Label htmlFor="import-target-group" className="text-body text-fg">
-              {folderCount > 0 && keepGroups ? 'Grupo das sem pasta' : 'Grupo'}
+              {folderCount > 0 && keepGroups
+                ? t('connection-import.group_for_connections_without_a_folder')
+                : t('connection-import.group')}
             </Label>
             <Select
               value={targetGroupId == null ? NO_GROUP : String(targetGroupId)}
@@ -252,7 +289,9 @@ export function ReviewStep({
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value={NO_GROUP}>Sem grupo</SelectItem>
+                <SelectItem value={NO_GROUP}>
+                  {t('connection-import.no_group')}
+                </SelectItem>
                 <SelectSeparator />
                 {groups.map(group => (
                   <SelectItem key={group.id} value={String(group.id)}>
@@ -281,6 +320,7 @@ function OptionRow({
   checked: boolean;
   onChange: (value: boolean) => void;
 }) {
+  useLocale();
   return (
     <div className="flex items-start justify-between gap-3">
       <div className="flex flex-col gap-0.5">

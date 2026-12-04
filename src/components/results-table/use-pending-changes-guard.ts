@@ -1,3 +1,4 @@
+import { t, useLocale } from '@/i18n';
 import { useCallback, useState } from 'react';
 import type { QueryColumnInfo } from '@/api/types/query.types';
 import { usePendingChangesStore } from '@/stores/pending-changes-store';
@@ -13,17 +14,26 @@ import type { SaveRowChanges } from './results-table.types';
 export type GuardedAction = 'sort' | 'filter' | 'reload' | 'run';
 
 const ACTION_LABEL: Record<GuardedAction, string> = {
-  sort: 'Ordenar',
-  filter: 'Aplicar o filtro',
-  reload: 'Recarregar',
-  run: 'Executar a consulta',
+  get sort() {
+    return t('results-table.sort');
+  },
+  get filter() {
+    return t('results-table.apply_filter');
+  },
+  get reload() {
+    return t('results-table.reload');
+  },
+  get run() {
+    return t('results-table.run_query');
+  },
 };
 
-const describe = ({ action, pendingCount: count }: GuardRequest) =>
-  `A grade tem ${pendingCountLabel(count)} que não ` +
-  `${count === 1 ? 'foi salva' : 'foram salvas'} no banco. ` +
-  `${ACTION_LABEL[action]} recarrega os dados: salve antes ou descarte ` +
-  `${count === 1 ? 'a alteração' : 'as alterações'}.`;
+const describe = ({ action, pendingCount: count }: GuardRequest) => {
+  return t('results-table.the_grid_has_that_have_not_been_saved_to_2', {
+    arg0: pendingCountLabel(count),
+    arg1: ACTION_LABEL[action],
+  });
+};
 
 interface GuardRequest {
   action: GuardedAction;
@@ -47,6 +57,7 @@ export function usePendingChangesGuard(
   /** O mesmo `onSave` da grade: rejeita quando a gravação falha */
   onSave: (changes: SaveRowChanges) => void | Promise<void>,
 ) {
+  useLocale();
   const [request, setRequest] = useState<GuardRequest | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const clearPending = usePendingChangesStore(state => state.clear);
@@ -103,9 +114,9 @@ export function usePendingChangesGuard(
 
   const dialogProps: PendingChangesDialogProps = {
     open: request?.open ?? false,
-    title: 'Salvar as alterações pendentes?',
+    title: t('results-table.save_pending_changes'),
     description: request ? describe(request) : '',
-    discardLabel: 'Descartar',
+    discardLabel: t('results-table.discard'),
     onDiscard: discard,
     onCancel: close,
     onSave: () => void save(),

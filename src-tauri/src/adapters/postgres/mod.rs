@@ -99,6 +99,10 @@ impl DatabaseAdapter for PostgresAdapter {
             return Err(Error::UnsupportedType(format!(
                 "Postgres runs SQL, not {:?}",
                 op.language()
+            )).localized(format!("PostgreSQL requires SQL, received {:?}",
+                op.language()
+            ), format!("O PostgreSQL exige SQL, recebido {:?}",
+                op.language()
             )));
         };
         read_only::execute(
@@ -115,6 +119,10 @@ impl DatabaseAdapter for PostgresAdapter {
         let ReadOnlyOp::Sql(sql) = op else {
             return Err(Error::UnsupportedType(format!(
                 "Postgres runs SQL, not {:?}",
+                op.language()
+            )).localized(format!("PostgreSQL requires SQL, received {:?}",
+                op.language()
+            ), format!("O PostgreSQL exige SQL, recebido {:?}",
                 op.language()
             )));
         };
@@ -221,6 +229,8 @@ impl DatabaseAdapter for PostgresAdapter {
             if !cancelled && index == 0 {
                 return Err(Error::Query(format!(
                     "Could not cancel query {query_id}: backend {pid} no longer exists"
+                )).localized(format!("Could not cancel query {query_id}: backend {pid} no longer exists"
+                ), format!("Não foi possível cancelar a consulta {query_id}: o processo {pid} não existe mais"
                 )));
             }
         }

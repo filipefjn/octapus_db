@@ -88,7 +88,7 @@ pub fn read(files: &[PathBuf]) -> Result<Vec<RawConnection>> {
     let mut out = Vec::new();
     for file in files {
         let shared = std::fs::read_to_string(file).map_err(|e| {
-            Error::InvalidState(format!("Não deu para ler {}: {e}", file.display()))
+            Error::InvalidState(format!("Não deu para ler {}: {e}", file.display())).localized(format!("Could not read {}: {e}", file.display()), format!("Não deu para ler {}: {e}", file.display()))
         })?;
         let local = file
             .parent()

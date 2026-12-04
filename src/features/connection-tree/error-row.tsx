@@ -1,10 +1,12 @@
+import { useLocalizedMemo } from '@/i18n/use-localized-memo';
+import { t, useLocale } from '@/i18n';
 import {
   Alert02Icon,
   Edit01Icon,
   Refresh01Icon,
 } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { ErrorDetails } from '@/components/error-details/error-details';
 import { Button } from '@/components/ui/button';
 import {
@@ -39,8 +41,9 @@ export const ErrorRow = ({
   onRetry,
   onEdit,
 }: ErrorRowProps) => {
+  useLocale();
   const [open, setOpen] = useState(false);
-  const details = useMemo(
+  const details = useLocalizedMemo(
     () => errorDetails(error ?? message),
     [error, message],
   );
@@ -58,12 +61,12 @@ export const ErrorRow = ({
       <span className="flex size-3.5 shrink-0" />
       <HugeiconsIcon icon={Alert02Icon} className="size-4 shrink-0" />
       <span className="min-w-0 truncate" title={message}>
-        Falha ao carregar
+        {t('connection-tree.failed_to_load')}
       </span>
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
           <button type="button" className={LINK}>
-            detalhes
+            {t('connection-tree.details')}
           </button>
         </PopoverTrigger>
         <PopoverContent className="w-96 p-1.5" align="start">
@@ -73,12 +76,12 @@ export const ErrorRow = ({
               <>
                 <Button variant="ghost" size="xs" onClick={run(onRetry)}>
                   <HugeiconsIcon icon={Refresh01Icon} />
-                  Tentar de novo
+                  {t('connection-tree.try_again')}
                 </Button>
                 {onEdit && (
                   <Button variant="ghost" size="xs" onClick={run(onEdit)}>
                     <HugeiconsIcon icon={Edit01Icon} />
-                    Editar servidor
+                    {t('connection-tree.edit_server')}
                   </Button>
                 )}
               </>
@@ -90,8 +93,8 @@ export const ErrorRow = ({
           vem primeiro */}
       <button
         type="button"
-        aria-label="Tentar de novo"
-        title="Tentar de novo"
+        aria-label={t('connection-tree.try_again')}
+        title={t('connection-tree.try_again')}
         className="flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-xs text-fg-muted transition-colors outline-none hover:bg-hover hover:text-fg focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring"
         onClick={onRetry}
       >

@@ -1,4 +1,6 @@
-import { memo, useMemo } from 'react';
+import { useLocalizedMemo } from '@/i18n/use-localized-memo';
+import { t, useLocale } from '@/i18n';
+import { memo } from 'react';
 import type { ColumnCellProps } from './results-table-column-cell.types';
 import { cn } from '@/lib/utils';
 import { HugeiconsIcon } from '@hugeicons/react';
@@ -27,7 +29,8 @@ const ColumnCell = ({
   onSort,
   onSelect,
 }: ColumnCellProps) => {
-  const columnTypeLabel = useMemo(() => {
+  useLocale();
+  const columnTypeLabel = useLocalizedMemo(() => {
     const isArray = isPgArrayType(column.typeName);
 
     if (isArray) {
@@ -59,7 +62,10 @@ const ColumnCell = ({
       >
         <div className="flex max-w-full items-center gap-1 text-small font-medium text-fg">
           {isPrimaryKeyColumn && (
-            <span title="Chave primária" className="flex shrink-0">
+            <span
+              title={t('results-table.primary_key')}
+              className="flex shrink-0"
+            >
               <HugeiconsIcon icon={Key01Icon} className="size-3 text-warning" />
             </span>
           )}
@@ -70,8 +76,8 @@ const ColumnCell = ({
             <button
               type="button"
               tabIndex={-1}
-              aria-label={`Ordenar por ${column.name}`}
-              title="Ordenar"
+              aria-label={t('results-table.sort_by', { arg0: column.name })}
+              title={t('results-table.sort')}
               onClick={event => {
                 event.stopPropagation();
                 onSort(column.name);

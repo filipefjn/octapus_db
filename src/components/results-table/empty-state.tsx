@@ -1,3 +1,4 @@
+import { t, useLocale } from '@/i18n';
 import { TableIcon } from '@hugeicons/core-free-icons';
 import { ContentState } from '../ui/content-state';
 
@@ -8,8 +9,9 @@ interface EmptyStateProps {
 
 export const EmptyState = ({
   className,
-  message = 'Execute uma consulta para ver os resultados',
+  message = t('results-table.run_a_query_to_see_results'),
 }: EmptyStateProps) => {
+  useLocale();
   return (
     <ContentState className={className} icon={TableIcon} title={message} />
   );

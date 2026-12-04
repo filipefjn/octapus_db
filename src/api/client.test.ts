@@ -49,7 +49,7 @@ describe('call', () => {
     const error = await caught(call(RustCommand.Connect));
 
     expect(error.code).toBe('UNKNOWN');
-    expect(error.message).toBe('Unknown backend error');
+    expect(error.message).toBe('Erro desconhecido no backend');
   });
 
   it('hasErrorCode só aceita ApiError', () => {

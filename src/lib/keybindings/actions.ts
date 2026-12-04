@@ -1,3 +1,4 @@
+import { t, getLocale } from '@/i18n';
 /**
  * O registro de todos os atalhos do app — a fonte única do que cada tecla
  * faz, dos padrões e do que aparece na seção Atalhos das configurações.
@@ -52,7 +53,9 @@ export interface ShortcutAction {
 }
 
 const gotoTab = (n: number): ShortcutAction => ({
-  label: `Ir para a aba ${n}`,
+  get label() {
+    return t('shared.go_to_tab', { arg0: n });
+  },
   group: 'Abas',
   context: 'global',
   defaults: [`Mod+${n}`],
@@ -62,7 +65,9 @@ const gotoTab = (n: number): ShortcutAction => ({
 export const SHORTCUT_ACTIONS = {
   // ── Geral ───────────────────────────────────────────────────────────────
   'app.commandPalette': {
-    label: 'Abrir a paleta de comandos',
+    get label() {
+      return t('shared.open_command_palette');
+    },
     group: 'Geral',
     context: 'global',
     defaults: ['Mod+k'],
@@ -70,7 +75,9 @@ export const SHORTCUT_ACTIONS = {
   },
   // Nenhum editor do app usa esse acorde: vale até digitando
   'app.focusTree': {
-    label: 'Focar a árvore de conexões',
+    get label() {
+      return t('shared.focus_connection_tree');
+    },
     group: 'Geral',
     context: 'global',
     defaults: ['Mod+b'],
@@ -78,13 +85,17 @@ export const SHORTCUT_ACTIONS = {
   },
   // Num campo, Cmd/Ctrl+←/→ é "início/fim da linha"
   'app.focusLeft': {
-    label: 'Ir para o painel da esquerda (árvore)',
+    get label() {
+      return t('shared.focus_left_panel_tree');
+    },
     group: 'Geral',
     context: 'global',
     defaults: ['Mod+ArrowLeft'],
   },
   'app.focusRight': {
-    label: 'Ir para o painel da direita (grade)',
+    get label() {
+      return t('shared.focus_right_panel_grid');
+    },
     group: 'Geral',
     context: 'global',
     defaults: ['Mod+ArrowRight'],
@@ -92,21 +103,27 @@ export const SHORTCUT_ACTIONS = {
 
   // `Mod+=` é o "+" sem Shift; `Mod++` cobre o teclado numérico e o Shift
   'app.zoomIn': {
-    label: 'Aumentar o zoom',
+    get label() {
+      return t('shared.zoom_in');
+    },
     group: 'Geral',
     context: 'global',
     defaults: ['Mod+=', 'Mod++'],
     allowWhileTyping: true,
   },
   'app.zoomOut': {
-    label: 'Diminuir o zoom',
+    get label() {
+      return t('shared.zoom_out');
+    },
     group: 'Geral',
     context: 'global',
     defaults: ['Mod+-'],
     allowWhileTyping: true,
   },
   'app.zoomReset': {
-    label: 'Voltar o zoom a 100%',
+    get label() {
+      return t('shared.reset_zoom_to_100');
+    },
     group: 'Geral',
     context: 'global',
     defaults: ['Mod+0'],
@@ -115,7 +132,9 @@ export const SHORTCUT_ACTIONS = {
 
   // ── Abas ────────────────────────────────────────────────────────────────
   'tabs.close': {
-    label: 'Fechar a aba',
+    get label() {
+      return t('shared.close_tab');
+    },
     group: 'Abas',
     context: 'global',
     defaults: ['Mod+w'],
@@ -124,7 +143,9 @@ export const SHORTCUT_ACTIONS = {
   // Com o foco no assistente, o mesmo acorde abre uma conversa
   // (`assistant.newConversation`, tratado antes, na captura)
   'tabs.newQuery': {
-    label: 'Nova consulta no banco da aba atual',
+    get label() {
+      return t('shared.new_query_in_the_current_tab_s_database');
+    },
     group: 'Abas',
     context: 'global',
     defaults: ['Mod+t'],
@@ -143,14 +164,18 @@ export const SHORTCUT_ACTIONS = {
   // ── Consultas salvas ────────────────────────────────────────────────────
   // `Mod+s` fica com a grade (salvar as alterações): aqui é com Shift
   'queries.save': {
-    label: 'Salvar a consulta da aba',
+    get label() {
+      return t('shared.save_the_tab_s_query');
+    },
     group: 'Consultas salvas',
     context: 'global',
     defaults: ['Mod+Shift+s'],
     allowWhileTyping: true,
   },
   'queries.open': {
-    label: 'Abrir uma consulta salva',
+    get label() {
+      return t('shared.open_a_saved_query');
+    },
     group: 'Consultas salvas',
     context: 'global',
     defaults: ['Mod+o'],
@@ -159,28 +184,36 @@ export const SHORTCUT_ACTIONS = {
 
   // ── Assistente ──────────────────────────────────────────────────────────
   'assistant.togglePanel': {
-    label: 'Abrir ou fechar o assistente',
+    get label() {
+      return t('shared.open_or_close_assistant');
+    },
     group: 'Assistente',
     context: 'global',
     defaults: ['Mod+j'],
     allowWhileTyping: true,
   },
   'assistant.toggleAgentMode': {
-    label: 'Entrar ou sair do modo agente',
+    get label() {
+      return t('shared.enter_or_exit_agent_mode');
+    },
     group: 'Assistente',
     context: 'global',
     defaults: ['Mod+Shift+j'],
     allowWhileTyping: true,
   },
   'assistant.newConversation': {
-    label: 'Nova conversa',
+    get label() {
+      return t('shared.new_conversation');
+    },
     group: 'Assistente',
     context: 'assistant',
     defaults: ['Mod+t'],
     allowWhileTyping: true,
   },
   'assistant.closeConversation': {
-    label: 'Fechar a conversa',
+    get label() {
+      return t('shared.close_conversation');
+    },
     group: 'Assistente',
     context: 'assistant',
     defaults: ['Mod+w'],
@@ -189,55 +222,73 @@ export const SHORTCUT_ACTIONS = {
 
   // ── Árvore ──────────────────────────────────────────────────────────────
   'tree.down': {
-    label: 'Descer',
+    get label() {
+      return t('shared.move_down');
+    },
     group: 'Árvore',
     context: 'tree',
     defaults: ['ArrowDown', 'j'],
   },
   'tree.up': {
-    label: 'Subir',
+    get label() {
+      return t('shared.move_up');
+    },
     group: 'Árvore',
     context: 'tree',
     defaults: ['ArrowUp', 'k'],
   },
   'tree.expand': {
-    label: 'Expandir (ou entrar no primeiro filho)',
+    get label() {
+      return t('shared.expand_or_move_to_first_child');
+    },
     group: 'Árvore',
     context: 'tree',
     defaults: ['ArrowRight', 'l'],
   },
   'tree.collapse': {
-    label: 'Recolher (ou subir ao pai)',
+    get label() {
+      return t('shared.collapse_or_move_to_parent');
+    },
     group: 'Árvore',
     context: 'tree',
     defaults: ['ArrowLeft', 'h'],
   },
   'tree.open': {
-    label: 'Abrir o item',
+    get label() {
+      return t('shared.open_item');
+    },
     group: 'Árvore',
     context: 'tree',
     defaults: ['Enter', 'o'],
   },
   'tree.first': {
-    label: 'Ir ao primeiro item',
+    get label() {
+      return t('shared.go_to_first_item');
+    },
     group: 'Árvore',
     context: 'tree',
     defaults: ['g g'],
   },
   'tree.last': {
-    label: 'Ir ao último item',
+    get label() {
+      return t('shared.go_to_last_item');
+    },
     group: 'Árvore',
     context: 'tree',
     defaults: ['Shift+g'],
   },
   'tree.filter': {
-    label: 'Filtrar a lista',
+    get label() {
+      return t('shared.filter_list');
+    },
     group: 'Árvore',
     context: 'tree',
     defaults: ['/'],
   },
   'tree.blur': {
-    label: 'Sair da árvore',
+    get label() {
+      return t('shared.leave_tree');
+    },
     group: 'Árvore',
     context: 'tree',
     defaults: ['Escape'],
@@ -245,14 +296,18 @@ export const SHORTCUT_ACTIONS = {
 
   // ── Aba de tabela ───────────────────────────────────────────────────────
   'table.applyFilter': {
-    label: 'Aplicar o filtro e recarregar',
+    get label() {
+      return t('shared.apply_filter_and_reload');
+    },
     group: 'Aba de tabela',
     context: 'table',
     defaults: ['Mod+r'],
     allowWhileTyping: true,
   },
   'table.toggleValuePanel': {
-    label: 'Mostrar ou esconder o painel de valor',
+    get label() {
+      return t('shared.show_or_hide_value_panel');
+    },
     group: 'Aba de tabela',
     context: 'table',
     defaults: ['Mod+i', 'F7'],
@@ -261,151 +316,199 @@ export const SHORTCUT_ACTIONS = {
 
   // ── Grade ───────────────────────────────────────────────────────────────
   'grid.down': {
-    label: 'Célula abaixo',
+    get label() {
+      return t('shared.cell_below');
+    },
     group: 'Grade',
     context: 'grid',
     defaults: ['ArrowDown', 'j'],
   },
   'grid.up': {
-    label: 'Célula acima',
+    get label() {
+      return t('shared.cell_above');
+    },
     group: 'Grade',
     context: 'grid',
     defaults: ['ArrowUp', 'k'],
   },
   'grid.left': {
-    label: 'Célula à esquerda',
+    get label() {
+      return t('shared.cell_to_the_left');
+    },
     group: 'Grade',
     context: 'grid',
     defaults: ['ArrowLeft', 'h'],
   },
   'grid.right': {
-    label: 'Célula à direita',
+    get label() {
+      return t('shared.cell_to_the_right');
+    },
     group: 'Grade',
     context: 'grid',
     defaults: ['ArrowRight', 'l'],
   },
   'grid.rowStart': {
-    label: 'Primeira coluna',
+    get label() {
+      return t('shared.first_column');
+    },
     group: 'Grade',
     context: 'grid',
     defaults: ['Home'],
   },
   'grid.rowEnd': {
-    label: 'Última coluna',
+    get label() {
+      return t('shared.last_column');
+    },
     group: 'Grade',
     context: 'grid',
     defaults: ['End'],
   },
   // Shift+setas: estende a seleção de células a partir da célula de origem
   'grid.extendDown': {
-    label: 'Estender a seleção para baixo',
+    get label() {
+      return t('shared.extend_selection_down');
+    },
     group: 'Grade',
     context: 'grid',
     defaults: ['Shift+ArrowDown'],
   },
   'grid.extendUp': {
-    label: 'Estender a seleção para cima',
+    get label() {
+      return t('shared.extend_selection_up');
+    },
     group: 'Grade',
     context: 'grid',
     defaults: ['Shift+ArrowUp'],
   },
   'grid.extendLeft': {
-    label: 'Estender a seleção para a esquerda',
+    get label() {
+      return t('shared.extend_selection_left');
+    },
     group: 'Grade',
     context: 'grid',
     defaults: ['Shift+ArrowLeft'],
   },
   'grid.extendRight': {
-    label: 'Estender a seleção para a direita',
+    get label() {
+      return t('shared.extend_selection_right');
+    },
     group: 'Grade',
     context: 'grid',
     defaults: ['Shift+ArrowRight'],
   },
   'grid.edit': {
-    label: 'Editar a célula',
+    get label() {
+      return t('shared.edit_cell');
+    },
     group: 'Grade',
     context: 'grid',
     defaults: ['Enter', 'Space'],
   },
   'grid.toggleView': {
-    label: 'Alternar tabela e vertical',
+    get label() {
+      return t('shared.switch_between_table_and_vertical_view');
+    },
     group: 'Grade',
     context: 'grid',
     defaults: ['Tab'],
   },
   'grid.save': {
-    label: 'Salvar as alterações',
+    get label() {
+      return t('shared.save_changes');
+    },
     group: 'Grade',
     context: 'grid',
     defaults: ['Mod+s'],
     allowWhileTyping: true,
   },
   'grid.discardChanges': {
-    label: 'Descartar as alterações',
+    get label() {
+      return t('shared.discard_changes');
+    },
     group: 'Grade',
     context: 'grid',
     defaults: ['Mod+z'],
   },
   'grid.selectAll': {
-    label: 'Selecionar todas as linhas',
+    get label() {
+      return t('shared.select_all_rows');
+    },
     group: 'Grade',
     context: 'grid',
     defaults: ['Mod+a'],
   },
   // Num campo de texto o Cmd/Ctrl+C/V continua nativo (sem allowWhileTyping)
   'grid.copy': {
-    label: 'Copiar as linhas ou células selecionadas',
+    get label() {
+      return t('shared.copy_selected_rows_or_cells');
+    },
     group: 'Grade',
     context: 'grid',
     defaults: ['Mod+c'],
   },
   'grid.paste': {
-    label: 'Colar as linhas copiadas como novas',
+    get label() {
+      return t('shared.paste_copied_rows_as_new_rows');
+    },
     group: 'Grade',
     context: 'grid',
     defaults: ['Mod+v'],
   },
   'grid.duplicateRows': {
-    label: 'Duplicar as linhas selecionadas',
+    get label() {
+      return t('shared.duplicate_selected_rows');
+    },
     group: 'Grade',
     context: 'grid',
     defaults: ['Mod+d'],
   },
   'grid.deleteRows': {
-    label: 'Remover as linhas selecionadas',
+    get label() {
+      return t('shared.delete_selected_rows');
+    },
     group: 'Grade',
     context: 'grid',
     defaults: ['Backspace', 'Delete'],
   },
   'grid.clearSelection': {
-    label: 'Limpar a seleção',
+    get label() {
+      return t('shared.clear_selection');
+    },
     group: 'Grade',
     context: 'grid',
     defaults: ['Escape'],
   },
   'grid.search': {
-    label: 'Buscar na grade',
+    get label() {
+      return t('shared.search_grid');
+    },
     group: 'Grade',
     context: 'grid',
     defaults: ['Mod+f'],
     allowWhileTyping: true,
   },
   'grid.searchNext': {
-    label: 'Próximo resultado da busca',
+    get label() {
+      return t('shared.next_search_match');
+    },
     group: 'Grade',
     context: 'grid',
     defaults: ['Mod+g'],
     allowWhileTyping: true,
   },
   'grid.searchPrev': {
-    label: 'Resultado anterior da busca',
+    get label() {
+      return t('shared.previous_search_match');
+    },
     group: 'Grade',
     context: 'grid',
     defaults: ['Mod+Shift+g'],
     allowWhileTyping: true,
   },
   'grid.columns': {
-    label: 'Escolher as colunas visíveis',
+    get label() {
+      return t('shared.choose_visible_columns');
+    },
     group: 'Grade',
     context: 'grid',
     defaults: ['Mod+Shift+h'],
@@ -414,35 +517,45 @@ export const SHORTCUT_ACTIONS = {
 
   // ── Paleta (o foco fica sempre no campo de busca) ───────────────────────
   'palette.down': {
-    label: 'Próximo item',
+    get label() {
+      return t('shared.next_item');
+    },
     group: 'Paleta de comandos',
     context: 'palette',
     defaults: ['ArrowDown'],
     allowWhileTyping: true,
   },
   'palette.up': {
-    label: 'Item anterior',
+    get label() {
+      return t('shared.previous_item');
+    },
     group: 'Paleta de comandos',
     context: 'palette',
     defaults: ['ArrowUp'],
     allowWhileTyping: true,
   },
   'palette.select': {
-    label: 'Abrir o item',
+    get label() {
+      return t('shared.open_item');
+    },
     group: 'Paleta de comandos',
     context: 'palette',
     defaults: ['Enter'],
     allowWhileTyping: true,
   },
   'palette.pinSchema': {
-    label: 'Fixar o schema do item',
+    get label() {
+      return t('shared.pin_item_s_schema');
+    },
     group: 'Paleta de comandos',
     context: 'palette',
     defaults: ['Tab'],
     allowWhileTyping: true,
   },
   'palette.unpinSchema': {
-    label: 'Soltar o schema fixado',
+    get label() {
+      return t('shared.unpin_schema');
+    },
     group: 'Paleta de comandos',
     context: 'palette',
     defaults: ['Shift+Tab'],
@@ -451,7 +564,9 @@ export const SHORTCUT_ACTIONS = {
 
   // ── Editor SQL ──────────────────────────────────────────────────────────
   'editor.run': {
-    label: 'Executar a consulta',
+    get label() {
+      return t('shared.run_query');
+    },
     group: 'Editor SQL',
     context: 'editor',
     defaults: ['Mod+Enter', 'Mod+Shift+Enter'],
@@ -460,7 +575,9 @@ export const SHORTCUT_ACTIONS = {
   // No macOS o Cmd+Space é do Spotlight. O Ctrl+Space / Alt+i da própria
   // lib seguem valendo como alternativa.
   'editor.complete': {
-    label: 'Mostrar sugestões',
+    get label() {
+      return t('shared.show_suggestions');
+    },
     group: 'Editor SQL',
     context: 'editor',
     defaults: { mac: ['Shift+Space'], other: ['Mod+Space'] },
@@ -490,6 +607,21 @@ export const SHORTCUT_GROUPS: ShortcutGroup[] = [
   'Paleta de comandos',
   'Editor SQL',
 ];
+export function shortcutGroupLabel(group: ShortcutGroup): string {
+  const labels = {
+    Geral: ['General', 'Geral'],
+    Abas: ['Tabs', 'Abas'],
+    'Consultas salvas': ['Saved queries', 'Consultas salvas'],
+    Assistente: ['Assistant', 'Assistente'],
+    Árvore: ['Tree', 'Árvore'],
+    'Aba de tabela': ['Table tab', 'Aba de tabela'],
+    Grade: ['Grid', 'Grade'],
+    'Paleta de comandos': ['Command palette', 'Paleta de comandos'],
+    'Editor SQL': ['SQL editor', 'Editor SQL'],
+  };
+  if (getLocale() === 'en') return labels[group][0];
+  return labels[group][1];
+}
 
 /**
  * Dois contextos podem receber a mesma tecla ao mesmo tempo? O global vale em

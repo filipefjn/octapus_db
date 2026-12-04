@@ -57,7 +57,7 @@ pub fn read(files: &[PathBuf]) -> Result<Vec<RawConnection>> {
     let mut connections = Vec::new();
     for file in files {
         let text = std::fs::read_to_string(file).map_err(|e| {
-            Error::InvalidState(format!("Não deu para ler {}: {e}", file.display()))
+            Error::InvalidState(format!("Não deu para ler {}: {e}", file.display())).localized(format!("Could not read {}: {e}", file.display()), format!("Não deu para ler {}: {e}", file.display()))
         })?;
         let credentials = file
             .parent()
@@ -72,7 +72,7 @@ pub fn read(files: &[PathBuf]) -> Result<Vec<RawConnection>> {
 
 pub fn parse(data_sources: &str, credentials: Option<&Value>) -> Result<Vec<RawConnection>> {
     let json: Value = serde_json::from_str(data_sources)
-        .map_err(|e| Error::InvalidState(format!("data-sources.json inválido: {e}")))?;
+        .map_err(|e| Error::InvalidState(format!("data-sources.json inválido: {e}")).localized(format!("Invalid data-sources.json: {e}"), format!("data-sources.json inválido: {e}")))?;
     let Some(connections) = json.get("connections").and_then(Value::as_object) else {
         return Ok(Vec::new());
     };

@@ -59,7 +59,7 @@ fn select_one(conn: &Connection, id: i64) -> Result<Server> {
 
     stmt.query_row([id], map_row).map_err(|e| match e {
         rusqlite::Error::QueryReturnedNoRows => {
-            Error::NotFound(format!("Server with id {} not found", id))
+            Error::NotFound(format!("Server with id {} not found", id)).localized(format!("Server with ID {} not found", id), format!("Servidor com ID {} não encontrado", id))
         }
         _ => Error::Storage(e.to_string()),
     })
@@ -170,7 +170,7 @@ pub fn update(storage: &Mutex<Connection>, id: i64, input: ServerInput) -> Resul
         )
         .map_err(|e| match e {
             rusqlite::Error::QueryReturnedNoRows => {
-                Error::NotFound(format!("Server with id {} not found", id))
+                Error::NotFound(format!("Server with id {} not found", id)).localized(format!("Server with ID {} not found", id), format!("Servidor com ID {} não encontrado", id))
             }
             _ => Error::Storage(e.to_string()),
         })?;
@@ -195,13 +195,13 @@ pub fn set_group(storage: &Mutex<Connection>, id: i64, group_id: Option<i64>) ->
             rusqlite::Error::SqliteFailure(err, _)
                 if err.code == rusqlite::ErrorCode::ConstraintViolation =>
             {
-                Error::NotFound(format!("Group with id {} not found", group_id.unwrap_or_default()))
+                Error::NotFound(format!("Group with id {} not found", group_id.unwrap_or_default())).localized(format!("Group with ID {} not found", group_id.unwrap_or_default()), format!("Grupo com ID {} não encontrado", group_id.unwrap_or_default()))
             }
             _ => Error::Storage(e.to_string()),
         })?;
 
     if affected == 0 {
-        return Err(Error::NotFound(format!("Server with id {} not found", id)));
+        return Err(Error::NotFound(format!("Server with id {} not found", id)).localized(format!("Server with ID {} not found", id), format!("Servidor com ID {} não encontrado", id)));
     }
 
     Ok(())
@@ -215,7 +215,7 @@ pub fn delete(storage: &Mutex<Connection>, id: i64) -> Result<()> {
     let affected = conn.execute("DELETE FROM servers WHERE id = ?", [id])?;
 
     if affected == 0 {
-        return Err(Error::NotFound(format!("Server with id {} not found", id)));
+        return Err(Error::NotFound(format!("Server with id {} not found", id)).localized(format!("Server with ID {} not found", id), format!("Servidor com ID {} não encontrado", id)));
     }
 
     secrets::delete_password(id);

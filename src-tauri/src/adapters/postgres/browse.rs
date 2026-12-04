@@ -174,15 +174,15 @@ fn normalize_where_expr(raw: Option<&str>) -> Result<Option<String>> {
     let dialect = PostgreSqlDialect {};
     let mut parser = Parser::new(&dialect)
         .try_with_sql(expr)
-        .map_err(|e| Error::InvalidQuery(format!("Invalid WHERE expression: {e}")))?;
+        .map_err(|e| Error::InvalidQuery(format!("Invalid WHERE expression: {e}")).localized(format!("Invalid WHERE expression: {e}"), format!("Expressão WHERE inválida: {e}")))?;
     parser
         .parse_expr()
-        .map_err(|e| Error::InvalidQuery(format!("Invalid WHERE expression: {e}")))?;
+        .map_err(|e| Error::InvalidQuery(format!("Invalid WHERE expression: {e}")).localized(format!("Invalid WHERE expression: {e}"), format!("Expressão WHERE inválida: {e}")))?;
 
     if !matches!(parser.peek_token().token, Token::EOF) {
         return Err(Error::InvalidQuery(
             "Filter must be a single WHERE expression".into(),
-        ));
+        ).localized("Filter must be a single WHERE expression".to_string(), "O filtro deve ser uma única expressão WHERE".to_string()));
     }
 
     Ok(Some(expr.to_string()))
@@ -242,7 +242,7 @@ fn column_type<'a>(
     type_map
         .get(column)
         .map(String::as_str)
-        .ok_or_else(|| Error::InvalidQuery(format!("Unknown column: {column}")))
+        .ok_or_else(|| Error::InvalidQuery(format!("Unknown column: {column}")).localized(format!("Unknown column: {column}"), format!("Coluna desconhecida: {column}")))
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

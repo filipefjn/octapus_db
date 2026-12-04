@@ -11,6 +11,7 @@ export default defineConfig(env =>
   mergeConfig(viteConfig(env), {
     test: {
       environment: 'node',
+      setupFiles: ['src/test-setup.ts'],
       include: perf
         ? [perfFiles]
         : ['src/**/*.test.{ts,tsx}', 'scripts/**/*.test.mjs'],

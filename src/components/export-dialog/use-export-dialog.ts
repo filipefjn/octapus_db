@@ -1,6 +1,9 @@
+import { localizedNotice } from '@/i18n/notification';
+import { useLocalizedMemo } from '@/i18n/use-localized-memo';
+import { t, useLocale } from '@/i18n';
 import { writeText } from '@tauri-apps/plugin-clipboard-manager';
 import { save } from '@tauri-apps/plugin-dialog';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useState } from 'react';
 import toast from 'react-hot-toast';
 import { useWriteExportFile } from '@/queries/use-write-export-file';
 import type { ExportDialogProps, ExportFormat } from './export-dialog.types';
@@ -13,9 +16,24 @@ const FORMATS: { value: ExportFormat; label: string }[] = [
 ];
 
 export const DELIMITERS = [
-  { value: ',', label: 'Vírgula  ,' },
-  { value: ';', label: 'Ponto e vírgula  ;' },
-  { value: '\t', label: 'Tabulação' },
+  {
+    value: ',',
+    get label() {
+      return t('export-dialog.comma');
+    },
+  },
+  {
+    value: ';',
+    get label() {
+      return t('export-dialog.semicolon');
+    },
+  },
+  {
+    value: '\t',
+    get label() {
+      return t('export-dialog.tab');
+    },
+  },
 ];
 
 /** Acima disso a área de transferência deixa de ser um destino razoável */
@@ -33,6 +51,7 @@ export const useExportDialog = ({
   onFetchAllRows,
   onOpenChange,
 }: ExportDialogProps) => {
+  useLocale();
   const [format, setFormat] = useState<ExportFormat>('csv');
   const [delimiter, setDelimiter] = useState(DELIMITERS[0].value);
   const [includeHeader, setIncludeHeader] = useState(true);
@@ -42,7 +61,7 @@ export const useExportDialog = ({
   const writeFile = useWriteExportFile();
 
   // Sem tabela conhecida não há INSERT que faça sentido (query livre, Redis).
-  const sqlTable = useMemo(() => {
+  const sqlTable = useLocalizedMemo(() => {
     if (!editableInfo) return null;
     const { schema, table } = editableInfo;
     return schema
@@ -52,7 +71,7 @@ export const useExportDialog = ({
 
   // Das colunas exportadas, as que têm valor padrão — sem nenhuma, a opção de
   // deixá-las para o banco nem aparece.
-  const exportedDefaults = useMemo(() => {
+  const exportedDefaults = useLocalizedMemo(() => {
     if (!defaultColumns?.size) return null;
     const names = columns
       .map(column => column.name)
@@ -61,7 +80,7 @@ export const useExportDialog = ({
   }, [columns, defaultColumns]);
   const useDefaults = exportedDefaults !== null && useDefaultsPref;
 
-  const formats = useMemo(
+  const formats = useLocalizedMemo(
     () => (sqlTable ? FORMATS : FORMATS.filter(f => f.value !== 'sql')),
     [sqlTable],
   );
@@ -80,12 +99,18 @@ export const useExportDialog = ({
   // Quantas linhas o arquivo vai ter; null quando o backend não contou o total.
   const rowsToExport = willFetchAll ? totalCount : sourceRows.length;
 
-  const summary = useMemo(() => {
-    if (onlySelected) return `${selectedRows.length} linhas selecionadas`;
-    if (!willFetchAll) return `${rows.length} linhas carregadas`;
+  const summary = useLocalizedMemo(() => {
+    if (onlySelected)
+      return t('export-dialog.selected_rows_2', { arg0: selectedRows.length });
+    if (!willFetchAll)
+      return t('export-dialog.loaded_rows', { arg0: rows.length });
     return totalCount != null
-      ? `${totalCount} linhas — buscadas no banco ao exportar`
-      : 'resultado inteiro — buscado no banco ao exportar';
+      ? t('export-dialog.rows_fetched_from_the_database_when_exporting', {
+          arg0: totalCount,
+        })
+      : t(
+          'export-dialog.entire_result_fetched_from_the_database_when_exporting',
+        );
   }, [
     onlySelected,
     selectedRows.length,
@@ -95,12 +120,15 @@ export const useExportDialog = ({
   ]);
 
   // Não-nulo = o botão de copiar fica desabilitado, com este texto no title.
-  const copyBlockedReason = useMemo(() => {
+  const copyBlockedReason = useLocalizedMemo(() => {
     if (rowsToExport == null) {
-      return 'Total de linhas desconhecido — exporte para arquivo';
+      return t('export-dialog.total_row_count_unknown_export_to_a_file');
     }
     if (rowsToExport > CLIPBOARD_ROW_LIMIT) {
-      return `Resultado grande demais para a área de transferência (máx. ${CLIPBOARD_ROW_LIMIT} linhas)`;
+      return t(
+        'export-dialog.result_is_too_large_for_the_clipboard_maximum_rows',
+        { arg0: CLIPBOARD_ROW_LIMIT },
+      );
     }
     return null;
   }, [rowsToExport]);
@@ -144,10 +172,18 @@ export const useExportDialog = ({
     try {
       const { contents, rowCount } = await buildContents();
       await writeFile.mutateAsync({ path, contents });
-      toast.success(`${rowCount} linhas exportadas`);
+      toast.success(
+        localizedNotice(() =>
+          t('export-dialog.rows_exported', { arg0: rowCount }),
+        ),
+      );
       onOpenChange(false);
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : String(error));
+      toast.error(
+        localizedNotice(() =>
+          error instanceof Error ? error.message : String(error),
+        ),
+      );
     } finally {
       setBusy(null);
     }
@@ -158,10 +194,18 @@ export const useExportDialog = ({
     try {
       const { contents, rowCount } = await buildContents();
       await writeText(contents);
-      toast.success(`${rowCount} linhas copiadas`);
+      toast.success(
+        localizedNotice(() =>
+          t('export-dialog.rows_copied', { arg0: rowCount }),
+        ),
+      );
       onOpenChange(false);
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : String(error));
+      toast.error(
+        localizedNotice(() =>
+          error instanceof Error ? error.message : String(error),
+        ),
+      );
     } finally {
       setBusy(null);
     }

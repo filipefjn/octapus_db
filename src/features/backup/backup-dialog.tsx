@@ -1,3 +1,4 @@
+import { t, useLocale } from '@/i18n';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -25,6 +26,7 @@ interface BackupDialogProps {
 }
 
 export function BackupDialog({ open, dialog }: BackupDialogProps) {
+  useLocale();
   const {
     options,
     setOptions,
@@ -44,17 +46,20 @@ export function BackupDialog({ open, dialog }: BackupDialogProps) {
       <DialogContent>
         <DialogHeader>
           <DialogTitle>
-            Backup de <span className="font-mono">{title}</span>
+            {t('backup.back_up')} <span className="font-mono">{title}</span>
           </DialogTitle>
           <DialogDescription>
             {tools.isLoading ? (
               <span className="inline-flex items-center gap-1.5">
-                <Spinner className="size-3" /> Verificando o pg_dump…
+                <Spinner className="size-3" /> {t('backup.checking_pg_dump')}
               </span>
             ) : tools.clientVersion && tools.serverVersion ? (
-              `pg_dump ${tools.clientVersion} · servidor ${tools.serverVersion}`
+              t('backup.pg_dump_server', {
+                arg0: tools.clientVersion,
+                arg1: tools.serverVersion,
+              })
             ) : (
-              'Gerado pelo pg_dump, sem travar as tabelas.'
+              t('backup.generated_by_pg_dump_without_blocking_writes_to_tables')
             )}
           </DialogDescription>
         </DialogHeader>
@@ -77,11 +82,11 @@ export function BackupDialog({ open, dialog }: BackupDialogProps) {
 
           <div className="flex flex-col gap-1.5">
             <span className="text-small font-medium text-fg-muted">
-              Formato
+              {t('backup.format')}
             </span>
             <SegmentedControl
               size="sm"
-              aria-label="Formato"
+              aria-label={t('backup.format')}
               className="self-start"
               value={options.format}
               onValueChange={format => setOptions({ format })}
@@ -94,11 +99,11 @@ export function BackupDialog({ open, dialog }: BackupDialogProps) {
 
           <div className="flex flex-col gap-1.5">
             <span className="text-small font-medium text-fg-muted">
-              Conteúdo
+              {t('backup.contents')}
             </span>
             <SegmentedControl
               size="sm"
-              aria-label="Conteúdo"
+              aria-label={t('backup.contents')}
               className="self-start"
               value={options.content}
               onValueChange={content => setOptions({ content })}
@@ -109,8 +114,10 @@ export function BackupDialog({ open, dialog }: BackupDialogProps) {
           <div className="flex flex-col gap-3">
             <OptionRow
               id="backup-no-owner"
-              label="Sem dono e permissões"
-              hint="Para restaurar em outro servidor, com outros usuários."
+              label={t('backup.omit_ownership_and_permissions')}
+              hint={t(
+                'backup.for_restoring_on_another_server_with_different_users',
+              )}
               checked={options.noOwner}
               onChange={noOwner => setOptions({ noOwner })}
             />
@@ -118,16 +125,20 @@ export function BackupDialog({ open, dialog }: BackupDialogProps) {
               <>
                 <OptionRow
                   id="backup-clean"
-                  label="Apagar antes de criar"
-                  hint="DROP … IF EXISTS antes de cada objeto, para rodar por cima do que existe."
+                  label={t('backup.drop_before_creating')}
+                  hint={t(
+                    'backup.adds_drop_if_exists_before_each_object_to_replace',
+                  )}
                   checked={options.clean}
                   disabled={options.content === 'dataOnly'}
                   onChange={clean => setOptions({ clean })}
                 />
                 <OptionRow
                   id="backup-inserts"
-                  label="INSERT em vez de COPY"
-                  hint="Mais lento, mas roda em ferramentas que não entendem COPY."
+                  label={t('backup.insert_instead_of_copy')}
+                  hint={t(
+                    'backup.slower_but_works_with_tools_that_do_not_support',
+                  )}
                   checked={options.columnInserts}
                   disabled={options.content === 'schemaOnly'}
                   onChange={columnInserts => setOptions({ columnInserts })}
@@ -138,8 +149,9 @@ export function BackupDialog({ open, dialog }: BackupDialogProps) {
 
           {isTable && (
             <p className="text-small text-fg-muted">
-              O schema, tipos, funções e extensões que a tabela usa não vão
-              junto — o destino precisa tê-los.
+              {t(
+                'backup.the_schema_types_functions_and_extensions_used_by_this',
+              )}
             </p>
           )}
 
@@ -152,11 +164,11 @@ export function BackupDialog({ open, dialog }: BackupDialogProps) {
 
         <DialogFooter>
           <Button variant="ghost" size="sm" onClick={close}>
-            Cancelar
+            {t('backup.cancel')}
           </Button>
           <Button size="sm" disabled={!canStart} onClick={() => void submit()}>
             {isStarting && <Spinner className="size-3" />}
-            Salvar backup…
+            {t('backup.save_backup')}
           </Button>
         </DialogFooter>
       </DialogContent>

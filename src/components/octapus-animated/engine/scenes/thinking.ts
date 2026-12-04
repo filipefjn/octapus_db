@@ -1,3 +1,4 @@
+import { t } from '@/i18n';
 import { gsap } from 'gsap';
 import { blink, breathe, look, sway, wave, type Scene } from '../motion';
 import { thoughtDots } from '../props';
@@ -10,7 +11,9 @@ import { REST, armTo } from '../rig';
  */
 export const thinking: Scene = {
   id: 'thinking',
-  label: 'Pensando',
+  get label() {
+    return t('octapus-animated.thinking');
+  },
   phase: 'base de todas',
   loop: true,
   build(rig) {

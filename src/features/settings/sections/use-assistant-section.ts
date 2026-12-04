@@ -1,3 +1,4 @@
+import { localizedNotice } from '@/i18n/notification';
 import { useCallback } from 'react';
 import toast from 'react-hot-toast';
 import { useAssistantMe } from '@/queries/use-assistant-me';
@@ -6,7 +7,11 @@ import { useAssistantStatus } from '@/queries/use-assistant-status';
 import { useSettings, useUpdateSettings } from '@/queries/use-settings';
 
 const showError = (error: unknown) =>
-  toast.error(error instanceof Error ? error.message : String(error));
+  toast.error(
+    localizedNotice(() =>
+      error instanceof Error ? error.message : String(error),
+    ),
+  );
 
 export const useAssistantSection = () => {
   const { data: settings, isPending } = useSettings();

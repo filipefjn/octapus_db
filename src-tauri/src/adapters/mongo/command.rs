@@ -80,15 +80,15 @@ pub fn parse_command(input: &str) -> Result<MongoCommand> {
     let rest = trimmed.strip_prefix("db.").ok_or_else(|| {
         Error::InvalidQuery(
             "MongoDB commands must start with 'db.', e.g. db.users.find({})".into(),
-        )
+        ).localized("MongoDB commands must start with 'db.', e.g. db.users.find({})".to_string(), "Comandos MongoDB devem começar com 'db.', por exemplo db.users.find({})".to_string())
     })?;
 
     let open_paren = rest.find('(').ok_or_else(|| {
-        Error::InvalidQuery("Expected a method call, e.g. db.users.find({})".into())
+        Error::InvalidQuery("Expected a method call, e.g. db.users.find({})".into()).localized("Expected a method call, e.g. db.users.find({})".to_string(), "Era esperada uma chamada de método, por exemplo db.users.find({})".to_string())
     })?;
 
     if !rest.ends_with(')') {
-        return Err(Error::InvalidQuery("Unbalanced parentheses in command".into()));
+        return Err(Error::InvalidQuery("Unbalanced parentheses in command".into()).localized("Unbalanced parentheses in command".to_string(), "Parênteses sem correspondência no comando".to_string()));
     }
 
     let head = &rest[..open_paren];
@@ -97,11 +97,11 @@ pub fn parse_command(input: &str) -> Result<MongoCommand> {
     let (collection, method) = head.rsplit_once('.').ok_or_else(|| {
         Error::InvalidQuery(
             "Expected 'db.<collection>.<method>(...)', e.g. db.users.find({})".into(),
-        )
+        ).localized("Expected 'db.<collection>.<method>(...)', e.g. db.users.find({})".to_string(), "Use 'db.<collection>.<method>(...)', por exemplo db.users.find({})".to_string())
     })?;
 
     if collection.is_empty() {
-        return Err(Error::InvalidQuery("Missing collection name".into()));
+        return Err(Error::InvalidQuery("Missing collection name".into()).localized("Missing collection name".to_string(), "Falta o nome da coleção".to_string()));
     }
 
     let args = split_top_level(args_str)?;
@@ -179,6 +179,10 @@ fn required<'a>(args: &'a [String], idx: usize, method: &str) -> Result<&'a str>
         Error::InvalidQuery(format!(
             "{method}() requires at least {} argument(s)",
             idx + 1
+        )).localized(format!("{method}() requires at least {} argument(s)",
+            idx + 1
+        ), format!("{method}() exige pelo menos {} argumento(s)",
+            idx + 1
         ))
     })
 }
@@ -192,9 +196,9 @@ fn opt_doc(arg: Option<&String>) -> Result<Document> {
 
 fn parse_json5(arg: &str) -> Result<Bson> {
     let value: serde_json::Value = json5::from_str(arg)
-        .map_err(|e| Error::InvalidQuery(format!("Invalid argument '{arg}': {e}")))?;
+        .map_err(|e| Error::InvalidQuery(format!("Invalid argument '{arg}': {e}")).localized(format!("Invalid argument '{arg}': {e}"), format!("Argumento inválido '{arg}': {e}")))?;
     Bson::try_from(value)
-        .map_err(|e| Error::InvalidQuery(format!("Invalid BSON in '{arg}': {e}")))
+        .map_err(|e| Error::InvalidQuery(format!("Invalid BSON in '{arg}': {e}")).localized(format!("Invalid BSON in '{arg}': {e}"), format!("BSON inválido em '{arg}': {e}")))
 }
 
 fn parse_doc(arg: &str) -> Result<Document> {
@@ -202,6 +206,8 @@ fn parse_doc(arg: &str) -> Result<Document> {
         Bson::Document(doc) => Ok(doc),
         _ => Err(Error::InvalidQuery(format!(
             "Expected an object, got: {arg}"
+        )).localized(format!("Expected an object, got: {arg}"
+        ), format!("Era esperado um objeto, recebido: {arg}"
         ))),
     }
 }
@@ -214,12 +220,16 @@ fn parse_doc_array(arg: &str) -> Result<Vec<Document>> {
                 Bson::Document(doc) => Ok(doc),
                 other => Err(Error::InvalidQuery(format!(
                     "Expected an array of objects, found: {other}"
+                )).localized(format!("Expected an array of objects, found: {other}"
+                ), format!("Era esperado um array de objetos, encontrado: {other}"
                 ))),
             })
             .collect(),
         Bson::Document(doc) => Ok(vec![doc]),
         _ => Err(Error::InvalidQuery(format!(
             "Expected an array of objects, got: {arg}"
+        )).localized(format!("Expected an array of objects, got: {arg}"
+        ), format!("Era esperado um array de objetos, recebido: {arg}"
         ))),
     }
 }
@@ -227,7 +237,7 @@ fn parse_doc_array(arg: &str) -> Result<Vec<Document>> {
 fn parse_string(arg: &str) -> Result<String> {
     match parse_json5(arg)? {
         Bson::String(s) => Ok(s),
-        _ => Err(Error::InvalidQuery(format!("Expected a string, got: {arg}"))),
+        _ => Err(Error::InvalidQuery(format!("Expected a string, got: {arg}")).localized(format!("Expected a string, got: {arg}"), format!("Era esperada uma string, recebido: {arg}"))),
     }
 }
 
@@ -265,7 +275,7 @@ fn split_top_level(input: &str) -> Result<Vec<String>> {
             '}' | ']' | ')' => {
                 depth -= 1;
                 if depth < 0 {
-                    return Err(Error::InvalidQuery("Unbalanced brackets in arguments".into()));
+                    return Err(Error::InvalidQuery("Unbalanced brackets in arguments".into()).localized("Unbalanced brackets in arguments".to_string(), "Colchetes ou chaves sem correspondência nos argumentos".to_string()));
                 }
                 current.push(c);
             }
@@ -278,7 +288,7 @@ fn split_top_level(input: &str) -> Result<Vec<String>> {
     }
 
     if depth != 0 || in_string.is_some() {
-        return Err(Error::InvalidQuery("Unbalanced brackets or string in arguments".into()));
+        return Err(Error::InvalidQuery("Unbalanced brackets or string in arguments".into()).localized("Unbalanced brackets or string in arguments".to_string(), "Colchetes, chaves ou aspas sem correspondência nos argumentos".to_string()));
     }
 
     let last = current.trim();

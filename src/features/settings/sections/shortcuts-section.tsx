@@ -1,3 +1,5 @@
+import { shortcutGroupLabel } from '@/lib/keybindings/actions';
+import { t, useLocale } from '@/i18n';
 import {
   Add01Icon,
   Cancel01Icon,
@@ -15,6 +17,7 @@ import {
 } from './use-shortcuts-section';
 
 export function ShortcutsSection() {
+  useLocale();
   const section = useShortcutsSection();
   const { query, setQuery, groups, hasCustomizations, isSaving, restoreAll } =
     section;
@@ -24,8 +27,8 @@ export function ShortcutsSection() {
       <div className="flex items-center gap-2">
         <Input
           size="sm"
-          aria-label="Buscar atalho"
-          placeholder="Buscar ação ou tecla"
+          aria-label={t('settings.search_shortcuts')}
+          placeholder={t('settings.search_by_action_or_key')}
           className="flex-1"
           value={query}
           onChange={event => setQuery(event.target.value)}
@@ -40,18 +43,21 @@ export function ShortcutsSection() {
           disabled={!hasCustomizations || isSaving}
           onClick={restoreAll}
         >
-          Restaurar padrões
+          {t('settings.restore_defaults')}
         </Button>
       </div>
 
       {groups.length === 0 && (
-        <p className="text-small text-fg-muted">Nenhum atalho com “{query}”.</p>
+        <p className="text-small text-fg-muted">
+          {t('settings.no_shortcuts_matching')}
+          {query}”.
+        </p>
       )}
 
       {groups.map(({ group, rows }) => (
         <section key={group} className="flex flex-col">
           <h4 className="pb-1 text-small font-medium text-fg-subtle">
-            {group}
+            {shortcutGroupLabel(group)}
           </h4>
           {rows.map(row => (
             <ShortcutRow key={row.id} row={row} section={section} />
@@ -68,6 +74,7 @@ interface ShortcutRowProps {
 }
 
 function ShortcutRow({ row, section }: ShortcutRowProps) {
+  useLocale();
   const {
     recordingId,
     recordingLabel,
@@ -92,7 +99,9 @@ function ShortcutRow({ row, section }: ShortcutRowProps) {
 
         <div className="flex shrink-0 flex-wrap items-center justify-end gap-1.5">
           {row.bindings.length === 0 && !isRecording && (
-            <span className="text-small text-fg-subtle">Sem atalho</span>
+            <span className="text-small text-fg-subtle">
+              {t('settings.no_shortcut')}
+            </span>
           )}
 
           {row.bindings.map(({ binding, label }) => (
@@ -104,8 +113,8 @@ function ShortcutRow({ row, section }: ShortcutRowProps) {
               {/* Por cima do canto da tecla: escondido, não ocupa espaço */}
               <button
                 type="button"
-                aria-label={`Remover ${label}`}
-                title={`Remover ${label}`}
+                aria-label={t('settings.remove', { arg0: label })}
+                title={t('settings.remove', { arg0: label })}
                 disabled={isSaving}
                 className="absolute -top-1.5 -right-1.5 flex size-3.5 cursor-pointer items-center justify-center rounded-full bg-surface-3 text-fg-muted opacity-0 shadow-[inset_0_0_0_1px_var(--line-strong)] transition-opacity outline-none group-hover:opacity-100 hover:text-fg focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-ring"
                 onClick={() => removeBinding(row.id, binding)}
@@ -123,13 +132,13 @@ function ShortcutRow({ row, section }: ShortcutRowProps) {
                   !recordingLabel && 'font-sans',
                 )}
               >
-                {recordingLabel ?? 'Pressione as teclas…'}
+                {recordingLabel ?? t('settings.press_keys')}
               </Kbd>
               <Button
                 variant="ghost"
                 size="icon-xs"
-                aria-label="Cancelar a gravação"
-                title="Cancelar (esc)"
+                aria-label={t('settings.cancel_key_recording')}
+                title={t('settings.cancel_esc')}
                 onClick={cancelRecording}
               >
                 <HugeiconsIcon icon={Cancel01Icon} />
@@ -139,8 +148,8 @@ function ShortcutRow({ row, section }: ShortcutRowProps) {
             <Button
               variant="ghost"
               size="icon-xs"
-              aria-label={`Adicionar tecla para ${row.label}`}
-              title="Adicionar tecla"
+              aria-label={t('settings.add_key_for', { arg0: row.label })}
+              title={t('settings.add_key')}
               disabled={isSaving}
               onClick={() => startRecording(row.id)}
             >
@@ -152,8 +161,10 @@ function ShortcutRow({ row, section }: ShortcutRowProps) {
             <Button
               variant="ghost"
               size="icon-xs"
-              aria-label={`Restaurar o padrão de ${row.label}`}
-              title="Restaurar o padrão"
+              aria-label={t('settings.restore_default_for', {
+                arg0: row.label,
+              })}
+              title={t('settings.restore_default')}
               disabled={isSaving}
               onClick={() => resetAction(row.id)}
             >
@@ -176,10 +187,10 @@ function ShortcutRow({ row, section }: ShortcutRowProps) {
           <p className="text-small text-fg">{rowConflict.message}</p>
           <div className="flex shrink-0 gap-1">
             <Button variant="ghost" size="xs" onClick={dismissConflict}>
-              Cancelar
+              {t('settings.cancel')}
             </Button>
             <Button variant="outline" size="xs" onClick={replaceConflict}>
-              Substituir
+              {t('settings.replace')}
             </Button>
           </div>
         </div>

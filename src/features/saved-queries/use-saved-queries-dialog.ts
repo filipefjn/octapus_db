@@ -1,4 +1,7 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { localizedNotice } from '@/i18n/notification';
+import { useLocalizedMemo } from '@/i18n/use-localized-memo';
+import { t, useLocale } from '@/i18n';
+import { useCallback, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import type { SavedQuery } from '@/api/types/saved-query.types';
 import { DB_TYPE_LABELS } from '@/lib/db-defaults';
@@ -22,6 +25,7 @@ import {
  * (Cmd/Ctrl+Enter).
  */
 export function useSavedQueriesDialog() {
+  useLocale();
   const close = useSavedQueriesDialogStore(state => state.close);
   const openQueryTab = useTabsStore(state => state.openQueryTab);
   const setQueryContent = useTabsStore(state => state.setQueryContent);
@@ -35,7 +39,7 @@ export function useSavedQueriesDialog() {
   /** Consulta esperando a confirmação de excluir */
   const [confirmingId, setConfirmingId] = useState<number | null>(null);
 
-  const activeDbType = useMemo(
+  const activeDbType = useLocalizedMemo(
     () =>
       activeTab
         ? (servers.find(server => server.id === activeTab.serverId)?.dbType ??
@@ -44,7 +48,7 @@ export function useSavedQueriesDialog() {
     [activeTab, servers],
   );
 
-  const items = useMemo(
+  const items = useLocalizedMemo(
     () => filterSavedQueries(queries, search, activeDbType),
     [queries, search, activeDbType],
   );
@@ -86,7 +90,11 @@ export function useSavedQueriesDialog() {
       );
       if (!target) {
         toast.error(
-          `Nenhum servidor ${DB_TYPE_LABELS[saved.dbType]} cadastrado para abrir esta consulta.`,
+          localizedNotice(() =>
+            t('saved-queries.no_server_configured_to_open_this_query', {
+              arg0: DB_TYPE_LABELS[saved.dbType],
+            }),
+          ),
         );
         return;
       }
@@ -127,9 +135,14 @@ export function useSavedQueriesDialog() {
             if (tab.kind === 'query' && tab.savedQueryId === saved.id)
               setQuerySaved(tab.id, null);
           });
-          toast.success(`Consulta "${saved.name}" excluída`);
+          toast.success(
+            localizedNotice(() =>
+              t('saved-queries.query_deleted', { arg0: saved.name }),
+            ),
+          );
         },
-        onError: error => toast.error(errorMessage(error)),
+        onError: error =>
+          toast.error(localizedNotice(() => errorMessage(error))),
         onSettled: () => setConfirmingId(null),
       });
     },

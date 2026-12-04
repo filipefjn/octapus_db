@@ -1,3 +1,4 @@
+import { getLocale as currentLocale } from '@/i18n/locale';
 import type { AssistantConversationSummary } from '@/api/types/assistant.types';
 
 const PARADIGM_LABELS: Record<string, string> = {
@@ -7,10 +8,13 @@ const PARADIGM_LABELS: Record<string, string> = {
   redis: 'Redis',
 };
 
-const dateFormat = new Intl.DateTimeFormat('pt-BR', {
-  dateStyle: 'short',
-  timeStyle: 'short',
-});
+const dateFormat = {
+  format: (value: number | Date) =>
+    new Intl.DateTimeFormat(currentLocale(), {
+      dateStyle: 'short',
+      timeStyle: 'short',
+    }).format(value as number),
+};
 
 /** A linha de baixo de uma conversa do histórico: banco, modelo e quando */
 export const conversationDetail = (item: AssistantConversationSummary) =>

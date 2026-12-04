@@ -1,3 +1,4 @@
+import { t, useLocale } from '@/i18n';
 import {
   Select,
   SelectContent,
@@ -24,6 +25,7 @@ export function TargetPicker({
   databasesLoading,
   disabled,
 }: TargetPickerProps) {
+  useLocale();
   const noServers = !loading && servers.length === 0;
 
   return (
@@ -35,16 +37,16 @@ export function TargetPicker({
       >
         <SelectTrigger
           size="sm"
-          aria-label="Servidor"
+          aria-label={t('assistant.server')}
           className="min-w-0 max-w-44 shrink"
         >
           <SelectValue
             placeholder={
               loading
-                ? 'Carregando…'
+                ? t('assistant.loading')
                 : noServers
-                  ? 'Nenhum servidor compatível'
-                  : 'Servidor'
+                  ? t('assistant.no_compatible_servers')
+                  : t('assistant.server')
             }
           />
         </SelectTrigger>
@@ -71,11 +73,15 @@ export function TargetPicker({
       >
         <SelectTrigger
           size="sm"
-          aria-label="Database"
+          aria-label={t('assistant.database')}
           className="min-w-0 max-w-44 shrink font-mono text-small"
         >
           <SelectValue
-            placeholder={databasesLoading ? 'Carregando…' : 'Database'}
+            placeholder={
+              databasesLoading
+                ? t('assistant.loading')
+                : t('assistant.database')
+            }
           />
         </SelectTrigger>
         <SelectContent>

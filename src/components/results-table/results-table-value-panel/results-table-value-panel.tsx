@@ -1,3 +1,4 @@
+import { t, useLocale } from '@/i18n';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { Cancel01Icon, Undo02Icon } from '@hugeicons/core-free-icons';
 import { memo } from 'react';
@@ -16,6 +17,7 @@ import { ValueFormatMenu } from './value-format-menu';
  */
 export const ResultsTableValuePanel = memo(
   ({ target, updateCell, onClose, onEscape }: ResultsTableValuePanelProps) => {
+    useLocale();
     const {
       isFormattable,
       isReadOnly,
@@ -42,7 +44,7 @@ export const ResultsTableValuePanel = memo(
       <div className="flex h-full min-w-0 flex-col bg-surface-1">
         <div className="flex h-10 shrink-0 items-center gap-1.5 border-b border-line-subtle pr-1.5 pl-3.5">
           <span className="shrink-0 text-body font-semibold text-fg">
-            Valor
+            {t('results-table.value')}
           </span>
           {target && (
             <Badge mono className="min-w-0" title={target.column.name}>
@@ -72,11 +74,11 @@ export const ResultsTableValuePanel = memo(
             <Button
               variant="ghost"
               size="xs"
-              title="Desfazer a edição pendente desta célula"
+              title={t('results-table.undo_the_pending_edit_to_this_cell')}
               onClick={revert}
             >
               <HugeiconsIcon icon={Undo02Icon} />
-              Desfazer
+              {t('results-table.undo')}
             </Button>
           )}
 
@@ -85,7 +87,7 @@ export const ResultsTableValuePanel = memo(
               variant="ghost"
               size="xs"
               className="italic"
-              title="Definir NULL"
+              title={t('results-table.set_to_null')}
               onClick={setNull}
             >
               NULL
@@ -96,8 +98,8 @@ export const ResultsTableValuePanel = memo(
             <Button
               variant="ghost"
               size="icon-xs"
-              aria-label="Fechar painel de valor"
-              title="Fechar painel de valor"
+              aria-label={t('results-table.close_value_panel')}
+              title={t('results-table.close_value_panel')}
               onClick={onClose}
             >
               <HugeiconsIcon icon={Cancel01Icon} />
@@ -119,7 +121,7 @@ export const ResultsTableValuePanel = memo(
             />
           ) : (
             <div className="flex h-full items-center justify-center p-4 text-center text-small text-fg-subtle">
-              Selecione uma célula para ver o valor
+              {t('results-table.select_a_cell_to_view_its_value')}
             </div>
           )}
         </div>
@@ -141,16 +143,20 @@ export const ResultsTableValuePanel = memo(
                   aria-hidden
                   className="size-1.5 shrink-0 rounded-full bg-warning"
                 />
-                Edição pendente · linha {target.rowIndex + 1}
+                {t('results-table.pending_edit_row')} {target.rowIndex + 1}
               </span>
             ) : (
-              <span>Linha {target.rowIndex + 1}</span>
+              <span>
+                {t('results-table.row')} {target.rowIndex + 1}
+              </span>
             )}
             <span className="ml-auto flex shrink-0 items-center gap-2">
               {!target.isEditable ? (
-                <span>somente leitura</span>
+                <span>{t('results-table.read_only_2')}</span>
               ) : (
-                format === 'binary' && <span>visão binária: só leitura</span>
+                format === 'binary' && (
+                  <span>{t('results-table.binary_view_read_only')}</span>
+                )
               )}
               <span
                 className={cn(

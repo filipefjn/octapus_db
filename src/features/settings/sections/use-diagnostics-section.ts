@@ -1,3 +1,4 @@
+import { localizedNotice } from '@/i18n/notification';
 import { useCallback } from 'react';
 import toast from 'react-hot-toast';
 import { useOpenLogDir } from '@/queries/use-open-log-dir';
@@ -9,7 +10,11 @@ export const useDiagnosticsSection = () => {
     () =>
       mutate(undefined, {
         onError: error =>
-          toast.error(error instanceof Error ? error.message : String(error)),
+          toast.error(
+            localizedNotice(() =>
+              error instanceof Error ? error.message : String(error),
+            ),
+          ),
       }),
     [mutate],
   );

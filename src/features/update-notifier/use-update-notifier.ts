@@ -1,3 +1,4 @@
+import { t, useLocale } from '@/i18n';
 import { useCallback, useEffect, useRef } from 'react';
 import {
   CHECK_INTERVAL_MS,
@@ -11,7 +12,7 @@ import { useUpdateStore } from '@/stores/update-store';
 
 /** Checar atualização é best-effort: falha de rede não incomoda o usuário. */
 const logCheckError = (error: unknown) =>
-  console.error('Falha ao verificar atualizações:', error);
+  console.error(t('update-notifier.failed_to_check_for_updates'), error);
 
 /**
  * Agenda as checagens de versão nova (ver `lib/update-schedule.ts`): uma logo
@@ -20,6 +21,7 @@ const logCheckError = (error: unknown) =>
  * `FOCUS_CHECK_MIN_MS` desde a última.
  */
 export const useUpdateSchedule = () => {
+  useLocale();
   // O canal vem das preferências (SQLite): sem elas carregadas, não checa.
   const beta = useSettings().data?.betaUpdates;
   const betaRef = useRef(beta);
@@ -98,6 +100,7 @@ export const useUpdateSchedule = () => {
 };
 
 export const useUpdateNotifier = () => {
+  useLocale();
   useUpdateSchedule();
 
   const status = useUpdateStore(state => state.status);

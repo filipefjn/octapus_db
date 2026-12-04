@@ -38,7 +38,7 @@ pub enum FailureClass {
 /// (conexão, cancelamento, banco sem suporte): aí não há o que corrigir, e o
 /// turno para.
 pub fn classify(error: &Error) -> Option<FailureClass> {
-    match error {
+    match error.source_error() {
         Error::GuardRejected(_) => Some(FailureClass::GuardRejected),
         Error::DbQuery { sql_state, message } => Some(classify_postgres(sql_state, message)),
         Error::MongoQuery { code, message, .. } => Some(classify_mongo(*code, message)),
@@ -169,7 +169,7 @@ fn classify_message(message: &str) -> FailureClass {
 /// consulta que o modelo escreveu (nome de coluna, literal da pergunta): nesse
 /// caso não é dado do banco. `None` para erros que não são da consulta.
 pub fn sanitize(error: &Error, query: &str) -> Option<String> {
-    let (sql_state, message) = match error {
+    let (sql_state, message) = match error.source_error() {
         Error::DbQuery { sql_state, message } => (Some(sql_state.clone()), message.as_str()),
         // Mongo: o código vem no lugar do SQLSTATE (`BadValue (2): …`)
         Error::MongoQuery { code, code_name, message } => (

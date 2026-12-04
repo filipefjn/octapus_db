@@ -1,3 +1,5 @@
+import { localizedNotice } from '@/i18n/notification';
+import { t, useLocale } from '@/i18n';
 import { useQuery } from '@tanstack/react-query';
 import { writeText } from '@tauri-apps/plugin-clipboard-manager';
 import toast from 'react-hot-toast';
@@ -10,13 +12,27 @@ import { useTabsStore, type DefinitionTab } from '@/stores/tabs-store';
 
 /** O que o objeto é, no cabeçalho da aba */
 export const OBJECT_KIND_LABELS: Record<CatalogObjectKind, string> = {
-  view: 'View',
-  materializedView: 'View materializada',
-  index: 'Índice',
-  function: 'Função',
-  sequence: 'Sequence',
-  trigger: 'Trigger',
-  foreignKey: 'Chave estrangeira',
+  get view() {
+    return t('definition-viewer.view');
+  },
+  get materializedView() {
+    return t('definition-viewer.materialized_view');
+  },
+  get index() {
+    return t('definition-viewer.index');
+  },
+  get function() {
+    return t('definition-viewer.function');
+  },
+  get sequence() {
+    return t('definition-viewer.sequence');
+  },
+  get trigger() {
+    return t('definition-viewer.trigger');
+  },
+  get foreignKey() {
+    return t('definition-viewer.foreign_key');
+  },
 };
 
 /**
@@ -25,6 +41,7 @@ export const OBJECT_KIND_LABELS: Record<CatalogObjectKind, string> = {
  * onde dá para editar e executar.
  */
 export const useDefinitionTab = (tab: DefinitionTab) => {
+  useLocale();
   const definition = useQuery(
     catalogDefinitionQuery(tab.serverId, tab.database, tab.target),
   );
@@ -52,9 +69,15 @@ export const useDefinitionTab = (tab: DefinitionTab) => {
   const copy = async () => {
     try {
       await writeText(text);
-      toast.success('Definição copiada.');
+      toast.success(
+        localizedNotice(() => t('definition-viewer.definition_copied')),
+      );
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : String(error));
+      toast.error(
+        localizedNotice(() =>
+          error instanceof Error ? error.message : String(error),
+        ),
+      );
     }
   };
 

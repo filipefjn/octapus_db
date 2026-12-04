@@ -33,7 +33,7 @@ pub(crate) async fn client_options(server: &Server) -> Result<ClientOptions> {
         // URI carries hosts/credentials/TLS (e.g. mongodb+srv:// for Atlas)
         ClientOptions::parse(uri)
             .await
-            .map_err(|e| Error::Connection(format!("Invalid MongoDB URI: {e}")))?
+            .map_err(|e| Error::Connection(format!("Invalid MongoDB URI: {e}")).localized(format!("Invalid MongoDB URI: {e}"), format!("URI do MongoDB inválida: {e}")))?
     } else {
         let address = ServerAddress::Tcp {
             host: server.host.clone(),
@@ -110,6 +110,10 @@ impl DatabaseAdapter for MongoAdapter {
             return Err(Error::UnsupportedType(format!(
                 "MongoDB runs only mongo operations read-only, not {:?}",
                 op.language()
+            )).localized(format!("MongoDB read-only execution requires a MongoDB operation, received {:?}",
+                op.language()
+            ), format!("A execução somente leitura no MongoDB exige uma operação MongoDB, recebido {:?}",
+                op.language()
             )));
         };
         read_only::execute(&self.db(), text, &page, &ReadOnlyLimits::default()).await
@@ -119,6 +123,10 @@ impl DatabaseAdapter for MongoAdapter {
         let ReadOnlyOp::Mongo(text) = op else {
             return Err(Error::UnsupportedType(format!(
                 "MongoDB plans only mongo operations, not {:?}",
+                op.language()
+            )).localized(format!("MongoDB can only plan MongoDB operations, received {:?}",
+                op.language()
+            ), format!("O MongoDB só gera planos para operações MongoDB, recebido {:?}",
                 op.language()
             )));
         };

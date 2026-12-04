@@ -54,7 +54,7 @@ fn parse(text: &str) -> Result<ReadOperation> {
     if operation::writes(&operation) {
         return Err(Error::GuardRejected(
             "$out and $merge are not allowed in a read-only query".into(),
-        ));
+        ).localized("$out and $merge are not allowed in a read-only query".to_string(), "$out e $merge não são permitidos em consultas somente leitura".to_string()));
     }
     Ok(operation)
 }
@@ -294,7 +294,7 @@ async fn check_collections(db: &Database, collections: &[String]) -> Result<()> 
             code: 26,
             code_name: "NamespaceNotFound".into(),
             message: format!("collection \"{missing}\" does not exist"),
-        }),
+        }.localized(format!("Collection \"{missing}\" does not exist"), format!("A coleção \"{missing}\" não existe"))),
         None => Ok(()),
     }
 }

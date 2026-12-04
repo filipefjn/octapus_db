@@ -1,7 +1,8 @@
+import { t } from '@/i18n';
 import { HighlightStyle, syntaxHighlighting } from '@codemirror/language';
 import { EditorState, type Extension } from '@codemirror/state';
 import { EditorView } from '@codemirror/view';
-import { tags as t } from '@lezer/highlight';
+import { tags as highlightTags } from '@lezer/highlight';
 
 /**
  * Tema do CodeMirror derivado dos tokens do Abissal (DESIGN.md, Editor): as cores são
@@ -20,23 +21,55 @@ const SANS_FONT = 'var(--app-font-ui), ui-sans-serif, system-ui, sans-serif';
  * português, como o resto do app.
  */
 const PHRASES = {
-  Find: 'Buscar',
-  Replace: 'Substituir por',
-  next: 'Próxima',
-  previous: 'Anterior',
-  all: 'Selecionar todas',
-  'match case': 'Maiúsculas',
-  'by word': 'Palavra inteira',
+  get Find() {
+    return t('shared.find');
+  },
+  get Replace() {
+    return t('shared.replace_with');
+  },
+  get next() {
+    return t('shared.next');
+  },
+  get previous() {
+    return t('shared.previous');
+  },
+  get all() {
+    return t('shared.select_all');
+  },
+  get 'match case'() {
+    return t('shared.match_case');
+  },
+  get 'by word'() {
+    return t('shared.whole_word');
+  },
   regexp: 'Regex',
-  replace: 'Substituir',
-  'replace all': 'Substituir todas',
-  close: 'Fechar',
-  'current match': 'ocorrência atual',
-  'replaced $ matches': '$ ocorrências substituídas',
-  'replaced match on line $': 'ocorrência substituída na linha $',
-  'on line': 'na linha',
-  'Go to line': 'Ir para a linha',
-  go: 'Ir',
+  get replace() {
+    return t('shared.replace');
+  },
+  get 'replace all'() {
+    return t('shared.replace_all');
+  },
+  get close() {
+    return t('shared.close');
+  },
+  get 'current match'() {
+    return t('shared.current_match');
+  },
+  get 'replaced $ matches'() {
+    return t('shared.replaced_matches');
+  },
+  get 'replaced match on line $'() {
+    return t('shared.replaced_match_on_line');
+  },
+  get 'on line'() {
+    return t('shared.on_line');
+  },
+  get 'Go to line'() {
+    return t('shared.go_to_line');
+  },
+  get go() {
+    return t('shared.go');
+  },
 };
 
 const editorChrome = (dark: boolean) =>
@@ -277,35 +310,67 @@ const editorChrome = (dark: boolean) =>
 
 const inkHighlight = HighlightStyle.define([
   {
-    tag: [t.keyword, t.operatorKeyword, t.modifier, t.bool, t.null],
+    tag: [
+      highlightTags.keyword,
+      highlightTags.operatorKeyword,
+      highlightTags.modifier,
+      highlightTags.bool,
+      highlightTags.null,
+    ],
     color: 'var(--syn-keyword)',
   },
   {
     tag: [
-      t.function(t.variableName),
-      t.function(t.propertyName),
-      t.standard(t.name),
+      highlightTags.function(highlightTags.variableName),
+      highlightTags.function(highlightTags.propertyName),
+      highlightTags.standard(highlightTags.name),
     ],
     color: 'var(--syn-function)',
   },
   {
-    tag: [t.string, t.special(t.string), t.regexp],
+    tag: [
+      highlightTags.string,
+      highlightTags.special(highlightTags.string),
+      highlightTags.regexp,
+    ],
     color: 'var(--syn-string)',
   },
-  { tag: [t.number, t.integer, t.float], color: 'var(--syn-number)' },
-  { tag: [t.typeName, t.className, t.namespace], color: 'var(--syn-type)' },
   {
-    tag: [t.comment, t.lineComment, t.blockComment],
+    tag: [highlightTags.number, highlightTags.integer, highlightTags.float],
+    color: 'var(--syn-number)',
+  },
+  {
+    tag: [
+      highlightTags.typeName,
+      highlightTags.className,
+      highlightTags.namespace,
+    ],
+    color: 'var(--syn-type)',
+  },
+  {
+    tag: [
+      highlightTags.comment,
+      highlightTags.lineComment,
+      highlightTags.blockComment,
+    ],
     color: 'var(--fg-subtle)',
     fontStyle: 'italic',
   },
   {
-    tag: [t.operator, t.punctuation, t.separator, t.bracket],
+    tag: [
+      highlightTags.operator,
+      highlightTags.punctuation,
+      highlightTags.separator,
+      highlightTags.bracket,
+    ],
     color: 'var(--fg-muted)',
   },
-  { tag: [t.propertyName, t.attributeName], color: 'var(--fg)' },
-  { tag: [t.tagName], color: 'var(--syn-keyword)' },
-  { tag: [t.invalid], color: 'var(--danger)' },
+  {
+    tag: [highlightTags.propertyName, highlightTags.attributeName],
+    color: 'var(--fg)',
+  },
+  { tag: [highlightTags.tagName], color: 'var(--syn-keyword)' },
+  { tag: [highlightTags.invalid], color: 'var(--danger)' },
 ]);
 
 /** Tema completo (moldura + realce de sintaxe) para o `theme` do `@uiw/react-codemirror`. */

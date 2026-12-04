@@ -25,10 +25,14 @@ pub fn read(file: &Path) -> Result<Vec<RawConnection>> {
         .and_then(|key_file| crypto::beekeeper_install_key(&key_file));
 
     let conn = Connection::open_with_flags(file, OpenFlags::SQLITE_OPEN_READ_ONLY)
-        .map_err(|e| Error::InvalidState(format!("Não deu para abrir {}: {e}", file.display())))?;
+        .map_err(|e| Error::InvalidState(format!("Não deu para abrir {}: {e}", file.display())).localized(format!("Could not open {}: {e}", file.display()), format!("Não deu para abrir {}: {e}", file.display())))?;
     if !table_exists(&conn, "saved_connection")? {
         return Err(Error::InvalidState(format!(
             "{} não é um banco do Beekeeper Studio",
+            file.display()
+        )).localized(format!("{} is not a Beekeeper Studio database",
+            file.display()
+        ), format!("{} não é um banco do Beekeeper Studio",
             file.display()
         )));
     }

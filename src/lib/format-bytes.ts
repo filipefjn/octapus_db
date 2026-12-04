@@ -1,3 +1,4 @@
+import { formatNumber } from '@/i18n';
 const UNITS = ['B', 'KB', 'MB', 'GB', 'TB'] as const;
 
 /**
@@ -15,10 +16,9 @@ export function formatBytes(bytes: number): string {
     unit++;
   }
 
-  const text =
-    unit === 0 || value >= 10
-      ? String(Math.round(value))
-      : value.toFixed(1).replace(/\.0$/, '');
+  let digits = 1;
+  if (unit === 0 || value >= 10) digits = 0;
+  const text = formatNumber(value, { maximumFractionDigits: digits });
 
   return `${text} ${UNITS[unit]}`;
 }

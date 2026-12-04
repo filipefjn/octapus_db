@@ -115,7 +115,7 @@ impl CancelHandle {
             Self::Plain(token) => token.cancel_query(NoTls).await,
             Self::Tls(token, tls) => token.cancel_query(tls.clone()).await,
         };
-        result.map_err(|e| Error::Connection(format!("Failed to cancel query: {e}")))
+        result.map_err(|e| Error::Connection(format!("Failed to cancel query: {e}")).localized(format!("Failed to cancel query: {e}"), format!("Falha ao cancelar a consulta: {e}")))
     }
 }
 

@@ -1,3 +1,4 @@
+import { t, useLocale } from '@/i18n';
 import {
   AlertDialog,
   AlertDialogContent,
@@ -20,6 +21,7 @@ interface DropDialogProps {
 
 /** Confirma a exclusão de uma tabela, view ou coluna, mostrando o SQL */
 export function DropDialog({ open, dialog }: DropDialogProps) {
+  useLocale();
   const {
     name,
     subject,
@@ -43,14 +45,16 @@ export function DropDialog({ open, dialog }: DropDialogProps) {
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>
-            Excluir {subject} <span className="font-mono">{name}</span>?
+            {t('structure-editor.delete')} {subject}{' '}
+            <span className="font-mono">{name}</span>?
           </AlertDialogTitle>
           <AlertDialogDescription>
-            Em <span className="font-mono text-fg">{where}</span>.{' '}
+            {t('structure-editor.in')}{' '}
+            <span className="font-mono text-fg">{where}</span>.{' '}
             {isColumn
-              ? 'Os valores da coluna em todas as linhas são perdidos.'
-              : 'Os dados são perdidos.'}{' '}
-            Não dá para desfazer.
+              ? t('structure-editor.this_column_s_values_will_be_lost_in_every')
+              : t('structure-editor.the_data_will_be_lost')}{' '}
+            {t('structure-editor.this_cannot_be_undone')}
           </AlertDialogDescription>
         </AlertDialogHeader>
 
@@ -62,7 +66,7 @@ export function DropDialog({ open, dialog }: DropDialogProps) {
               onCheckedChange={checked => setCascade(checked === true)}
             />
             <Label htmlFor="drop-cascade">
-              Excluir também o que depende dela (CASCADE)
+              {t('structure-editor.also_drop_dependent_objects_cascade')}
             </Label>
           </div>
         )}
@@ -71,7 +75,7 @@ export function DropDialog({ open, dialog }: DropDialogProps) {
 
         <AlertDialogFooter>
           <Button variant="ghost" size="sm" onClick={close}>
-            Cancelar
+            {t('structure-editor.cancel')}
           </Button>
           <Button
             variant="destructive"
@@ -79,7 +83,9 @@ export function DropDialog({ open, dialog }: DropDialogProps) {
             disabled={!canApply}
             onClick={() => void submit()}
           >
-            {isApplying ? 'Excluindo…' : 'Excluir'}
+            {isApplying
+              ? t('structure-editor.deleting')
+              : t('structure-editor.delete')}
           </Button>
         </AlertDialogFooter>
       </AlertDialogContent>

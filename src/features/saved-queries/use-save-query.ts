@@ -1,3 +1,5 @@
+import { localizedNotice } from '@/i18n/notification';
+import { t, useLocale } from '@/i18n';
 import { useCallback } from 'react';
 import toast from 'react-hot-toast';
 import { errorMessage } from '@/lib/error-message';
@@ -14,6 +16,7 @@ import { useTabsStore } from '@/stores/tabs-store';
  * salva: regrava direto, sem perguntar. Senão, abre o diálogo do nome.
  */
 export const useSaveQuery = () => {
+  useLocale();
   const { data: servers } = useServers();
   const { data: savedQueries } = useSavedQueries();
   const update = useUpdateSavedQuery();
@@ -23,11 +26,19 @@ export const useSaveQuery = () => {
     const { tabs, activeTabId } = useTabsStore.getState();
     const tab = activeTabId ? tabs.get(activeTabId) : undefined;
     if (!tab || tab.kind !== 'query') {
-      toast('Abra uma aba de consulta para salvar.');
+      toast(
+        localizedNotice(() =>
+          t('saved-queries.open_a_query_tab_to_save_a_query'),
+        ),
+      );
       return;
     }
     if (!tab.content.trim()) {
-      toast('O editor está vazio: não há consulta para salvar.');
+      toast(
+        localizedNotice(() =>
+          t('saved-queries.the_editor_is_empty_there_is_no_query_to'),
+        ),
+      );
       return;
     }
 
@@ -52,8 +63,14 @@ export const useSaveQuery = () => {
         },
       },
       {
-        onSuccess: saved => toast.success(`Consulta "${saved.name}" salva`),
-        onError: error => toast.error(errorMessage(error)),
+        onSuccess: saved =>
+          toast.success(
+            localizedNotice(() =>
+              t('saved-queries.query_saved', { arg0: saved.name }),
+            ),
+          ),
+        onError: error =>
+          toast.error(localizedNotice(() => errorMessage(error))),
       },
     );
   }, [servers, savedQueries, update, openDialog]);

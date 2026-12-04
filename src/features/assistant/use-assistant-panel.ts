@@ -1,4 +1,6 @@
-import { useCallback, useMemo } from 'react';
+import { useLocalizedMemo } from '@/i18n/use-localized-memo';
+import { t, useLocale } from '@/i18n';
+import { useCallback } from 'react';
 import { useAssistantConversations } from '@/queries/use-assistant-conversations';
 import { useAssistantMe } from '@/queries/use-assistant-me';
 import { useAssistantStatus } from '@/queries/use-assistant-status';
@@ -9,9 +11,9 @@ import { useCloseConversation } from './use-assistant-shortcuts';
 import { useToggleAgentMode } from './use-toggle-assistant';
 
 /** Rótulo de uma aba de conversa ainda sem título no servidor */
-const NEW_CONVERSATION_LABEL = 'Nova conversa';
 
 export const useAssistantPanel = () => {
+  useLocale();
   const status = useAssistantStatus();
   const me = useAssistantMe(canCallApi(status.data));
   const gate = assistantGate({
@@ -35,7 +37,7 @@ export const useAssistantPanel = () => {
 
   // Os títulos vêm da lista do servidor (a API dá o título na 1ª pergunta)
   const conversations = useAssistantConversations(ready);
-  const titles = useMemo(
+  const titles = useLocalizedMemo(
     () =>
       new Map(
         (conversations.data?.items ?? []).map(item => [item.id, item.title]),
@@ -43,13 +45,13 @@ export const useAssistantPanel = () => {
     [conversations.data],
   );
 
-  const tabItems = useMemo(
+  const tabItems = useLocalizedMemo(
     () =>
       tabs.map(tab => {
         const title =
           (tab.conversationId ? titles.get(tab.conversationId) : null) ??
           live[tab.id]?.question ??
-          NEW_CONVERSATION_LABEL;
+          t('assistant.new_conversation');
         return {
           id: tab.id,
           conversationId: tab.conversationId,

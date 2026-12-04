@@ -1,3 +1,4 @@
+import { t } from '@/i18n';
 import { isMac } from '@/lib/platform';
 import {
   contextsOverlap,
@@ -155,7 +156,8 @@ export function validateBinding(
   binding: string,
   mac: boolean = isMac,
 ): string | null {
-  if (reservedBindings(mac).has(binding)) return 'Atalho reservado do sistema.';
+  if (reservedBindings(mac).has(binding))
+    return t('shared.reserved_system_shortcut');
   const { allowWhileTyping, context } = shortcutAction(id);
   // Na paleta o foco está sempre no campo, mas as letras são da busca
   // e as setas/Enter/Tab, da lista: qualquer tecla com nome serve.
@@ -166,7 +168,7 @@ export function validateBinding(
   );
   return ok
     ? null
-    : 'Este atalho vale enquanto se digita: use uma modificadora (⌘, Ctrl, Alt) ou uma tecla F.';
+    : t('shared.this_shortcut_works_while_typing_use_a_modifier_ctrl');
 }
 
 // ── Casamento com o evento ──────────────────────────────────────────────────

@@ -1,5 +1,8 @@
+import { localizedNotice } from '@/i18n/notification';
+import { useLocalizedMemo } from '@/i18n/use-localized-memo';
+import { t, useLocale } from '@/i18n';
 import { save } from '@tauri-apps/plugin-dialog';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useState } from 'react';
 import toast from 'react-hot-toast';
 import type { BackupOptions, BackupRequest } from '@/api/types/backup.types';
 import { describePgToolsProblem } from '@/lib/pg-tools';
@@ -24,6 +27,7 @@ import {
 export function useBackupDialog(
   dialog: Extract<BackupDialog, { kind: 'backup' }>,
 ) {
+  useLocale();
   const { serverId, database, target } = dialog;
   const close = useBackupDialogStore(state => state.close);
   const addJob = useBackupJobsStore(state => state.add);
@@ -39,7 +43,7 @@ export function useBackupDialog(
     [],
   );
 
-  const request = useMemo<BackupRequest>(
+  const request = useLocalizedMemo<BackupRequest>(
     () => ({ serverId, database, target, options }),
     [serverId, database, target, options],
   );
@@ -67,7 +71,9 @@ export function useBackupDialog(
       filters: [
         {
           name:
-            options.format === 'custom' ? 'Backup do PostgreSQL' : 'Script SQL',
+            options.format === 'custom'
+              ? t('backup.postgresql_backup')
+              : 'Script SQL',
           extensions: [extension],
         },
       ],
@@ -86,7 +92,11 @@ export function useBackupDialog(
       });
       close();
     } catch (failure) {
-      toast.error(failure instanceof Error ? failure.message : String(failure));
+      toast.error(
+        localizedNotice(() =>
+          failure instanceof Error ? failure.message : String(failure),
+        ),
+      );
     }
   };
 

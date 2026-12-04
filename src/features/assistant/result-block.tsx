@@ -1,3 +1,4 @@
+import { t, useLocale } from '@/i18n';
 import { ResultsTable } from '@/components/results-table/results-table';
 import type { QueryResult } from '@/api/types/query.types';
 
@@ -24,10 +25,11 @@ export function ResultBlock({
   loadingMore,
   onLoadMore,
 }: ResultBlockProps) {
+  useLocale();
   if (result.rows.length === 0) {
     return (
       <p className="rounded-md border border-line-subtle bg-surface-2 px-3 py-2 text-small text-fg-muted">
-        A consulta rodou e não retornou linhas.
+        {t('assistant.the_query_ran_and_returned_no_rows')}
       </p>
     );
   }

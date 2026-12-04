@@ -1,8 +1,12 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { localizedNotice } from '@/i18n/notification';
+import { useLocalizedMemo } from '@/i18n/use-localized-memo';
+import { t, useLocale } from '@/i18n';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 import { useAssistantAvailable } from '@/queries/use-assistant-status';
 import {
   SHORTCUT_GROUPS,
+  shortcutGroupLabel,
   SHORTCUT_IDS,
   shortcutAction,
   type ShortcutContext,
@@ -56,24 +60,19 @@ export interface PendingConflict {
 
 const describeAction = (id: ShortcutId) => {
   const { label, group } = shortcutAction(id);
-  return `“${label}” (${group})`;
+  return `“${label}” (${shortcutGroupLabel(group)})`;
 };
 
 /** O painel de cada contexto (fora o global), para as notas de sombra */
-const PANEL: Record<Exclude<ShortcutContext, 'global'>, [string, string]> = {
-  assistant: ['no', 'assistente'],
-  table: ['na', 'aba de tabela'],
-  grid: ['na', 'grade'],
-  tree: ['na', 'árvore'],
-  palette: ['na', 'paleta'],
-  editor: ['no', 'editor SQL'],
-};
+const PANEL = {
+  assistant: 'settings.context_assistant',
+  table: 'settings.context_table',
+  grid: 'settings.context_grid',
+  tree: 'settings.context_tree',
+  palette: 'settings.context_palette',
+  editor: 'settings.context_editor',
+} as const;
 
-/**
- * A mesma tecla numa ação global e numa de painel: com o foco no painel vale
- * a dele, fora dele a global (`Com o foco no assistente, ⌘W faz “Fechar a
- * conversa”`).
- */
 const shadowNote = (id: ShortcutId, otherId: ShortcutId, binding: string) => {
   const key = formatBinding(binding);
   const other = shortcutAction(otherId);
@@ -82,18 +81,25 @@ const shadowNote = (id: ShortcutId, otherId: ShortcutId, binding: string) => {
       ShortcutContext,
       'global'
     >;
-    const [article, panel] = PANEL[own];
-    const from = article === 'no' ? 'do' : 'da';
-    return `Com o foco fora ${from} ${panel}, ${key} faz “${other.label}”.`;
+    const panel = t(PANEL[own]).replace(/^no /, 'do ').replace(/^na /, 'da ');
+    return t('settings.focus_outside', {
+      arg0: panel,
+      arg1: key,
+      arg2: other.label,
+    });
   }
-  const [article, panel] = PANEL[other.context];
-  return `Com o foco ${article} ${panel}, ${key} faz “${other.label}”.`;
+  return t('settings.focus_inside', {
+    arg0: t(PANEL[other.context]),
+    arg1: key,
+    arg2: other.label,
+  });
 };
 
 const normalizeText = (text: string) =>
   text.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 
 export const useShortcutsSection = () => {
+  useLocale();
   const assistantAvailable = useAssistantAvailable();
   const resolved = useKeybindingsStore(state => state.resolved);
   const overrides = useKeybindingsStore(state => state.overrides);
@@ -116,7 +122,9 @@ export const useShortcutsSection = () => {
       save(changes, {
         onError: failure =>
           toast.error(
-            failure instanceof Error ? failure.message : String(failure),
+            localizedNotice(() =>
+              failure instanceof Error ? failure.message : String(failure),
+            ),
           ),
       }),
     [save],
@@ -160,9 +168,10 @@ export const useShortcutsSection = () => {
         setConflict({
           id,
           binding,
-          message: `${formatBinding(binding)} já é de ${same
-            .map(item => describeAction(item.id))
-            .join(', ')}.`,
+          message: t('settings.is_already_assigned_to', {
+            arg0: formatBinding(binding),
+            arg1: same.map(item => describeAction(item.id)).join(', '),
+          }),
         });
         return;
       }
@@ -256,14 +265,16 @@ export const useShortcutsSection = () => {
     resetAll({
       onError: failure =>
         toast.error(
-          failure instanceof Error ? failure.message : String(failure),
+          localizedNotice(() =>
+            failure instanceof Error ? failure.message : String(failure),
+          ),
         ),
     });
   }, [resetAll]);
 
   // ── O que a tela mostra ───────────────────────────────────────────────
 
-  const groups = useMemo<ShortcutGroupView[]>(() => {
+  const groups = useLocalizedMemo<ShortcutGroupView[]>(() => {
     const needle = normalizeText(query.trim());
     const rows = SHORTCUT_IDS.map((id): ShortcutRowView => {
       const bindings = resolved[id].map(binding => ({

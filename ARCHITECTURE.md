@@ -142,3 +142,37 @@ As senhas são criptografadas por um **cofre próprio do app**
 6. Editar/inserir/remover linhas → alterações ficam pendentes no front e são aplicadas
    em lote no salvar (`save_row_changes`, uma transação para tudo), seguido de
    refetch via invalidação.
+
+## UI localization
+
+`src/i18n` provides English (`en`) and Brazilian Portuguese (`pt-BR`) catalogs,
+organized by feature. `t('domain.message', { arg0: value })` checks message keys
+and interpolation arguments at compile time. Both translations live together;
+missing translations are not replaced with Portuguese. Explicit count messages
+use CLDR plural rules. Use `formatNumber`, `formatDate`, and `formatDuration`
+for presentation, while retaining canonical database values and SQL unchanged.
+
+Components that display translations subscribe with `useLocale`. Memoized
+translated values use `useLocalizedMemo`. Static option tables use getters.
+Use `localizedNotice(() => t(...))` for notifications so an open notification
+also updates when the user changes language. Translation must happen at display
+time, not when saving user data or building protocol requests.
+
+The Appearance settings language selector persists only `octapus.ui-language`
+in local storage. Startup honors a valid saved preference, then the first
+supported browser language (Portuguese variants select `pt-BR`, English variants
+select `en`), then English. Changing language updates `document.documentElement.lang`
+and the UI immediately. Assistant question language remains independent.
+
+Rust application errors can carry additive `localizedMessages` metadata while
+retaining the original error, code, and diagnostics. Catalog and assistant events
+also carry this metadata. `source_error()` preserves native error classification.
+Audited backup and guard messages use explicit templates in `native-messages.ts`;
+raw driver messages, SQL, identifiers, paths, and assistant-generated answers are
+never translated as free text. Historical assistant guard reason codes have
+explicit display translations.
+
+Validation: `pnpm lint:localization` audits uncataloged visible literals; the
+localization unit tests validate catalog parity, interpolation, plurals, locale
+selection and formatting. `e2e/localization.spec.ts` checks switching, persistence,
+accessibility labels and preservation of saved query text in the browser mock.

@@ -1,9 +1,11 @@
+import { t, useLocale } from '@/i18n';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { SettingRow } from '../setting-row';
 import { useAssistantSection } from './use-assistant-section';
 
 export function AssistantSection() {
+  useLocale();
   const {
     autoExecute,
     isLoading,
@@ -19,8 +21,10 @@ export function AssistantSection() {
     <>
       <SettingRow
         htmlFor="settings-assistant-auto-execute"
-        label="Executar consultas automaticamente"
-        description="O assistente roda sozinho a consulta de leitura que gerou e mostra o resultado. Desligado, a consulta aparece para você revisar, editar e executar. Código que não é consulta nunca é executado."
+        label={t('settings.run_queries_automatically')}
+        description={t(
+          'settings.the_assistant_automatically_runs_its_generated_read_only_query',
+        )}
       >
         <Switch
           id="settings-assistant-auto-execute"
@@ -30,13 +34,17 @@ export function AssistantSection() {
         />
       </SettingRow>
       <SettingRow
-        label="Participante"
+        label={t('settings.participant')}
         description={
           !configured
-            ? 'Esta versão do Octapus não tem o assistente.'
+            ? t(
+                'settings.this_version_of_octapus_does_not_include_the_assistant',
+              )
             : loggedIn
-              ? 'Sair apaga o acesso guardado nesta máquina. O histórico continua no servidor.'
-              : 'Entre com o código de convite pelo painel do assistente.'
+              ? t(
+                  'settings.signing_out_removes_the_credentials_stored_on_this_machine',
+                )
+              : t('settings.sign_in_with_your_invitation_code_in_the_assistant')
         }
       >
         {loggedIn ? (
@@ -52,11 +60,13 @@ export function AssistantSection() {
               onClick={signOut}
               disabled={isSigningOut}
             >
-              Sair
+              {t('settings.sign_out')}
             </Button>
           </div>
         ) : (
-          <span className="text-small text-fg-subtle">Sem login</span>
+          <span className="text-small text-fg-subtle">
+            {t('settings.not_signed_in')}
+          </span>
         )}
       </SettingRow>
     </>

@@ -1,3 +1,4 @@
+import { t, useLocale } from '@/i18n';
 import { Cancel as AlertDialogCancelPrimitive } from '@radix-ui/react-alert-dialog';
 import type { ReactNode } from 'react';
 import {
@@ -37,6 +38,7 @@ export function PendingChangesDialog({
   onSave,
   isSaving = false,
 }: PendingChangesDialogProps) {
+  useLocale();
   return (
     <AlertDialog open={open} onOpenChange={next => !next && onCancel()}>
       <AlertDialogContent>
@@ -49,7 +51,7 @@ export function PendingChangesDialog({
           {/* O Cancel do Radix recebe o foco ao abrir: Enter não descarta por engano */}
           <AlertDialogCancelPrimitive asChild>
             <Button variant="ghost" size="sm" disabled={isSaving}>
-              Cancelar
+              {t('results-table.cancel')}
             </Button>
           </AlertDialogCancelPrimitive>
           <Button
@@ -62,7 +64,7 @@ export function PendingChangesDialog({
           </Button>
           {onSave && (
             <Button size="sm" disabled={isSaving} onClick={onSave}>
-              {isSaving ? 'Salvando…' : 'Salvar'}
+              {isSaving ? t('results-table.saving') : t('results-table.save')}
             </Button>
           )}
         </AlertDialogFooter>

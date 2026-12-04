@@ -1,3 +1,4 @@
+import { countText } from '@/i18n/counts';
 import type {
   QueryColumnInfo,
   RowEdit,
@@ -149,4 +150,4 @@ export const buildSaveRowChanges = (
 
 /** "1 alteração" / "3 alterações" */
 export const pendingCountLabel = (count: number): string =>
-  `${count} alteraç${count === 1 ? 'ão' : 'ões'}`;
+  countText('changes', count);

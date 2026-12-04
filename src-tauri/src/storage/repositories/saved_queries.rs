@@ -85,18 +85,18 @@ fn valid(input: &SavedQueryInput) -> Result<(&str, &str)> {
     if name.is_empty() {
         return Err(Error::InvalidState(
             "O nome da consulta não pode ficar vazio".into(),
-        ));
+        ).localized("Query name cannot be empty".to_string(), "O nome da consulta não pode ficar vazio".to_string()));
     }
     if input.query.trim().is_empty() {
         return Err(Error::InvalidState(
             "Não há consulta para salvar: o editor está vazio".into(),
-        ));
+        ).localized("There is no query to save. The editor is empty".to_string(), "Não há consulta para salvar: o editor está vazio".to_string()));
     }
     Ok((name, &input.query))
 }
 
 fn not_found(id: i64) -> Error {
-    Error::NotFound(format!("Saved query with id {id} not found"))
+    Error::NotFound(format!("Saved query with id {id} not found")).localized(format!("Saved query with ID {id} not found"), format!("Consulta salva com ID {id} não encontrada"))
 }
 
 fn map_row(row: &Row<'_>) -> rusqlite::Result<SavedQuery> {
@@ -161,15 +161,15 @@ mod tests {
     #[test]
     fn rejects_empty_name_and_empty_query() {
         let storage = storage();
-        assert!(matches!(create(&storage, input("  ", "select 1")), Err(Error::InvalidState(_))));
-        assert!(matches!(create(&storage, input("x", " \n ")), Err(Error::InvalidState(_))));
+        assert!(matches!(create(&storage, input("  ", "select 1")), Err(error) if matches!(error.source_error(), Error::InvalidState(_))));
+        assert!(matches!(create(&storage, input("x", " \n ")), Err(error) if matches!(error.source_error(), Error::InvalidState(_))));
     }
 
     #[test]
     fn missing_id_is_not_found() {
         let storage = storage();
-        assert!(matches!(update(&storage, 99, input("x", "select 1")), Err(Error::NotFound(_))));
-        assert!(matches!(delete(&storage, 99), Err(Error::NotFound(_))));
+        assert!(matches!(update(&storage, 99, input("x", "select 1")), Err(error) if matches!(error.source_error(), Error::NotFound(_))));
+        assert!(matches!(delete(&storage, 99), Err(error) if matches!(error.source_error(), Error::NotFound(_))));
     }
 
     #[test]

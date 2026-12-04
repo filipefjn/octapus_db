@@ -20,4 +20,4 @@ fromDisk: boolean,
 /**
  * Erro da última sincronização, se houve
  */
-error: string | null, serverVersion: string | null, stats: CatalogStats, };
+error: string | null, errorLocalizedMessages?: { [key in string]: string }, serverVersion: string | null, stats: CatalogStats, };

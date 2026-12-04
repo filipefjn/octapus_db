@@ -1,3 +1,4 @@
+import { t, useLocale } from '@/i18n';
 import { Clock01Icon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { Button } from '@/components/ui/button';
@@ -13,13 +14,21 @@ import { useHistoryMenu } from './use-history-menu';
 
 /** Conversas anteriores, vindas do servidor */
 export function HistoryMenu() {
+  useLocale();
   const { open, setOpen, items, isLoading, error, select } = useHistoryMenu();
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <Tooltip content="Conversas anteriores" position="bottom">
+      <Tooltip
+        content={t('assistant.previous_conversations')}
+        position="bottom"
+      >
         <PopoverTrigger asChild>
-          <Button variant="ghost" size="icon" aria-label="Conversas anteriores">
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label={t('assistant.previous_conversations')}
+          >
             <HugeiconsIcon icon={Clock01Icon} />
           </Button>
         </PopoverTrigger>
@@ -31,11 +40,11 @@ export function HistoryMenu() {
           </div>
         ) : error ? (
           <p className="px-2 py-3 text-small text-danger">
-            Não consegui carregar o histórico.
+            {t('assistant.could_not_load_conversation_history')}
           </p>
         ) : items.length === 0 ? (
           <p className="px-2 py-3 text-small text-fg-muted">
-            Nenhuma conversa ainda.
+            {t('assistant.no_conversations_yet')}
           </p>
         ) : (
           <ul className="flex max-h-80 flex-col overflow-y-auto scrollbar-thin">
@@ -47,7 +56,7 @@ export function HistoryMenu() {
                   className="flex w-full cursor-pointer flex-col items-start gap-0.5 rounded-sm px-2 py-1.5 text-left outline-none hover:bg-active focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-ring"
                 >
                   <span className="w-full truncate text-body text-fg">
-                    {item.title ?? 'Sem título'}
+                    {item.title ?? t('assistant.untitled')}
                   </span>
                   <span className="text-small text-fg-subtle">
                     {conversationDetail(item)}

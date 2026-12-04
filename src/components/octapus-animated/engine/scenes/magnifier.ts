@@ -1,3 +1,4 @@
+import { t } from '@/i18n';
 import { gsap } from 'gsap';
 import type { ArmPose, Point } from '../geometry';
 import {
@@ -44,7 +45,9 @@ function holding(tip: Point, p1: Point, bend: Point): ArmPose {
  */
 export const magnifierScene: Scene = {
   id: 'magnifier',
-  label: 'Lupa',
+  get label() {
+    return t('octapus-animated.magnifying_glass');
+  },
   phase: 'opening · lendo a estrutura',
   loop: true,
   build(rig) {

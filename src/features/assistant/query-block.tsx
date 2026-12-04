@@ -1,3 +1,5 @@
+import { getLocale as currentLocale } from '@/i18n/locale';
+import { t, useLocale } from '@/i18n';
 import {
   Copy01Icon,
   PlayIcon,
@@ -16,17 +18,50 @@ const STATE_BADGE: Record<
   QueryState,
   { label: string; variant: 'success' | 'neutral' | 'danger' | 'warning' }
 > = {
-  executed: { label: 'Executada', variant: 'success' },
-  'executed-earlier': { label: 'Executada no turno', variant: 'success' },
-  executing: { label: 'Executando…', variant: 'neutral' },
-  review: { label: 'Não executada', variant: 'neutral' },
-  failed: { label: 'Não executada', variant: 'danger' },
-  'not-executed': { label: 'Não executada', variant: 'neutral' },
+  executed: {
+    get label() {
+      return t('assistant.executed');
+    },
+    variant: 'success',
+  },
+  'executed-earlier': {
+    get label() {
+      return t('assistant.executed_during_this_turn');
+    },
+    variant: 'success',
+  },
+  executing: {
+    get label() {
+      return t('assistant.running');
+    },
+    variant: 'neutral',
+  },
+  review: {
+    get label() {
+      return t('assistant.not_executed');
+    },
+    variant: 'neutral',
+  },
+  failed: {
+    get label() {
+      return t('assistant.not_executed');
+    },
+    variant: 'danger',
+  },
+  'not-executed': {
+    get label() {
+      return t('assistant.not_executed');
+    },
+    variant: 'neutral',
+  },
 };
 
-const numberFormat = new Intl.NumberFormat('pt-BR', {
-  maximumFractionDigits: 1,
-});
+const numberFormat = {
+  format: (value: number | Date) =>
+    new Intl.NumberFormat(currentLocale(), {
+      maximumFractionDigits: 1,
+    }).format(value as number),
+};
 
 interface QueryBlockProps {
   /** `code` = código que nunca é executado (RN-14) */
@@ -68,33 +103,34 @@ export function QueryBlock({
   canOpenInEditor,
   onCopy,
 }: QueryBlockProps) {
+  useLocale();
   const badge = kind === 'code' ? null : state ? STATE_BADGE[state] : null;
 
   return (
     <div className="overflow-hidden rounded-md border border-line">
       <div className="flex h-8 items-center gap-2 border-b border-line-subtle bg-surface-2 pr-1 pl-3">
         <span className="text-small font-medium text-fg-muted">
-          {kind === 'code' ? 'Código' : 'Consulta'}
+          {kind === 'code' ? t('assistant.code_2') : t('assistant.query')}
         </span>
         {badge && <Badge variant={badge.variant}>{badge.label}</Badge>}
-        {edited && <Badge>Editada</Badge>}
+        {edited && <Badge>{t('assistant.edited')}</Badge>}
         <span className="flex-1" />
-        <Tooltip content="Copiar" position="top">
+        <Tooltip content={t('assistant.copy')} position="top">
           <Button
             variant="ghost"
             size="icon-xs"
-            aria-label="Copiar"
+            aria-label={t('assistant.copy')}
             onClick={onCopy}
             disabled={!text || streaming}
           >
             <HugeiconsIcon icon={Copy01Icon} />
           </Button>
         </Tooltip>
-        <Tooltip content="Abrir no editor" position="top">
+        <Tooltip content={t('assistant.open_in_editor')} position="top">
           <Button
             variant="ghost"
             size="icon-xs"
-            aria-label="Abrir no editor"
+            aria-label={t('assistant.open_in_editor')}
             onClick={onOpenInEditor}
             disabled={!canOpenInEditor || !text || streaming}
           >
@@ -123,19 +159,23 @@ export function QueryBlock({
         <div className="flex items-center gap-3 border-t border-line-subtle bg-surface-2 px-3 py-1.5">
           <span className="min-w-0 flex-1 truncate text-small text-fg-muted">
             {plan?.estimatedRows != null
-              ? `Estimativa: ~${numberFormat.format(plan.estimatedRows)} linha(s)` +
+              ? t('assistant.estimated_rows', {
+                  arg0: numberFormat.format(plan.estimatedRows),
+                }) +
                 (plan.estimatedCost != null
-                  ? `, custo ${numberFormat.format(plan.estimatedCost)}`
+                  ? t('assistant.cost', {
+                      arg0: numberFormat.format(plan.estimatedCost),
+                    })
                   : '')
               : language !== 'sql' && plan?.plan
                 ? // Mongo e Redis não estimam linhas: o caminho do plano
                   // (índice ou varredura; os comandos do plano do Redis)
-                  `Plano: ${plan.plan}`
-                : 'Revise a consulta antes de executar.'}
+                  t('assistant.plan', { arg0: plan.plan })
+                : t('assistant.review_the_query_before_running_it')}
           </span>
           <Button size="xs" onClick={onExecute} disabled={!canExecute}>
             <HugeiconsIcon icon={PlayIcon} />
-            Executar
+            {t('assistant.run')}
           </Button>
         </div>
       )}

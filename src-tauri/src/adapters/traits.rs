@@ -67,6 +67,10 @@ pub trait DatabaseAdapter: Send + Sync {
         Err(Error::UnsupportedType(format!(
             "Read-only execution of {:?} is not supported for this database",
             op.language()
+        )).localized(format!("Read-only execution of {:?} is not supported for this database",
+            op.language()
+        ), format!("A execução somente leitura de {:?} não é suportada neste banco",
+            op.language()
         )))
     }
 
@@ -77,6 +81,10 @@ pub trait DatabaseAdapter: Send + Sync {
     async fn explain_read_only(&self, op: &ReadOnlyOp, _page: QueryOptions) -> Result<ReadOnlyPlan> {
         Err(Error::UnsupportedType(format!(
             "Read-only preflight of {:?} is not supported for this database",
+            op.language()
+        )).localized(format!("Read-only validation of {:?} is not supported for this database",
+            op.language()
+        ), format!("A validação somente leitura de {:?} não é suportada neste banco",
             op.language()
         )))
     }
@@ -90,7 +98,7 @@ pub trait DatabaseAdapter: Send + Sync {
         let _ = pattern;
         Err(Error::UnsupportedType(
             "key patterns are only sampled for key-value databases".into(),
-        ))
+        ).localized("Key patterns can only be sampled from key-value databases".to_string(), "A amostragem de padrões de chave só está disponível para bancos de chave-valor".to_string()))
     }
 
     /// Browse a table's data with server-side pagination, sorting and
@@ -104,7 +112,7 @@ pub trait DatabaseAdapter: Send + Sync {
     ) -> Result<StatementResult> {
         Err(Error::UnsupportedType(
             "Row editing is not supported for this database".into(),
-        ))
+        ).localized("Row editing is not supported for this database".to_string(), "Este banco não suporta edição de linhas".to_string()))
     }
 
     async fn insert_rows(
@@ -114,7 +122,7 @@ pub trait DatabaseAdapter: Send + Sync {
     ) -> Result<StatementResult> {
         Err(Error::UnsupportedType(
             "Row insertion is not supported for this database".into(),
-        ))
+        ).localized("Row insertion is not supported for this database".to_string(), "Este banco não suporta inserção de linhas".to_string()))
     }
 
     async fn delete_rows(
@@ -124,7 +132,7 @@ pub trait DatabaseAdapter: Send + Sync {
     ) -> Result<StatementResult> {
         Err(Error::UnsupportedType(
             "Row deletion is not supported for this database".into(),
-        ))
+        ).localized("Row deletion is not supported for this database".to_string(), "Este banco não suporta remoção de linhas".to_string()))
     }
 
     /// Grava as alterações pendentes da grade — DELETE → INSERT → UPDATE —
@@ -136,7 +144,7 @@ pub trait DatabaseAdapter: Send + Sync {
     ) -> Result<StatementResult> {
         Err(Error::UnsupportedType(
             "Saving row changes is not supported for this database".into(),
-        ))
+        ).localized("Saving row changes is not supported for this database".to_string(), "Este banco não suporta salvar alterações de linhas".to_string()))
     }
 
     async fn execute_statement(&self, statement: &str) -> Result<StatementResult>;
@@ -147,7 +155,7 @@ pub trait DatabaseAdapter: Send + Sync {
     ) -> Result<Vec<StatementResult>> {
         Err(Error::UnsupportedType(
             "Transactions are not supported for this database".into(),
-        ))
+        ).localized("Transactions are not supported for this database".to_string(), "Este banco não suporta transações".to_string()))
     }
 
     // ─────────────────────────────────────────────────────────────────────
@@ -176,7 +184,7 @@ pub trait DatabaseAdapter: Send + Sync {
     async fn list_schemas_with_tables(&self) -> Result<DatabaseStructure> {
         Err(Error::UnsupportedType(
             "structure comes from the metadata catalog (catalog_* commands)".into(),
-        ))
+        ).localized("Structure is provided by the metadata catalog (catalog_* commands)".to_string(), "A estrutura é fornecida pelo catálogo de metadados (comandos catalog_*)".to_string()))
     }
 
     // ─────────────────────────────────────────────────────────────────────
@@ -188,14 +196,14 @@ pub trait DatabaseAdapter: Send + Sync {
     async fn structure_change_sql(&self, _change: StructureChange) -> Result<Vec<String>> {
         Err(Error::UnsupportedType(
             "Editing the structure is not supported for this database".into(),
-        ))
+        ).localized("Editing the structure is not supported for this database".to_string(), "Este banco não suporta edição da estrutura".to_string()))
     }
 
     /// Cria, renomeia ou remove uma tabela ou coluna, numa transação.
     async fn apply_structure_change(&self, _change: StructureChange) -> Result<StatementResult> {
         Err(Error::UnsupportedType(
             "Editing the structure is not supported for this database".into(),
-        ))
+        ).localized("Editing the structure is not supported for this database".to_string(), "Este banco não suporta edição da estrutura".to_string()))
     }
 
     // ─────────────────────────────────────────────────────────────────────
@@ -207,7 +215,7 @@ pub trait DatabaseAdapter: Send + Sync {
     async fn cancel_query(&self, _query_id: &str) -> Result<()> {
         Err(Error::UnsupportedType(
             "Query cancellation is not supported for this database".into(),
-        ))
+        ).localized("Query cancellation is not supported for this database".to_string(), "Este banco não suporta cancelamento de consultas".to_string()))
     }
 
     fn pool_stats(&self) -> Option<PoolStats> {

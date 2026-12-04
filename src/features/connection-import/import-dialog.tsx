@@ -1,3 +1,4 @@
+import { t, useLocale } from '@/i18n';
 import { memo } from 'react';
 import { Button } from '@/components/ui/button';
 import {
@@ -15,6 +16,7 @@ import { useImportDialog } from './use-import-dialog';
 
 /** Montado na sidebar; cada abertura começa do zero (a key zera o estado) */
 export const ImportDialog = memo(() => {
+  useLocale();
   const open = useImportDialogStore(state => state.isOpen);
   const key = useImportDialogStore(state => state.openCount);
   if (key === 0) return null;
@@ -24,6 +26,7 @@ export const ImportDialog = memo(() => {
 ImportDialog.displayName = 'ImportDialog';
 
 function ImportDialogContent({ open }: { open: boolean }) {
+  useLocale();
   const state = useImportDialog(open);
   const { result, dismiss, back, submit, chosenCount, isImporting } = state;
 
@@ -31,11 +34,15 @@ function ImportDialogContent({ open }: { open: boolean }) {
     <Dialog open={open} onOpenChange={next => !next && dismiss()}>
       <DialogContent className="sm:max-w-xl">
         <DialogHeader>
-          <DialogTitle>Importar conexões</DialogTitle>
+          <DialogTitle>{t('connection-import.import_connections')}</DialogTitle>
           <DialogDescription>
             {result
-              ? 'Escolha o que entra. Nada é alterado no app de origem.'
-              : 'Traga as conexões que você já tem em outro app — sem recadastrar uma a uma.'}
+              ? t(
+                  'connection-import.choose_what_to_import_the_source_app_will_not',
+                )
+              : t(
+                  'connection-import.import_existing_connections_from_another_app_without_entering_them',
+                )}
           </DialogDescription>
         </DialogHeader>
 
@@ -84,10 +91,10 @@ function ImportDialogContent({ open }: { open: boolean }) {
                 className="mr-auto"
                 onClick={back}
               >
-                Voltar
+                {t('connection-import.back')}
               </Button>
               <Button variant="ghost" size="sm" onClick={dismiss}>
-                Cancelar
+                {t('connection-import.cancel')}
               </Button>
               <Button
                 size="sm"
@@ -95,15 +102,17 @@ function ImportDialogContent({ open }: { open: boolean }) {
                 onClick={() => void submit()}
               >
                 {isImporting
-                  ? 'Importando…'
+                  ? t('connection-import.importing')
                   : chosenCount === 1
-                    ? 'Importar 1 conexão'
-                    : `Importar ${chosenCount} conexões`}
+                    ? t('connection-import.import_1_connection')
+                    : t('connection-import.import_connections_2', {
+                        arg0: chosenCount,
+                      })}
               </Button>
             </>
           ) : (
             <Button variant="ghost" size="sm" onClick={dismiss}>
-              Fechar
+              {t('connection-import.close')}
             </Button>
           )}
         </DialogFooter>

@@ -1,3 +1,5 @@
+import { guardMessage } from '@/i18n/native-messages';
+import { t, getLocale } from '@/i18n';
 import type {
   AssistantAttempt,
   AssistantFeedback,
@@ -146,7 +148,11 @@ function liveFailure(attempt: LiveAttempt): AttemptFailureView | null {
     return {
       stage: attempt.failure.stage,
       failureClass: attempt.failure.failureClass,
-      message: attempt.failure.message,
+      message:
+        attempt.failure.localizedMessages?.[getLocale()] ??
+        (attempt.failure.stage === 'guard'
+          ? guardMessage(attempt.failure.message)
+          : attempt.failure.message),
     };
   }
   if (!attempt.output) {
@@ -253,11 +259,21 @@ function outcomeOf(status: AssistantTurn['status']): TurnOutcome {
 const ATTEMPT_STATUS_MESSAGES: Partial<
   Record<AssistantAttempt['status'], string>
 > = {
-  invalid_output: 'resposta fora do formato',
-  provider_error: 'o provedor do modelo falhou',
-  refused: 'o modelo recusou responder',
-  limit_exceeded: 'limite do turno atingido',
-  cancelled: 'cancelada',
+  get invalid_output() {
+    return t('assistant.unexpected_response_format');
+  },
+  get provider_error() {
+    return t('assistant.model_provider_failed');
+  },
+  get refused() {
+    return t('assistant.model_declined_to_respond');
+  },
+  get limit_exceeded() {
+    return t('assistant.turn_limit_reached');
+  },
+  get cancelled() {
+    return t('assistant.canceled_2');
+  },
 };
 
 /** O código de erro do fim do turno, deduzido da última tentativa (histórico) */
@@ -293,7 +309,7 @@ export function attemptFailure(
     return {
       stage: 'guard',
       failureClass: 'guard_rejected',
-      message: guard.reason,
+      message: guard.reason ? guardMessage(guard.reason) : null,
     };
   }
   if (preflight.ran && preflight.ok === false) {
@@ -388,7 +404,7 @@ export function serverTurnView(
         : null,
     errorMessage:
       turn.status === 'open' || turn.status === 'unknown'
-        ? 'O turno não terminou.'
+        ? t('assistant.the_turn_did_not_finish')
         : null,
     waitUntil: null,
     feedback: turn.feedback,

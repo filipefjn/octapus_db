@@ -1,3 +1,4 @@
+import { t } from '@/i18n';
 import { gsap } from 'gsap';
 import type { ArmPose } from '../geometry';
 import { blink, breathe, wave, type Scene } from '../motion';
@@ -15,7 +16,9 @@ const AT = { x: 770, y: 742 };
  */
 export const computerScene: Scene = {
   id: 'computer',
-  label: 'Computador',
+  get label() {
+    return t('octapus-animated.computer');
+  },
   phase: 'generating · escrevendo',
   loop: true,
   build(rig) {

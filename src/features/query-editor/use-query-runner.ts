@@ -1,4 +1,7 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { localizedNotice } from '@/i18n/notification';
+import { useLocalizedMemo } from '@/i18n/use-localized-memo';
+import { t, useLocale } from '@/i18n';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 import { hasErrorCode } from '@/api/client';
 import type { QueryColumnInfo, QueryMessage } from '@/api/types/query.types';
@@ -36,6 +39,7 @@ const EMPTY_LOG: QueryLogEntry[] = [];
 const NO_COLUMNS: QueryColumnInfo[] = [];
 
 export const useQueryRunner = (tab: QueryTab) => {
+  useLocale();
   const setQueryContent = useTabsStore(state => state.setQueryContent);
   const run = useQueryResultsStore(state => state.runs.get(tab.id) ?? null);
   const setRun = useQueryResultsStore(state => state.setRun);
@@ -137,7 +141,9 @@ export const useQueryRunner = (tab: QueryTab) => {
           pending.push({
             kind: 'status',
             severity: 'STATUS',
-            message: 'Consulta cancelada.',
+            get message() {
+              return t('query-editor.query_canceled');
+            },
             detail: null,
             hint: null,
             context: null,
@@ -145,13 +151,12 @@ export const useQueryRunner = (tab: QueryTab) => {
             position: null,
             timestampMs: Date.now(),
           });
-          toast('Consulta cancelada.');
+          toast(localizedNotice(() => t('query-editor.query_canceled')));
           return;
         }
 
         outcome = 'error';
-        const message = errorMessage(error);
-        toast.error(message);
+        toast.error(localizedNotice(() => errorMessage(error)));
 
         // Falha fora do banco (conexão, adapter) não passa pelo canal, então
         // não teria registro nenhum no log.
@@ -159,7 +164,9 @@ export const useQueryRunner = (tab: QueryTab) => {
           pending.push({
             kind: 'error',
             severity: 'ERROR',
-            message,
+            get message() {
+              return errorMessage(error);
+            },
             detail: null,
             hint: null,
             context: null,
@@ -200,7 +207,8 @@ export const useQueryRunner = (tab: QueryTab) => {
     requestCancel(
       { serverId: tab.serverId, database: tab.database, queryId },
       {
-        onError: error => toast.error(errorMessage(error)),
+        onError: error =>
+          toast.error(localizedNotice(() => errorMessage(error))),
       },
     );
   }, [tab.serverId, tab.database, requestCancel]);
@@ -224,7 +232,7 @@ export const useQueryRunner = (tab: QueryTab) => {
       });
       appendRows(tab.id, page);
     } catch (error) {
-      toast.error(errorMessage(error));
+      toast.error(localizedNotice(() => errorMessage(error)));
     } finally {
       setIsLoadingMore(false);
     }
@@ -273,10 +281,14 @@ export const useQueryRunner = (tab: QueryTab) => {
           applyEdits: edits =>
             applyEditsMutation.mutateAsync({ ...base, edits }),
         });
-        toast.success(`${affected} linhas alteradas`);
+        toast.success(
+          localizedNotice(() =>
+            t('query-editor.rows_affected', { arg0: affected }),
+          ),
+        );
         await executeRun(run.query);
       } catch (error) {
-        toast.error(errorMessage(error));
+        toast.error(localizedNotice(() => errorMessage(error)));
         throw error; // let ResultsTable keep the pending changes for retry
       }
     },
@@ -323,7 +335,7 @@ export const useQueryRunner = (tab: QueryTab) => {
     [tab.id, setBottomTabInStore],
   );
 
-  const unreadMessages = useMemo(() => {
+  const unreadMessages = useLocalizedMemo(() => {
     const total = (log ?? []).reduce(
       (count, entry) => count + entry.messages.length,
       0,

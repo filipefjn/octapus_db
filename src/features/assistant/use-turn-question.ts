@@ -1,3 +1,5 @@
+import { localizedNotice } from '@/i18n/notification';
+import { t, useLocale } from '@/i18n';
 import { useCallback, useState } from 'react';
 import toast from 'react-hot-toast';
 import { useReplyAssistantTurn } from '@/queries/use-assistant-conversations';
@@ -20,6 +22,7 @@ export const useTurnQuestion = ({
 }: {
   clientTurnId: string | null;
 }) => {
+  useLocale();
   const [draft, setDraft] = useState('');
   const reply = useReplyAssistantTurn();
   const length = lengthOf(draft.trim());
@@ -42,9 +45,14 @@ export const useTurnQuestion = ({
           reply: value,
         });
         if (delivered) setDraft('');
-        else toast.error('Esta pergunta não está mais esperando resposta.');
+        else
+          toast.error(
+            localizedNotice(() =>
+              t('assistant.this_question_is_no_longer_awaiting_a_reply'),
+            ),
+          );
       } catch (error) {
-        toast.error(messageOf(error));
+        toast.error(localizedNotice(() => messageOf(error)));
       }
     },
     [clientTurnId, reply],

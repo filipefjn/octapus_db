@@ -38,7 +38,7 @@ pub async fn execute(
 ) -> Result<QueryResult> {
     let sql = crate::adapters::trim_statement(sql);
     if sql.is_empty() {
-        return Err(Error::InvalidQuery("Empty query".into()));
+        return Err(Error::InvalidQuery("Empty query".into()).localized("Query is empty".to_string(), "A consulta está vazia".to_string()));
     }
 
     let mut client = pool.get().await?;
@@ -68,7 +68,7 @@ pub async fn explain(
 ) -> Result<ReadOnlyPlan> {
     let sql = crate::adapters::trim_statement(sql);
     if sql.is_empty() {
-        return Err(Error::InvalidQuery("Empty query".into()));
+        return Err(Error::InvalidQuery("Empty query".into()).localized("Query is empty".to_string(), "A consulta está vazia".to_string()));
     }
 
     let mut client = pool.get().await?;

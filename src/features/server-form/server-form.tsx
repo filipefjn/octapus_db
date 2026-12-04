@@ -1,3 +1,4 @@
+import { t, useLocale } from '@/i18n';
 import { Tick02Icon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { ErrorDetails } from '@/components/error-details/error-details';
@@ -27,16 +28,20 @@ import { useServerForm } from './use-server-form';
 import { NO_GROUP } from '@/features/server-groups/server-groups.types';
 import { cn } from '@/lib/utils';
 
-const SAMPLE_VALUES_HELP =
-  'De uma amostra dos documentos, o assistente vê os valores que se repetem em campos de texto como status e tipo, para acertar os filtros. Nomes, e-mails, documentos e texto livre ficam de fora. Desligado, ele vê só os nomes e os tipos dos campos.';
-
-const TIMEZONE_HELP =
-  'As conexões do Octapus com este servidor abrem a sessão no fuso escolhido: o banco mostra as colunas com fuso (timestamptz) nele e lê nele um horário digitado sem fuso, então o que você edita é gravado no instante certo. Nada muda no banco nem para outros clientes. Vale também para as queries do editor (now(), current_date). Desligado, vem o retorno original do banco.';
-
-const SCOPE_HELP =
-  'Padrões separados por vírgula: * qualquer trecho, ? um caractere, ! na frente exclui. Vazio mostra todos.';
-
 export function ServerForm(props: ServerFormProps) {
+  useLocale();
+  const SAMPLE_VALUES_HELP = t(
+    'server-form.the_assistant_sees_recurring_values_in_text_fields_such',
+  );
+
+  const TIMEZONE_HELP = t(
+    'server-form.octapus_connections_to_this_server_use_the_selected_session',
+  );
+
+  const SCOPE_HELP = t(
+    'server-form.comma_separated_patterns_matches_any_text_matches_one_character',
+  );
+
   const { open, onClose } = props;
   const {
     form,
@@ -72,7 +77,11 @@ export function ServerForm(props: ServerFormProps) {
       <SimpleDialog
         open={open}
         onOpenChange={onClose}
-        title={isEditMode ? 'Editar Servidor' : 'Adicionar Servidor'}
+        title={
+          isEditMode
+            ? t('server-form.edit_server')
+            : t('server-form.add_server')
+        }
         footer={
           <>
             {isEditMode ? (
@@ -81,11 +90,11 @@ export function ServerForm(props: ServerFormProps) {
                 size="sm"
                 onClick={() => setOpenRemoveDialog(true)}
               >
-                Remover
+                {t('server-form.remove')}
               </Button>
             ) : (
               <Button variant="ghost" size="sm" onClick={onClose}>
-                Fechar
+                {t('server-form.close')}
               </Button>
             )}
             <Button
@@ -96,7 +105,7 @@ export function ServerForm(props: ServerFormProps) {
               disabled={!canTest}
             >
               {isTesting && <Spinner className="size-3.5" />}
-              Testar conexão
+              {t('server-form.test_connection')}
             </Button>
             <Button
               size="sm"
@@ -104,7 +113,7 @@ export function ServerForm(props: ServerFormProps) {
               onClick={handleSave}
               disabled={disableSave}
             >
-              Salvar
+              {t('server-form.save')}
             </Button>
           </>
         }
@@ -115,7 +124,11 @@ export function ServerForm(props: ServerFormProps) {
         <div className="-mx-6 flex max-h-[60vh] flex-col gap-6 overflow-y-auto px-6 py-1 scrollbar-thin">
           {/* Escolha do banco: selecionado em `--active` + anel `--ring`; na
               edição o tipo não muda e os demais ficam apagados. */}
-          <div role="radiogroup" aria-label="Banco" className="flex gap-2">
+          <div
+            role="radiogroup"
+            aria-label={t('server-form.database')}
+            className="flex gap-2"
+          >
             {SUPPORTED_DB_TYPES.map(type => {
               const isSelected = form.dbType === type;
 
@@ -146,8 +159,8 @@ export function ServerForm(props: ServerFormProps) {
               botões: sem isso o diálogo focaria o primeiro cartão. */}
           <Input
             type="text"
-            label="Nome do servidor"
-            placeholder="Digite aqui..."
+            label={t('server-form.server_name')}
+            placeholder={t('server-form.type_here')}
             autoFocus
             value={form.name}
             onChange={e => setField('name', e.target.value)}
@@ -155,7 +168,7 @@ export function ServerForm(props: ServerFormProps) {
 
           {groups.length > 0 && (
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor="server-group">Grupo</Label>
+              <Label htmlFor="server-group">{t('server-form.group')}</Label>
               <Select
                 value={form.groupId == null ? NO_GROUP : String(form.groupId)}
                 onValueChange={value =>
@@ -166,7 +179,9 @@ export function ServerForm(props: ServerFormProps) {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value={NO_GROUP}>Sem grupo</SelectItem>
+                  <SelectItem value={NO_GROUP}>
+                    {t('server-form.no_group')}
+                  </SelectItem>
                   <SelectSeparator />
                   {groups.map(group => (
                     <SelectItem key={group.id} value={String(group.id)}>
@@ -183,8 +198,8 @@ export function ServerForm(props: ServerFormProps) {
                do .db ocupa o lugar da URI de conexão. */
             <Input
               type="text"
-              label="Arquivo do banco"
-              placeholder="/Users/voce/dados/app.db"
+              label={t('server-form.database_file')}
+              placeholder={t('server-form.users_you_data_app_db')}
               value={form.connectionUri ?? ''}
               onChange={e => setField('connectionUri', e.target.value || null)}
             />
@@ -194,15 +209,15 @@ export function ServerForm(props: ServerFormProps) {
                 <Input
                   type="text"
                   label="Host"
-                  placeholder="Digite aqui..."
+                  placeholder={t('server-form.type_here')}
                   className="flex-1"
                   value={form.host}
                   onChange={e => setField('host', e.target.value)}
                 />
                 <Input
                   type="number"
-                  label="Porta"
-                  placeholder="Digite aqui..."
+                  label={t('server-form.port')}
+                  placeholder={t('server-form.type_here')}
                   className="w-24"
                   value={form.port || ''}
                   onChange={e => setField('port', Number(e.target.value))}
@@ -212,21 +227,21 @@ export function ServerForm(props: ServerFormProps) {
               <div className="flex gap-2">
                 <Input
                   type="text"
-                  label="Usuário"
-                  placeholder="Digite aqui..."
+                  label={t('server-form.user')}
+                  placeholder={t('server-form.type_here')}
                   value={form.username}
                   onChange={e => setField('username', e.target.value)}
                 />
 
                 <Input
                   type="password"
-                  label="Senha"
+                  label={t('server-form.password')}
                   placeholder={
                     !isEditMode
-                      ? 'Digite aqui...'
+                      ? t('server-form.type_here')
                       : passwordRemoved
-                        ? 'Sem senha'
-                        : 'Manter a senha salva'
+                        ? t('server-form.no_password')
+                        : t('server-form.keep_stored_password')
                   }
                   value={form.password ?? ''}
                   onChange={e => setPassword(e.target.value)}
@@ -236,15 +251,17 @@ export function ServerForm(props: ServerFormProps) {
               {isEditMode && (
                 <p className="-mt-2 text-small text-fg-muted">
                   {passwordRemoved
-                    ? 'A senha salva será removida ao salvar.'
-                    : 'Em branco, a senha salva continua valendo. '}
+                    ? t(
+                        'server-form.the_stored_password_will_be_removed_when_you_save',
+                      )
+                    : t('server-form.leave_empty_to_keep_the_stored_password')}
                   {!passwordRemoved && (
                     <button
                       type="button"
                       className="cursor-pointer rounded-xs underline underline-offset-2 transition-colors outline-none hover:text-fg focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring"
                       onClick={removePassword}
                     >
-                      Remover a senha salva
+                      {t('server-form.remove_stored_password')}
                     </button>
                   )}
                 </p>
@@ -252,8 +269,8 @@ export function ServerForm(props: ServerFormProps) {
 
               <Input
                 type="text"
-                label="Banco de dados padrão"
-                placeholder="Digite aqui..."
+                label={t('server-form.default_database')}
+                placeholder={t('server-form.type_here')}
                 value={form.defaultDatabase ?? ''}
                 onChange={e =>
                   setField('defaultDatabase', e.target.value || null)
@@ -264,8 +281,10 @@ export function ServerForm(props: ServerFormProps) {
                 <>
                   <Input
                     type="text"
-                    label="URI de conexão (opcional — Atlas, Redis Cloud...)"
-                    placeholder="Digite aqui..."
+                    label={t(
+                      'server-form.connection_uri_optional_atlas_redis_cloud',
+                    )}
+                    placeholder={t('server-form.type_here')}
                     value={form.connectionUri ?? ''}
                     onChange={e =>
                       setField('connectionUri', e.target.value || null)
@@ -275,7 +294,9 @@ export function ServerForm(props: ServerFormProps) {
               )}
 
               <div className="flex flex-col gap-1.5">
-                <Label htmlFor="server-ssl-mode">Criptografia (SSL/TLS)</Label>
+                <Label htmlFor="server-ssl-mode">
+                  {t('server-form.encryption_ssl_tls')}
+                </Label>
                 <Select
                   value={form.sslMode ?? 'disable'}
                   onValueChange={value => setField('sslMode', value as SslMode)}
@@ -303,8 +324,8 @@ export function ServerForm(props: ServerFormProps) {
                 <div className="flex items-end gap-2">
                   <Input
                     type="text"
-                    label="CA própria (opcional)"
-                    placeholder="CAs confiáveis do sistema"
+                    label={t('server-form.custom_ca_optional')}
+                    placeholder={t('server-form.trusted_system_cas')}
                     className="flex-1"
                     value={form.sslRootCert ?? ''}
                     onChange={e =>
@@ -312,7 +333,7 @@ export function ServerForm(props: ServerFormProps) {
                     }
                   />
                   <Button variant="outline" onClick={chooseRootCert}>
-                    Escolher…
+                    {t('server-form.choose')}
                   </Button>
                 </div>
               )}
@@ -320,7 +341,7 @@ export function ServerForm(props: ServerFormProps) {
               {/* Escopo: quem tem milhares de tenants e só cuida de alguns */}
               <Input
                 type="text"
-                label="Databases visíveis (opcional)"
+                label={t('server-form.visible_databases_optional')}
                 placeholder="tenant_*, !tenant_teste*"
                 helperText={SCOPE_HELP}
                 value={form.scopeDatabases ?? ''}
@@ -331,7 +352,7 @@ export function ServerForm(props: ServerFormProps) {
               {form.dbType === 'postgres' && (
                 <Input
                   type="text"
-                  label="Schemas visíveis (opcional)"
+                  label={t('server-form.visible_schemas_optional')}
                   placeholder="public, tenant_00*"
                   helperText={SCOPE_HELP}
                   value={form.scopeSchemas ?? ''}
@@ -346,7 +367,7 @@ export function ServerForm(props: ServerFormProps) {
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex flex-col gap-0.5">
                       <Label htmlFor="server-timezone-enabled">
-                        Mostrar horários em outro fuso
+                        {t('server-form.display_times_in_another_time_zone')}
                       </Label>
                       <span className="text-small text-fg-muted">
                         {TIMEZONE_HELP}
@@ -366,7 +387,7 @@ export function ServerForm(props: ServerFormProps) {
                       }
                     >
                       <SelectTrigger
-                        aria-label="Fuso horário"
+                        aria-label={t('server-form.time_zone')}
                         className="w-full"
                       >
                         <SelectValue />
@@ -387,7 +408,7 @@ export function ServerForm(props: ServerFormProps) {
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex flex-col gap-0.5">
                     <Label htmlFor="server-sample-values">
-                      Mostrar ao assistente os valores mais comuns
+                      {t('server-form.show_common_values_to_the_assistant')}
                     </Label>
                     <span className="text-small text-fg-muted">
                       {SAMPLE_VALUES_HELP}
@@ -412,7 +433,7 @@ export function ServerForm(props: ServerFormProps) {
             className="mt-4 flex items-center gap-1.5 text-body text-success"
           >
             <HugeiconsIcon icon={Tick02Icon} className="size-4" />
-            Conexão bem-sucedida.
+            {t('server-form.connection_successful')}
           </p>
         )}
         {connectionTest?.status === 'failed' && (
@@ -423,8 +444,10 @@ export function ServerForm(props: ServerFormProps) {
       <SimpleAlertDialog
         open={openRemoveDialog}
         onOpenChange={setOpenRemoveDialog}
-        title="Confirmar remoção"
-        description="Tem certeza que deseja remover este servidor? Esta ação não pode ser desfeita."
+        title={t('server-form.confirm_removal')}
+        description={t(
+          'server-form.are_you_sure_you_want_to_remove_this_server',
+        )}
         onAccept={handleRemove}
       />
     </>

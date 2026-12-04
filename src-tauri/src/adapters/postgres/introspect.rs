@@ -662,7 +662,7 @@ fn table_record(row: &Row) -> Result<(u32, TableRecord, i32)> {
     let code: String = row.try_get(2)?;
     let parent: Option<String> = row.try_get(3)?;
     let relhash: i32 = row.try_get(4)?;
-    let kind = rel_kind(&code).ok_or_else(|| Error::Query(format!("unexpected relkind {code}")))?;
+    let kind = rel_kind(&code).ok_or_else(|| Error::Query(format!("unexpected relkind {code}")).localized(format!("Unexpected relation kind: {code}"), format!("Tipo de relação inesperado: {code}")))?;
 
     Ok((
         namespace,
@@ -788,7 +788,7 @@ impl Introspector {
         let rows = client.query_typed("SELECT version()", &[]).await?;
         let version: &str = rows
             .first()
-            .ok_or_else(|| Error::Query("version() returned no rows".into()))?
+            .ok_or_else(|| Error::Query("version() returned no rows".into()).localized("version() returned no rows".to_string(), "version() não retornou linhas".to_string()))?
             .try_get(0)?;
         let info = ServerInfo::from_version(version);
 
@@ -866,6 +866,10 @@ impl Introspector {
                     Err(Failure::Other(error)) => Err(error),
                     Err(Failure::Unsupported) => Err(Error::UnsupportedDatabase(format!(
                         "catalog introspection is not supported by: {}",
+                        self.info.version
+                    )).localized(format!("Catalog introspection is not supported by: {}",
+                        self.info.version
+                    ), format!("A leitura do catálogo não é suportada por: {}",
                         self.info.version
                     ))),
                 }

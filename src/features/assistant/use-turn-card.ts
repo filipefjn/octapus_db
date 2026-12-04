@@ -1,3 +1,5 @@
+import { localizedNotice } from '@/i18n/notification';
+import { t, useLocale } from '@/i18n';
 import { writeText } from '@tauri-apps/plugin-clipboard-manager';
 import { useCallback, useState } from 'react';
 import toast from 'react-hot-toast';
@@ -54,6 +56,7 @@ export const useTurnCard = ({
   /** Linguagem do banco (capabilities): no Mongo e no Redis, JSON */
   queryLanguage: QueryLanguage | null;
 }) => {
+  useLocale();
   const { view, schemas } = turn;
   const attemptId = view.attemptId;
   const run = useAssistantStore(state =>
@@ -161,7 +164,7 @@ export const useTurnCard = ({
       patchRun(attemptId, { loadingMore: false, result: merged });
     } catch (error) {
       patchRun(attemptId, { loadingMore: false });
-      toast.error(messageOf(error));
+      toast.error(localizedNotice(() => messageOf(error)));
     }
   }, [run, target, attemptId, patchRun, executeQuery, generated, searchPath]);
 
@@ -173,7 +176,7 @@ export const useTurnCard = ({
         serverId: target.serverId,
         database: target.database,
         schema: searchPath,
-        title: 'Assistente',
+        title: t('assistant.assistant'),
         // No Mongo e no Redis, o comando que o editor roda
         content: editorText(queryLanguage, text),
       });
@@ -184,9 +187,9 @@ export const useTurnCard = ({
   const copy = useCallback(async (text: string) => {
     try {
       await writeText(text);
-      toast.success('Copiado.');
+      toast.success(localizedNotice(() => t('assistant.copied')));
     } catch (error) {
-      toast.error(messageOf(error));
+      toast.error(localizedNotice(() => messageOf(error)));
     }
   }, []);
 

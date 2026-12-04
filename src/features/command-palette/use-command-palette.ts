@@ -1,5 +1,8 @@
+import { localizedNotice } from '@/i18n/notification';
+import { useLocalizedMemo } from '@/i18n/use-localized-memo';
+import { t, useLocale } from '@/i18n';
 import { useQueryClient } from '@tanstack/react-query';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { connect } from '@/api/connection';
 import type { Server } from '@/api/types/server.types';
@@ -41,6 +44,7 @@ import { useTableIndex } from './use-table-index';
 const RECENT_BOOST = 50;
 
 export const useCommandPalette = () => {
+  useLocale();
   const open = useCommandPaletteStore(state => state.isOpen);
   const setOpen = useCommandPaletteStore(state => state.setOpen);
   const togglePalette = useCommandPaletteStore(state => state.toggle);
@@ -63,7 +67,7 @@ export const useCommandPalette = () => {
     schema: pinnedSchema,
   });
 
-  const serversById = useMemo(
+  const serversById = useLocalizedMemo(
     () => new Map((servers ?? []).map(server => [server.id, server])),
     [servers],
   );
@@ -108,7 +112,7 @@ export const useCommandPalette = () => {
   if (open && liveEntries !== lastEntries) setLastEntries(liveEntries);
   const entries = open ? liveEntries : lastEntries;
 
-  const recentEntryIds = useMemo(
+  const recentEntryIds = useLocalizedMemo(
     () =>
       new Set(
         recents.map(ref =>
@@ -123,7 +127,7 @@ export const useCommandPalette = () => {
     [recents],
   );
 
-  const groups = useMemo<ResultGroup[]>(() => {
+  const groups = useLocalizedMemo<ResultGroup[]>(() => {
     const trimmed = query.trim();
 
     // Schema fixado: só as relações dele (a busca vazia lista todas)
@@ -173,7 +177,7 @@ export const useCommandPalette = () => {
       });
 
       return items.length > 0
-        ? [{ key: 'recents', heading: 'Recentes', items }]
+        ? [{ key: 'recents', heading: t('command-palette.recent'), items }]
         : [];
     }
 
@@ -216,7 +220,10 @@ export const useCommandPalette = () => {
 
   // Flatten groups into a single row list so one virtualizer can scroll the
   // whole palette (headings interleaved with their items).
-  const rows = useMemo<PaletteRow[]>(() => flattenGroups(groups), [groups]);
+  const rows = useLocalizedMemo<PaletteRow[]>(
+    () => flattenGroups(groups),
+    [groups],
+  );
 
   const hasResults = rows.some(row => row.kind === 'item');
 
@@ -253,7 +260,11 @@ export const useCommandPalette = () => {
         useTabsStore.getState().openBrowseTab(ref);
         setOpen(false);
       } catch (error) {
-        toast.error(error instanceof Error ? error.message : String(error));
+        toast.error(
+          localizedNotice(() =>
+            error instanceof Error ? error.message : String(error),
+          ),
+        );
       } finally {
         setConnectingId(null);
       }
@@ -348,7 +359,7 @@ function synthesizeEntry(
 ): TableEntry {
   const server = serversById.get(ref.serverId) ?? {
     id: ref.serverId,
-    name: `Servidor ${ref.serverId}`,
+    name: t('command-palette.server', { arg0: ref.serverId }),
     dbType: 'postgres' as const,
   };
   return tableEntry(server, ref.database, ref.schema, ref.table);

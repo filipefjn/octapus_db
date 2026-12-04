@@ -1,3 +1,4 @@
+import { t, useLocale } from '@/i18n';
 import { HugeiconsIcon } from '@hugeicons/react';
 import {
   Bookmark02Icon,
@@ -22,6 +23,7 @@ import type { QueryEditorToolbarProps } from './query-editor-toolbar.types';
  * do jato de tinta, pelo botão ou pelo atalho.
  */
 function useInkJets(isLoading: boolean) {
+  useLocale();
   const [jets, setJets] = useState(0);
   const was = useRef(isLoading);
   useEffect(() => {
@@ -49,6 +51,7 @@ export const QueryEditorToolbar: FC<QueryEditorToolbarProps> = memo(
     onOpenSavedQueries,
     isSavedQuery = false,
   }) => {
+    useLocale();
     const runKey = useShortcutLabel('editor.run');
     const saveQueryKey = useShortcutLabel('queries.save');
     const openSavedKey = useShortcutLabel('queries.open');
@@ -78,7 +81,9 @@ export const QueryEditorToolbar: FC<QueryEditorToolbarProps> = memo(
               ) : (
                 <HugeiconsIcon icon={StopIcon} />
               )}
-              {isCancelling ? 'Cancelando…' : 'Cancelar'}
+              {isCancelling
+                ? t('query-editor.canceling')
+                : t('query-editor.cancel')}
             </Button>
           ) : (
             <Button size="sm" onClick={onRun} disabled={disabled || isLoading}>
@@ -87,7 +92,7 @@ export const QueryEditorToolbar: FC<QueryEditorToolbarProps> = memo(
               ) : (
                 <HugeiconsIcon icon={PlayIcon} />
               )}
-              Executar
+              {t('query-editor.run')}
               {runKey && <Kbd variant="inverse">{runKey}</Kbd>}
             </Button>
           )}
@@ -111,22 +116,22 @@ export const QueryEditorToolbar: FC<QueryEditorToolbarProps> = memo(
         <span className="flex-1" />
 
         <span className="shrink-0 pr-1 text-small text-fg-subtle @max-3xl:hidden">
-          Seleção executa só o trecho
+          {t('query-editor.select_text_to_run_only_that_part')}
         </span>
 
         {onOpenSavedQueries && (
           <Tooltip
             content={
               openSavedKey
-                ? `Consultas salvas (${openSavedKey})`
-                : 'Consultas salvas'
+                ? t('query-editor.saved_queries', { arg0: openSavedKey })
+                : t('query-editor.saved_queries_2')
             }
             position="bottom"
           >
             <Button
               variant="ghost"
               size="icon"
-              aria-label="Consultas salvas"
+              aria-label={t('query-editor.saved_queries_2')}
               onClick={onOpenSavedQueries}
             >
               <HugeiconsIcon icon={FolderOpenIcon} />
@@ -136,7 +141,9 @@ export const QueryEditorToolbar: FC<QueryEditorToolbarProps> = memo(
         {onSaveQuery && (
           <Tooltip
             content={
-              (isSavedQuery ? 'Salvar a consulta' : 'Salvar como consulta') +
+              (isSavedQuery
+                ? t('query-editor.save_query')
+                : t('query-editor.save_as_query')) +
               (saveQueryKey ? ` (${saveQueryKey})` : '')
             }
             position="bottom"
@@ -144,7 +151,7 @@ export const QueryEditorToolbar: FC<QueryEditorToolbarProps> = memo(
             <Button
               variant="ghost"
               size="icon"
-              aria-label="Salvar consulta"
+              aria-label={t('query-editor.save_query_2')}
               onClick={onSaveQuery}
             >
               <HugeiconsIcon

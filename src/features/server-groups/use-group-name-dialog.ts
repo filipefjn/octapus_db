@@ -1,3 +1,5 @@
+import { localizedNotice } from '@/i18n/notification';
+import { t, useLocale } from '@/i18n';
 import { useState } from 'react';
 import toast from 'react-hot-toast';
 import {
@@ -10,6 +12,7 @@ import type { GroupDialogOf } from './server-groups.types';
 
 /** Criar um grupo (e, vindo de "Mover para grupo", já mover o servidor) ou renomear */
 export function useGroupNameDialog(dialog: GroupDialogOf<'create' | 'rename'>) {
+  useLocale();
   const close = useServerGroupDialogStore(state => state.close);
   const isRename = dialog.kind === 'rename';
   const [name, setName] = useState(isRename ? dialog.group.name : '');
@@ -28,7 +31,7 @@ export function useGroupNameDialog(dialog: GroupDialogOf<'create' | 'rename'>) {
     try {
       if (isRename) {
         await renameGroup.mutateAsync({ id: dialog.group.id, name: trimmed });
-        toast.success('Grupo renomeado.');
+        toast.success(localizedNotice(() => t('server-groups.group_renamed')));
       } else {
         const group = await createGroup.mutateAsync(trimmed);
         if (dialog.moveServerId != null) {
@@ -36,14 +39,24 @@ export function useGroupNameDialog(dialog: GroupDialogOf<'create' | 'rename'>) {
             id: dialog.moveServerId,
             groupId: group.id,
           });
-          toast.success(`Servidor movido para ${group.name}.`);
+          toast.success(
+            localizedNotice(() =>
+              t('server-groups.server_moved_to', { arg0: group.name }),
+            ),
+          );
         } else {
-          toast.success('Grupo criado.');
+          toast.success(
+            localizedNotice(() => t('server-groups.group_created')),
+          );
         }
       }
       close();
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : String(error));
+      toast.error(
+        localizedNotice(() =>
+          error instanceof Error ? error.message : String(error),
+        ),
+      );
     }
   };
 

@@ -1,3 +1,7 @@
+import { formatMessageText } from './query-messages-text';
+import { getLocale as currentLocale } from '@/i18n/locale';
+import { countText } from '@/i18n/counts';
+import { t, useLocale, getLocale, formatDuration } from '@/i18n';
 import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import { Copy01Icon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
@@ -30,16 +34,13 @@ const KIND_STYLES: Record<QueryMessageKind, string> = {
 };
 
 const formatTime = (timestampMs: number) =>
-  new Date(timestampMs).toLocaleTimeString('pt-BR', { hour12: false });
+  new Date(timestampMs).toLocaleTimeString(currentLocale(), { hour12: false });
 
 /** Duração de uma execução: `340 ms` até um segundo, depois `2,4 s` */
-const formatDuration = (ms: number) =>
-  ms < 1000
-    ? `${Math.max(0, Math.round(ms))} ms`
-    : `${(ms / 1000).toFixed(1).replace('.', ',')} s`;
 
 /** Tempo decorrido de uma execução em andamento, atualizado a cada 100 ms */
 const RunningTimer = ({ startedAt }: { startedAt: number }) => {
+  useLocale();
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     const timer = window.setInterval(() => setNow(Date.now()), 100);
@@ -54,12 +55,17 @@ const RunningTimer = ({ startedAt }: { startedAt: number }) => {
  * nada no log); depois, a duração e como terminou.
  */
 const EntryStatus = ({ entry }: { entry: QueryLogEntry }) => {
+  useLocale();
   if (entry.status === 'running') {
     return (
       <span className="flex shrink-0 items-center gap-1.5 text-biolume">
-        <Spinner aria-label="Executando" className="size-3.5" />
+        <Spinner
+          aria-label={t('query-messages.running')}
+          className="size-3.5"
+        />
         <span className="tabular-nums">
-          executando · <RunningTimer startedAt={entry.startedAt} />
+          {t('query-messages.running_2')}{' '}
+          <RunningTimer startedAt={entry.startedAt} />
         </span>
       </span>
     );
@@ -75,9 +81,9 @@ const EntryStatus = ({ entry }: { entry: QueryLogEntry }) => {
       )}
     >
       {entry.status === 'error'
-        ? `falhou · ${duration}`
+        ? t('query-messages.failed', { arg0: duration })
         : entry.status === 'cancelled'
-          ? `cancelada · ${duration}`
+          ? t('query-messages.canceled', { arg0: duration })
           : duration}
     </span>
   );
@@ -100,6 +106,7 @@ const querySummary = (query: string) => {
  * Copiar) leva só as mensagens.
  */
 const MessageRow = memo(({ message }: { message: QueryMessage }) => {
+  useLocale();
   const extras = messageExtras(message);
 
   return (
@@ -124,7 +131,7 @@ const MessageRow = memo(({ message }: { message: QueryMessage }) => {
             message.kind === 'error' ? 'text-danger' : 'text-fg',
           )}
         >
-          {message.message}
+          {formatMessageText(message)}
         </p>
         {extras.length > 0 && (
           <pre className="mt-0.5 select-none whitespace-pre-wrap wrap-break-word text-fg-muted">
@@ -156,11 +163,11 @@ const LogEntry = memo(
         </span>
         <EntryStatus entry={entry} />
         {entry.messages.length > 0 && (
-          <Tooltip content="Copiar mensagens" position="left">
+          <Tooltip content={t('query-messages.copy_messages')} position="left">
             <Button
               variant="ghost"
               size="icon-xs"
-              aria-label="Copiar mensagens desta execução"
+              aria-label={t('query-messages.copy_messages_from_this_run')}
               onClick={() => onCopy(entry)}
             >
               <HugeiconsIcon icon={Copy01Icon} />
@@ -190,6 +197,7 @@ export const QueryMessagesLog = memo(
     onCancel,
     isCancelling = false,
   }: QueryMessagesLogProps) => {
+    useLocale();
     const scrollRef = useRef<HTMLDivElement>(null);
     // Rolar para cima durante o streaming desliga o autoscroll, senão a lista
     // arrancaria o usuário de onde ele está lendo.
@@ -198,11 +206,16 @@ export const QueryMessagesLog = memo(
 
     const copyEntry = useCallback(
       (entry: QueryLogEntry) =>
-        void copyText(formatEntryText(entry), 'Mensagens copiadas'),
+        void copyText(formatEntryText(entry), () =>
+          t('query-messages.messages_copied'),
+        ),
       [copyText],
     );
     const copyAll = useCallback(
-      () => void copyText(formatLogText(entries), 'Log copiado'),
+      () =>
+        void copyText(formatLogText(entries), () =>
+          t('query-messages.log_copied'),
+        ),
       [copyText, entries],
     );
 
@@ -237,7 +250,7 @@ export const QueryMessagesLog = memo(
             className,
           )}
         >
-          Nenhuma mensagem ainda
+          {t('query-messages.no_messages_yet')}
         </div>
       );
     }
@@ -258,13 +271,17 @@ export const QueryMessagesLog = memo(
           <span className="flex min-w-0 items-center gap-2">
             {isRunning && (
               <span className="flex shrink-0 items-center gap-1.5 text-biolume">
-                <Spinner aria-label="Executando" className="size-3.5" />
-                Executando…
+                <Spinner
+                  aria-label={t('query-messages.running')}
+                  className="size-3.5"
+                />
+                {t('query-messages.running_3')}
               </span>
             )}
             <span className="truncate">
-              {totalMessages} mensage{totalMessages === 1 ? 'm' : 'ns'} em{' '}
-              {entries.length} execuç{entries.length === 1 ? 'ão' : 'ões'}
+              {countText('messages', totalMessages)}{' '}
+              {getLocale() === 'en' ? 'in' : t('query-messages.in')}{' '}
+              {countText('runs', entries.length)}
             </span>
           </span>
           <div className="flex shrink-0 items-center gap-1">
@@ -275,7 +292,9 @@ export const QueryMessagesLog = memo(
                 onClick={onCancel}
                 disabled={isCancelling}
               >
-                {isCancelling ? 'Cancelando…' : 'Cancelar'}
+                {isCancelling
+                  ? t('query-messages.canceling')
+                  : t('query-messages.cancel')}
               </Button>
             )}
             <Button
@@ -284,10 +303,10 @@ export const QueryMessagesLog = memo(
               onClick={copyAll}
               disabled={totalMessages === 0}
             >
-              Copiar tudo
+              {t('query-messages.copy_all')}
             </Button>
             <Button variant="ghost" size="xs" onClick={onClear}>
-              Limpar
+              {t('query-messages.clear')}
             </Button>
           </div>
         </div>

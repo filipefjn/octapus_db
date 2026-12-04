@@ -1,3 +1,4 @@
+import { t } from '@/i18n';
 import type { ColumnChange, ColumnSpec } from '@/api/types/catalog.types';
 
 export type ChangeTone = 'onlyBase' | 'onlyOther' | 'changed';
@@ -27,14 +28,14 @@ export function describeChange(change: ColumnChange): ChangeLabel {
   if (!expected && actual) {
     return {
       tone: 'onlyOther',
-      label: 'só no outro',
+      label: t('schema-compare.only_in_comparison_schema'),
       detail: specText(actual),
     };
   }
   if (expected && !actual) {
     return {
       tone: 'onlyBase',
-      label: 'só na base',
+      label: t('schema-compare.only_in_base'),
       detail: specText(expected),
     };
   }
@@ -46,14 +47,20 @@ export function describeChange(change: ColumnChange): ChangeLabel {
     }
     if (expected.nullable !== actual.nullable) {
       parts.push(
-        actual.nullable ? 'NOT NULL → aceita nulo' : 'aceita nulo → NOT NULL',
+        actual.nullable
+          ? t('schema-compare.not_null_nullable')
+          : t('schema-compare.nullable_not_null'),
       );
     }
     if (expected.defaultValue !== actual.defaultValue) {
       parts.push(
-        `default ${expected.defaultValue ?? 'nenhum'} → ${actual.defaultValue ?? 'nenhum'}`,
+        `default ${expected.defaultValue ?? t('schema-compare.no_default')} → ${actual.defaultValue ?? t('schema-compare.no_default')}`,
       );
     }
   }
-  return { tone: 'changed', label: 'difere', detail: parts.join(' · ') };
+  return {
+    tone: 'changed',
+    label: t('schema-compare.differs'),
+    detail: parts.join(' · '),
+  };
 }

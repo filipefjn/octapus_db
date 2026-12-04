@@ -34,7 +34,7 @@ pub fn execute(
 ) -> Result<QueryResult> {
     let sql = crate::adapters::trim_statement(sql);
     if sql.is_empty() {
-        return Err(Error::InvalidQuery("Empty query".into()));
+        return Err(Error::InvalidQuery("Empty query".into()).localized("Query is empty".to_string(), "A consulta está vazia".to_string()));
     }
 
     let (limit, offset) = limits.page(page.limit, page.offset);
@@ -49,7 +49,7 @@ pub fn execute(
 pub fn explain(conn: &Connection, sql: &str, limits: &ReadOnlyLimits) -> Result<ReadOnlyPlan> {
     let sql = crate::adapters::trim_statement(sql);
     if sql.is_empty() {
-        return Err(Error::InvalidQuery("Empty query".into()));
+        return Err(Error::InvalidQuery("Empty query".into()).localized("Query is empty".to_string(), "A consulta está vazia".to_string()));
     }
     let explain = format!("EXPLAIN QUERY PLAN SELECT * FROM (\n{sql}\n)");
 
@@ -110,11 +110,14 @@ fn with_deadline<T>(
     let _ = done.send(());
     let _ = watchdog.join();
 
-    result.map_err(|error| match error {
-        Error::Query(message) if message.contains("interrupted") => {
-            Error::Query(STATEMENT_TIMEOUT_MESSAGE.into())
+    result.map_err(|error| {
+        if matches!(error.source_error(), Error::Query(message) if message.contains("interrupted")) {
+            return Error::Query(STATEMENT_TIMEOUT_MESSAGE.into()).localized(
+                "Query canceled because it exceeded the time limit".into(),
+                "Consulta cancelada por exceder o tempo limite".into(),
+            );
         }
-        other => other,
+        error
     })
 }
 
@@ -173,9 +176,9 @@ fn prepare_single<'conn>(conn: &'conn Connection, sql: &str) -> Result<Statement
     let stmt = batch
         .next()
         .map_err(interrupted_or_db_err)?
-        .ok_or_else(|| Error::InvalidQuery("Empty query".into()))?;
+        .ok_or_else(|| Error::InvalidQuery("Empty query".into()).localized("Query is empty".to_string(), "A consulta está vazia".to_string()))?;
     if batch.next().map_err(interrupted_or_db_err)?.is_some() {
-        return Err(Error::InvalidQuery("only one statement is allowed".into()));
+        return Err(Error::InvalidQuery("only one statement is allowed".into()).localized("Only one statement is allowed".to_string(), "Só é permitido um comando".to_string()));
     }
     Ok(stmt)
 }
@@ -188,7 +191,7 @@ fn interrupted_or_db_err(error: rusqlite::Error) -> Error {
         rusqlite::Error::SqliteFailure(failure, _)
             if failure.code == ErrorCode::OperationInterrupted =>
         {
-            Error::Query("interrupted".into())
+            Error::Query("interrupted".into()).localized("Interrupted".to_string(), "Interrompido".to_string())
         }
         rusqlite::Error::SqlInputError { msg, .. } => Error::Query(msg),
         error => db_err(error),

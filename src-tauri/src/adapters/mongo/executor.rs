@@ -202,7 +202,7 @@ pub async fn execute_statement(db: &Database, statement: &str) -> Result<Stateme
     if !command.is_write() {
         return Err(Error::InvalidQuery(
             "Read commands must be executed as queries".into(),
-        ));
+        ).localized("Read commands must be executed as queries".to_string(), "Comandos de leitura devem ser executados como consultas".to_string()));
     }
 
     let start = Instant::now();
@@ -342,7 +342,7 @@ async fn update_docs(
             .pk_values
             .first()
             .and_then(|v| v.as_deref())
-            .ok_or_else(|| Error::InvalidQuery("Missing _id value for edit".into()))?;
+            .ok_or_else(|| Error::InvalidQuery("Missing _id value for edit".into()).localized("Missing _id value for edit".to_string(), "Falta o valor de _id para editar".to_string()))?;
 
         let filter = doc! { "_id": { "$in": scalar_variants(id_value) } };
 
@@ -451,7 +451,7 @@ async fn delete_docs(
         let id_value = pk
             .first()
             .and_then(|v| v.as_deref())
-            .ok_or_else(|| Error::InvalidQuery("Missing _id value for delete".into()))?;
+            .ok_or_else(|| Error::InvalidQuery("Missing _id value for delete".into()).localized("Missing _id value for delete".to_string(), "Falta o valor de _id para remover".to_string()))?;
 
         let delete = coll.delete_one(doc! { "_id": { "$in": scalar_variants(id_value) } });
         let result = match session.as_deref_mut() {
@@ -692,6 +692,8 @@ async fn run_write(db: &Database, command: MongoCommand) -> Result<Document> {
         read => {
             return Err(Error::InvalidQuery(format!(
                 "Not a write command: {read:?}"
+            )).localized(format!("Not a write command: {read:?}"
+            ), format!("Não é um comando de escrita: {read:?}"
             )))
         }
     };

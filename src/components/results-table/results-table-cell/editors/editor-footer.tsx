@@ -1,3 +1,4 @@
+import { t, useLocale } from '@/i18n';
 import { memo } from 'react';
 import { Button } from '@/components/ui/button';
 
@@ -13,8 +14,9 @@ export const EditorFooter = memo(function EditorFooter({
   onSave,
   onCancel,
   onSetNull,
-  hint = 'Ctrl+Enter para salvar',
+  hint = t('results-table.ctrl_enter_to_save'),
 }: EditorFooterProps) {
+  useLocale();
   return (
     <div className="flex items-center justify-between gap-2">
       <span className="text-[11px] text-fg-subtle">{hint}</span>
@@ -30,10 +32,10 @@ export const EditorFooter = memo(function EditorFooter({
           </Button>
         )}
         <Button variant="outline" size="xs" onClick={onCancel}>
-          Cancelar
+          {t('results-table.cancel')}
         </Button>
         <Button size="xs" onClick={onSave}>
-          Salvar
+          {t('results-table.save')}
         </Button>
       </div>
     </div>

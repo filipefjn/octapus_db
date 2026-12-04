@@ -1,3 +1,5 @@
+import { localizedNotice } from '@/i18n/notification';
+import { t, useLocale } from '@/i18n';
 import { openUrl } from '@tauri-apps/plugin-opener';
 import { useCallback } from 'react';
 import toast from 'react-hot-toast';
@@ -9,6 +11,7 @@ import {
 import { useLogoutAssistant } from '@/queries/use-assistant-session';
 
 export const useConsentView = () => {
+  useLocale();
   const term = useAssistantConsent();
   const accept = useAcceptAssistantConsent();
   const logout = useLogoutAssistant();
@@ -18,11 +21,15 @@ export const useConsentView = () => {
     accept.mutate(term.data.version, {
       onError: error => {
         toast.error(
-          hasErrorCode(error, 'ASSISTANT_CONFLICT')
-            ? 'O termo mudou enquanto você lia. Leia a versão nova.'
-            : error instanceof Error
-              ? error.message
-              : String(error),
+          localizedNotice(() =>
+            hasErrorCode(error, 'ASSISTANT_CONFLICT')
+              ? t(
+                  'assistant.the_consent_form_changed_while_you_were_reading_read',
+                )
+              : error instanceof Error
+                ? error.message
+                : String(error),
+          ),
         );
       },
     });

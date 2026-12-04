@@ -1,3 +1,5 @@
+import { localizedNotice } from '@/i18n/notification';
+import { t, useLocale } from '@/i18n';
 import { useState } from 'react';
 import toast from 'react-hot-toast';
 import { ApiError } from '@/api/client';
@@ -22,12 +24,24 @@ import { feedbackErrorMessage } from './turn-messages';
 export type ShownReason = (typeof FEEDBACK_REASONS)[number];
 
 export const REASON_LABELS: Record<ShownReason, string> = {
-  wrong_result: 'Resultado errado',
-  wrong_query: 'Consulta errada',
-  did_not_understand: 'Não entendeu a pergunta',
-  unclear_explanation: 'Explicação confusa',
-  slow: 'Demorou demais',
-  other: 'Outro motivo',
+  get wrong_result() {
+    return t('assistant.incorrect_result');
+  },
+  get wrong_query() {
+    return t('assistant.incorrect_query');
+  },
+  get did_not_understand() {
+    return t('assistant.misunderstood_the_question');
+  },
+  get unclear_explanation() {
+    return t('assistant.unclear_explanation');
+  },
+  get slow() {
+    return t('assistant.took_too_long');
+  },
+  get other() {
+    return t('assistant.another_reason');
+  },
 };
 
 /**
@@ -49,6 +63,7 @@ export const useTurnFeedback = ({
   attemptId: string | null;
   feedback: AssistantFeedback | null;
 }) => {
+  useLocale();
   const mutation = useTurnFeedbackMutation(conversationId, turnId);
   const saved = feedback?.comment ?? '';
   const [draft, setDraft] = useState({ base: saved, text: saved });
@@ -60,7 +75,9 @@ export const useTurnFeedback = ({
     mutation.mutate(change, {
       onError: error =>
         toast.error(
-          feedbackErrorMessage(error instanceof ApiError ? error.code : null),
+          localizedNotice(() =>
+            feedbackErrorMessage(error instanceof ApiError ? error.code : null),
+          ),
         ),
     });
 

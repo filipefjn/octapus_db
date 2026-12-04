@@ -1,15 +1,30 @@
+import { t, getLocale } from '@/i18n';
 import type { TurnPhase } from '@/lib/assistant/turn-reducer';
 import type { FailureStage, StructureLookupView } from './turn-view';
 
 /** Rótulo ao lado do polvo, por fase do turno */
 export const PHASE_LABELS: Record<TurnPhase, string> = {
-  opening: 'Lendo a estrutura do banco…',
-  generating: 'Pensando…',
-  structure: 'Consultando a estrutura…',
-  checking: 'Conferindo a consulta…',
-  executing: 'Executando a consulta…',
-  waiting: 'Aguardando a vez…',
-  asking: 'Esperando a sua resposta…',
+  get opening() {
+    return t('assistant.reading_database_structure');
+  },
+  get generating() {
+    return t('assistant.thinking');
+  },
+  get structure() {
+    return t('assistant.looking_up_database_structure');
+  },
+  get checking() {
+    return t('assistant.validating_query');
+  },
+  get executing() {
+    return t('assistant.running_query');
+  },
+  get waiting() {
+    return t('assistant.waiting_in_queue');
+  },
+  get asking() {
+    return t('assistant.waiting_for_your_reply');
+  },
   finished: '',
 };
 
@@ -20,8 +35,8 @@ export function phaseLabel(
   correcting: boolean,
 ): string {
   if (phase === 'generating') {
-    if (correcting) return 'Corrigindo a consulta…';
-    if (streaming) return 'Escrevendo…';
+    if (correcting) return t('assistant.fixing_query');
+    if (streaming) return t('assistant.writing');
   }
   return PHASE_LABELS[phase];
 }
@@ -36,11 +51,18 @@ const plural = (count: number, one: string, many: string) =>
 export function structureSummary(lookups: StructureLookupView[]): string {
   const requested = lookups.reduce((sum, lookup) => sum + lookup.requested, 0);
   const limit = lookups.some(lookup => lookup.limitReached)
-    ? ' Chegou ao limite de consultas à estrutura nesta pergunta.'
+    ? t('assistant.reached_the_structure_lookup_limit_for_this_question')
     : '';
   const searched = lookups.filter(lookup => !lookup.limitReached);
   if (searched.some(lookup => lookup.found === null)) {
-    return `O assistente consultou a estrutura do banco (${plural(requested, 'nome pedido', 'nomes pedidos')}).${limit}`;
+    return t('assistant.the_assistant_looked_up_the_database_structure', {
+      arg0: plural(
+        requested,
+        t('assistant.requested_name'),
+        t('assistant.requested_names'),
+      ),
+      arg1: limit,
+    });
   }
   const asked = searched.reduce((sum, lookup) => sum + lookup.requested, 0);
   const found = searched.reduce((sum, lookup) => sum + (lookup.found ?? 0), 0);
@@ -49,19 +71,36 @@ export function structureSummary(lookups: StructureLookupView[]): string {
   );
   const head =
     searched.length > 0
-      ? `O assistente consultou a estrutura de ${plural(asked, 'nome', 'nomes')}: ${plural(found, 'encontrado', 'encontrados')}.`
+      ? t('assistant.the_assistant_looked_up_the_structure_for', {
+          arg0: plural(
+            asked,
+            getLocale() === 'en' ? 'name' : 'nome',
+            t('assistant.names'),
+          ),
+          arg1: plural(found, t('assistant.found'), t('assistant.found_2')),
+        })
       : '';
   const absent =
-    missing.length > 0 ? ` Não existem no banco: ${missing.join(', ')}.` : '';
+    missing.length > 0
+      ? t('assistant.not_found_in_the_database_2', { arg0: missing.join(', ') })
+      : '';
   return `${head}${absent}${limit}`.trim();
 }
 
 export const STAGE_LABELS: Record<FailureStage, string> = {
-  guard: 'Recusada pela verificação de leitura',
+  get guard() {
+    return t('assistant.rejected_by_the_read_only_check');
+  },
   // EXPLAIN no SQL e no Mongo; no Redis, o COMMAND INFO dos comandos do plano
-  preflight: 'Falhou na conferência antes de executar',
-  execution: 'Falhou ao executar',
-  output: 'Sem resposta válida',
+  get preflight() {
+    return t('assistant.pre_execution_validation_failed');
+  },
+  get execution() {
+    return t('assistant.execution_failed');
+  },
+  get output() {
+    return t('assistant.no_valid_response');
+  },
 };
 
 /**
@@ -74,35 +113,41 @@ export function turnErrorMessage(
 ): string {
   switch (code) {
     case 'ASSISTANT_QUOTA_EXCEEDED':
-      return 'Sua cota de uso do assistente acabou. O resto do Octapus continua funcionando.';
+      return t('assistant.your_assistant_usage_quota_is_exhausted_the_rest_of');
     case 'ASSISTANT_RATE_LIMITED':
-      return 'Muitas perguntas seguidas. Espere um pouco e tente de novo.';
+      return t('assistant.too_many_questions_in_a_short_time_wait_a');
     case 'ASSISTANT_MODEL_UNAVAILABLE':
-      return 'O modelo desta conversa está indisponível agora. Tente de novo mais tarde ou abra uma conversa nova.';
+      return t(
+        'assistant.the_model_for_this_conversation_is_currently_unavailable_try',
+      );
     case 'ASSISTANT_PROVIDER_ERROR':
-      return 'O provedor do modelo falhou ao responder. Tente de novo.';
+      return t('assistant.the_model_provider_failed_to_respond_try_again');
     case 'ASSISTANT_MODEL_REFUSED':
-      return 'O modelo se recusou a responder esta pergunta.';
+      return t('assistant.the_model_declined_to_answer_this_question');
     case 'ASSISTANT_TURN_LIMIT_EXCEEDED':
-      return 'A pergunta passou do limite de tempo ou de consumo de um turno.';
+      return t('assistant.the_question_exceeded_the_time_or_usage_limit_for');
     case 'ASSISTANT_UNAVAILABLE':
-      return 'Sem conexão com o assistente. O resto do Octapus continua funcionando.';
+      return t('assistant.cannot_connect_to_the_assistant_the_rest_of_octapus');
     case 'ASSISTANT_CONSENT_REQUIRED':
-      return 'O termo de consentimento mudou. Aceite a versão nova para continuar.';
+      return t('assistant.the_consent_form_has_changed_accept_the_new_version');
     case 'ASSISTANT_PROMPT_NOT_REGISTERED':
-      return 'Esta versão do app usa um prompt que o servidor não conhece. Atualize o Octapus.';
+      return t('assistant.this_app_version_uses_a_prompt_the_server_does');
     case 'ASSISTANT_UNAUTHORIZED':
-      return 'Seu acesso ao assistente expirou. Entre de novo com o convite.';
+      return t(
+        'assistant.your_assistant_access_has_expired_sign_in_again_with',
+      );
     case 'CONNECTION_ERROR':
     case 'CONNECTION_TIMEOUT':
     case 'POOL_EXHAUSTED':
-      return 'Não consegui falar com o banco de dados para conferir a consulta.';
+      return t('assistant.could_not_connect_to_the_database_to_validate_the');
     case 'ASSISTANT_INVALID_OUTPUT':
-      return 'O modelo respondeu fora do formato esperado.';
+      return t(
+        'assistant.the_model_response_did_not_match_the_expected_format',
+      );
     case 'CANCELLED':
-      return 'Cancelado.';
+      return t('assistant.canceled');
     default:
-      return message ?? 'O assistente não conseguiu responder.';
+      return message ?? t('assistant.the_assistant_could_not_respond');
   }
 }
 
@@ -112,10 +157,12 @@ export function feedbackErrorMessage(code: string | null): string {
     case 'ASSISTANT_UNAVAILABLE':
     case 'ASSISTANT_CONSENT_REQUIRED':
     case 'ASSISTANT_UNAUTHORIZED':
-      return `A avaliação não foi salva. ${turnErrorMessage(code, null)}`;
+      return t('assistant.feedback_was_not_saved', {
+        arg0: turnErrorMessage(code, null),
+      });
     case 'ASSISTANT_CONFLICT':
-      return 'A avaliação não foi salva: esta resposta ainda não pode ser avaliada.';
+      return t('assistant.feedback_was_not_saved_this_response_is_not_ready');
     default:
-      return 'A avaliação não foi salva: o servidor recusou. Tente de novo.';
+      return t('assistant.feedback_was_not_saved_the_server_rejected_it_try');
   }
 }

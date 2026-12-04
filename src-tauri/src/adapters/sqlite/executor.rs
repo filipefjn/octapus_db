@@ -30,7 +30,7 @@ pub fn execute_query(
     let trimmed = statement_body(query);
 
     if trimmed.is_empty() {
-        return Err(Error::InvalidQuery("Empty query".into()));
+        return Err(Error::InvalidQuery("Empty query".into()).localized("Query is empty".to_string(), "A consulta está vazia".to_string()));
     }
 
     // O `prepare` do rusqlite compila só o primeiro statement e ignora o resto
@@ -65,7 +65,7 @@ pub fn execute_query(
     if batch.next().map_err(db_err)?.is_some() {
         return Err(Error::InvalidQuery(
             "A query that returns rows must be run on its own, not as part of a script".into(),
-        ));
+        ).localized("Run a query that returns rows on its own, outside a script".to_string(), "Execute uma consulta que retorna linhas separadamente, fora de um script".to_string()));
     }
 
     // Só o que tem corpo de SELECT pode entrar numa subquery para paginar; um
@@ -266,7 +266,7 @@ fn update_in_tx(
         if edit.pk_values.len() != editable.primary_key_columns.len() {
             return Err(Error::InvalidQuery(
                 "Primary key value count does not match primary key columns".into(),
-            ));
+            ).localized("The number of primary key values does not match the number of primary key columns".to_string(), "A quantidade de valores da chave primária não corresponde à quantidade de colunas".to_string()));
         }
 
         let mut params: Vec<Value> = Vec::new();
@@ -294,7 +294,7 @@ fn update_in_tx(
 
         let affected = tx
             .execute(&sql, params_from_iter(params))
-            .map_err(|e| Error::Query(format!("Failed to update row: {e}")))?;
+            .map_err(|e| Error::Query(format!("Failed to update row: {e}")).localized(format!("Failed to update row: {e}"), format!("Falha ao atualizar a linha: {e}")))?;
 
         total_affected += affected as u64;
     }
@@ -336,7 +336,7 @@ fn insert_in_tx(
 
         let affected = tx
             .execute(&sql, params_from_iter(params))
-            .map_err(|e| Error::Query(format!("Failed to insert row: {e}")))?;
+            .map_err(|e| Error::Query(format!("Failed to insert row: {e}")).localized(format!("Failed to insert row: {e}"), format!("Falha ao inserir a linha: {e}")))?;
 
         total_affected += affected as u64;
     }
@@ -356,7 +356,7 @@ fn delete_in_tx(
         if pk.len() != editable.primary_key_columns.len() {
             return Err(Error::InvalidQuery(
                 "Primary key value count does not match primary key columns".into(),
-            ));
+            ).localized("The number of primary key values does not match the number of primary key columns".to_string(), "A quantidade de valores da chave primária não corresponde à quantidade de colunas".to_string()));
         }
 
         let mut params: Vec<Value> = Vec::new();
@@ -375,7 +375,7 @@ fn delete_in_tx(
 
         let affected = tx
             .execute(&sql, params_from_iter(params))
-            .map_err(|e| Error::Query(format!("Failed to delete row: {e}")))?;
+            .map_err(|e| Error::Query(format!("Failed to delete row: {e}")).localized(format!("Failed to delete row: {e}"), format!("Falha ao remover a linha: {e}")))?;
 
         total_affected += affected as u64;
     }
@@ -429,7 +429,7 @@ fn declared_type<'a>(types: &'a HashMap<String, String>, column: &str) -> Result
     types
         .get(column)
         .map(String::as_str)
-        .ok_or_else(|| Error::InvalidQuery(format!("Unknown column: {column}")))
+        .ok_or_else(|| Error::InvalidQuery(format!("Unknown column: {column}")).localized(format!("Unknown column: {column}"), format!("Coluna desconhecida: {column}")))
 }
 
 fn is_wrappable(query: &str) -> bool {
@@ -561,7 +561,7 @@ mod tests {
             )
             .unwrap_err();
 
-            assert!(matches!(error, Error::InvalidQuery(_)), "{error:?}");
+            assert!(matches!(error.source_error(), Error::InvalidQuery(_)), "{error:?}");
         }
 
         // O `prepare` sozinho mostraria o SELECT e descartaria o DELETE em silêncio

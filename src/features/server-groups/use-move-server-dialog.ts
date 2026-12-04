@@ -1,3 +1,5 @@
+import { localizedNotice } from '@/i18n/notification';
+import { t, useLocale } from '@/i18n';
 import { useState } from 'react';
 import toast from 'react-hot-toast';
 import {
@@ -9,6 +11,7 @@ import { NO_GROUP, type GroupDialogOf } from './server-groups.types';
 
 /** Mover um servidor de grupo — inclusive de um grupo para outro */
 export function useMoveServerDialog(dialog: GroupDialogOf<'move'>) {
+  useLocale();
   const { server } = dialog;
   const close = useServerGroupDialogStore(state => state.close);
   const openDialog = useServerGroupDialogStore(state => state.open);
@@ -24,13 +27,19 @@ export function useMoveServerDialog(dialog: GroupDialogOf<'move'>) {
       await setServerGroup.mutateAsync({ id: server.id, groupId });
       const target = groups.find(group => group.id === groupId);
       toast.success(
-        target
-          ? `Servidor movido para ${target.name}.`
-          : 'Servidor fora de grupo.',
+        localizedNotice(() =>
+          target
+            ? t('server-groups.server_moved_to', { arg0: target.name })
+            : t('server-groups.server_ungrouped'),
+        ),
       );
       close();
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : String(error));
+      toast.error(
+        localizedNotice(() =>
+          error instanceof Error ? error.message : String(error),
+        ),
+      );
     }
   };
 

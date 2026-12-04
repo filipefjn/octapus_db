@@ -1,3 +1,4 @@
+import { t } from '@/i18n';
 import { gsap } from 'gsap';
 import { bringToFront, eyesScaleY, poseFrom, type Scene } from '../motion';
 import { drop, sparkle } from '../props';
@@ -10,7 +11,9 @@ import { ARM_NAMES, REST, armTo, svgEl } from '../rig';
  */
 export const scratchScene: Scene = {
   id: 'scratch',
-  label: 'Coçando a cabeça',
+  get label() {
+    return t('octapus-animated.scratching_head');
+  },
   phase: 'failed / exhausted · uma vez',
   loop: false,
   build(rig) {
@@ -81,7 +84,9 @@ export const scratchScene: Scene = {
  */
 export const celebrateScene: Scene = {
   id: 'celebrate',
-  label: 'Comemorando',
+  get label() {
+    return t('octapus-animated.celebrating');
+  },
   phase: 'answered · uma vez',
   loop: false,
   build(rig) {

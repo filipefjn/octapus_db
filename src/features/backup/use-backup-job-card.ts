@@ -1,3 +1,4 @@
+import { localizedNotice } from '@/i18n/notification';
 import { revealItemInDir } from '@tauri-apps/plugin-opener';
 import { useCallback, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
@@ -5,7 +6,11 @@ import { useCancelBackup } from '@/queries/use-backup';
 import { useBackupJobsStore } from '@/stores/backup-jobs-store';
 
 const toastError = (error: unknown) =>
-  toast.error(error instanceof Error ? error.message : String(error));
+  toast.error(
+    localizedNotice(() =>
+      error instanceof Error ? error.message : String(error),
+    ),
+  );
 
 /** Um job no card de progresso: tempo correndo, log, cancelar e abrir a pasta */
 export function useBackupJobCard(jobId: string) {

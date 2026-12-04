@@ -1,3 +1,4 @@
+import { t } from '@/i18n';
 import { Alert02Icon } from '@hugeicons/core-free-icons';
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
@@ -61,7 +62,9 @@ export class ErrorBoundary extends Component<
         tone="danger"
         icon={Alert02Icon}
         className={this.props.className}
-        title={`Algo deu errado ${this.props.area}`}
+        title={t('error-boundary.something_went_wrong', {
+          arg0: this.props.area,
+        })}
         description={
           <span className="font-mono text-small break-all">
             {error.message || String(error)}
@@ -70,11 +73,11 @@ export class ErrorBoundary extends Component<
         action={
           <>
             <Button variant="outline" onClick={this.reset}>
-              Tentar de novo
+              {t('error-boundary.try_again')}
             </Button>
             {this.props.offerReload && (
               <Button variant="ghost" onClick={() => window.location.reload()}>
-                Recarregar o app
+                {t('error-boundary.reload_app')}
               </Button>
             )}
           </>

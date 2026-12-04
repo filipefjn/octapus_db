@@ -672,7 +672,11 @@ async fn stage_error(
     let class = classify(&error);
     let sanitized = sanitize(&error, query);
     // Na tela, o erro como o banco deu: fica na máquina do usuário
-    emit(stage_failed(attempt_id, stage, class, &error.to_string()));
+    let mut event = stage_failed(attempt_id, stage, class, &error.to_string());
+    if let AssistantTurnEvent::StageFailed { localized_messages, .. } = &mut event {
+        *localized_messages = error.localized_messages();
+    }
+    emit(event);
 
     let result = StageResult {
         ran: true,
@@ -753,6 +757,7 @@ fn stage_failed(
         stage,
         failure_class,
         message: message.to_string(),
+        localized_messages: None,
     }
 }
 

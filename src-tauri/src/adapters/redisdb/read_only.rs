@@ -75,10 +75,14 @@ fn parse(text: &str) -> Result<Plan> {
             return Err(Error::GuardRejected(format!(
                 "{} is not allowed in a read-only plan",
                 step.command
+            )).localized(format!("{} is not allowed in a read-only plan",
+                step.command
+            ), format!("{} não é permitido em um plano somente leitura",
+                step.command
             )));
         }
         if step.command == "SCAN" && step.foreach.is_some() {
-            return Err(Error::GuardRejected("SCAN cannot run inside a foreach".into()));
+            return Err(Error::GuardRejected("SCAN cannot run inside a foreach".into()).localized("SCAN cannot run inside a foreach".to_string(), "SCAN não pode ser executado dentro de foreach".to_string()));
         }
     }
     Ok(plan)
@@ -212,6 +216,8 @@ async fn run(conn: &mut ConnectionManager, plan: &Plan, window: Window) -> Resul
                 if commands > MAX_COMMANDS {
                     return Err(Error::PlanLimit(format!(
                         "the plan needs more than {MAX_COMMANDS} commands"
+                    )).localized(format!("The plan requires more than {MAX_COMMANDS} commands"
+                    ), format!("O plano exige mais de {MAX_COMMANDS} comandos"
                     )));
                 }
                 let rows = foreach(conn, step, items).await?;
@@ -279,6 +285,10 @@ async fn scan(conn: &mut ConnectionManager, step: &Step, demand: Demand) -> Resu
         return Err(Error::PlanLimit(format!(
             "step \"{}\" matches more than {MAX_SCAN_KEYS} keys; a Redis plan cannot read the whole keyspace",
             step.id
+        )).localized(format!("Step \"{}\" matches more than {MAX_SCAN_KEYS} keys. A Redis plan cannot read the entire keyspace",
+            step.id
+        ), format!("A etapa \"{}\" encontra mais de {MAX_SCAN_KEYS} chaves. Um plano Redis não pode ler todas as chaves",
+            step.id
         )));
     }
     keys.truncate(MAX_SCAN_KEYS);
@@ -292,6 +302,8 @@ fn beyond_the_cap(window: Window, read: usize) -> Result<()> {
     if window.offset >= read {
         return Err(Error::PlanLimit(format!(
             "the plan reads only the first {MAX_SCAN_KEYS} keys that SCAN matches; more exist"
+        )).localized(format!("The plan reads only the first {MAX_SCAN_KEYS} SCAN matches. More keys exist"
+        ), format!("O plano lê somente as primeiras {MAX_SCAN_KEYS} chaves encontradas por SCAN. Existem outras"
         )));
     }
     Ok(())
@@ -555,7 +567,7 @@ async fn check_with_server(conn: &mut ConnectionManager, plan: &Plan) -> Result<
             return Err(Error::RedisQuery {
                 code: "ERR".into(),
                 message: format!("unknown command '{name}' in this Redis version"),
-            });
+            }.localized(format!("Unknown command '{name}' in this Redis version"), format!("Comando '{name}' desconhecido nesta versão do Redis")));
         };
         let arity = match fields.get(1) {
             Some(Value::Int(arity)) => *arity,
@@ -566,7 +578,7 @@ async fn check_with_server(conn: &mut ConnectionManager, plan: &Plan) -> Result<
             _ => Vec::new(),
         };
         if flags.iter().any(|flag| flag == "write" || flag == "admin" || flag == "blocking") {
-            return Err(Error::GuardRejected(format!("the server marks {name} as a write or admin command")));
+            return Err(Error::GuardRejected(format!("the server marks {name} as a write or admin command")).localized(format!("The server identifies {name} as a write or administration command"), format!("O servidor identifica {name} como comando de escrita ou administração")));
         }
         for step in plan.steps.iter().filter(|step| step.command == *name) {
             let sent = if step.command == "SCAN" { sent_scan_args(step) } else { step.args.len() } + 1;
@@ -575,7 +587,7 @@ async fn check_with_server(conn: &mut ConnectionManager, plan: &Plan) -> Result<
                 return Err(Error::RedisQuery {
                     code: "ERR".into(),
                     message: format!("wrong number of arguments for '{}' command", name.to_lowercase()),
-                });
+                }.localized(format!("Wrong number of arguments for '{}'", name.to_lowercase()), format!("Quantidade incorreta de argumentos para '{}'", name.to_lowercase())));
             }
         }
     }
@@ -742,7 +754,7 @@ mod tests {
 
     fn classify_limit(result: Result<()>) -> &'static str {
         let error = result.unwrap_err();
-        assert!(matches!(error, Error::PlanLimit(_)), "{error:?}");
+        assert!(matches!(error.source_error(), Error::PlanLimit(_)), "{error:?}");
         error.code()
     }
 

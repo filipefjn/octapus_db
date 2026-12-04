@@ -1,3 +1,4 @@
+import { t, useLocale } from '@/i18n';
 import {
   ThumbsDownIcon,
   ThumbsUpIcon,
@@ -20,6 +21,7 @@ interface TurnFeedbackProps {
 
 /** 👍/👎 abaixo da resposta; no 👎, motivos e comentário (B11) */
 export function TurnFeedback(props: TurnFeedbackProps) {
+  useLocale();
   const fb = useTurnFeedback(props);
   const commentId = useId();
   const hintId = useId();
@@ -28,18 +30,26 @@ export function TurnFeedback(props: TurnFeedbackProps) {
   return (
     <div
       role="group"
-      aria-label="Avaliação da resposta"
+      aria-label={t('assistant.response_feedback')}
       className="flex flex-col gap-2 border-t border-line-subtle pt-2"
     >
       <div className="flex items-center gap-1">
         <span className="mr-1 text-small text-fg-subtle">
-          {fb.rating ? 'Obrigado pela avaliação.' : 'A resposta ajudou?'}
+          {fb.rating
+            ? t('assistant.thanks_for_your_feedback')
+            : t('assistant.was_this_response_helpful')}
         </span>
-        <Tooltip content={fb.rating === 'up' ? 'Remover avaliação' : 'Ajudou'}>
+        <Tooltip
+          content={
+            fb.rating === 'up'
+              ? t('assistant.remove_feedback')
+              : t('assistant.helpful')
+          }
+        >
           <Button
             variant="ghost"
             size="icon-xs"
-            aria-label="Ajudou"
+            aria-label={t('assistant.helpful')}
             aria-pressed={fb.rating === 'up'}
             onClick={() => fb.rate('up')}
           >
@@ -47,12 +57,16 @@ export function TurnFeedback(props: TurnFeedbackProps) {
           </Button>
         </Tooltip>
         <Tooltip
-          content={fb.rating === 'down' ? 'Remover avaliação' : 'Não ajudou'}
+          content={
+            fb.rating === 'down'
+              ? t('assistant.remove_feedback')
+              : t('assistant.not_helpful')
+          }
         >
           <Button
             variant="ghost"
             size="icon-xs"
-            aria-label="Não ajudou"
+            aria-label={t('assistant.not_helpful')}
             aria-pressed={fb.rating === 'down'}
             onClick={() => fb.rate('down')}
           >
@@ -61,7 +75,9 @@ export function TurnFeedback(props: TurnFeedbackProps) {
         </Tooltip>
         {fb.canRequestComment && (
           <Button variant="link" size="xs" onClick={fb.requestComment}>
-            {fb.hasSavedComment ? 'Ver comentário' : 'Comentar'}
+            {fb.hasSavedComment
+              ? t('assistant.view_comment')
+              : t('assistant.comment')}
           </Button>
         )}
       </div>
@@ -69,7 +85,7 @@ export function TurnFeedback(props: TurnFeedbackProps) {
       {fb.rating === 'down' && (
         <div
           role="group"
-          aria-label="O que deu errado?"
+          aria-label={t('assistant.what_went_wrong')}
           className="flex flex-wrap gap-1.5"
         >
           {fb.reasons.map(({ reason, label, selected }) => (
@@ -94,7 +110,7 @@ export function TurnFeedback(props: TurnFeedbackProps) {
         <div className="flex flex-col gap-1.5">
           <div className="flex items-center gap-3">
             <label htmlFor={commentId} className="text-small text-fg-muted">
-              Comentário (opcional)
+              {t('assistant.comment_optional')}
             </label>
             <span className="flex-1" />
             <span
@@ -125,7 +141,7 @@ export function TurnFeedback(props: TurnFeedbackProps) {
               id={hintId}
               className="min-w-0 flex-1 text-small text-fg-subtle"
             >
-              Não cole dados do seu banco aqui.
+              {t('assistant.do_not_paste_database_contents_here')}
             </span>
             <Button
               variant="outline"
@@ -133,12 +149,13 @@ export function TurnFeedback(props: TurnFeedbackProps) {
               onClick={fb.saveComment}
               disabled={!fb.canSaveComment}
             >
-              Salvar comentário
+              {t('assistant.save_comment')}
             </Button>
           </div>
           {fb.commentTooLong && (
             <span role="alert" className="text-small text-danger">
-              O comentário passou de {fb.commentMax} caracteres.
+              {t('assistant.the_comment_exceeds')} {fb.commentMax}{' '}
+              {t('assistant.characters')}
             </span>
           )}
         </div>

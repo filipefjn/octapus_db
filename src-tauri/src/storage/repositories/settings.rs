@@ -34,7 +34,7 @@ pub fn save(storage: &Mutex<Connection>, settings: &AppSettings) -> Result<AppSe
     let Value::Object(fields) =
         serde_json::to_value(settings).map_err(|e| Error::Storage(e.to_string()))?
     else {
-        return Err(Error::Storage("settings must serialize to an object".into()));
+        return Err(Error::Storage("settings must serialize to an object".into()).localized("Settings must serialize to an object".to_string(), "As configurações devem ser serializadas como objeto".to_string()));
     };
 
     let mut conn = storage.lock();

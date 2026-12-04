@@ -1,3 +1,4 @@
+import { t, useLocale } from '@/i18n';
 import { memo } from 'react';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -20,6 +21,7 @@ import { DELIMITERS, useExportDialog } from './use-export-dialog';
  * inteiro é buscado no banco antes de gravar o arquivo.
  */
 export const ExportDialog = memo((props: ExportDialogProps) => {
+  useLocale();
   const { open, onOpenChange } = props;
   const {
     format,
@@ -49,7 +51,7 @@ export const ExportDialog = memo((props: ExportDialogProps) => {
     <SimpleDialog
       open={open}
       onOpenChange={onOpenChange}
-      title="Exportar resultados"
+      title={t('export-dialog.export_results')}
       description={summary}
       footer={
         <>
@@ -59,7 +61,7 @@ export const ExportDialog = memo((props: ExportDialogProps) => {
             disabled={isBusy}
             onClick={() => onOpenChange(false)}
           >
-            Cancelar
+            {t('export-dialog.cancel')}
           </Button>
           <Button
             variant="outline"
@@ -69,11 +71,13 @@ export const ExportDialog = memo((props: ExportDialogProps) => {
             onClick={copyNow}
           >
             {isCopying && <Spinner className="h-3 w-3" />}
-            {isCopying ? 'Copiando...' : 'Copiar'}
+            {isCopying ? t('export-dialog.copying') : t('export-dialog.copy')}
           </Button>
           <Button size="sm" disabled={isBusy} onClick={exportNow}>
             {isExporting && <Spinner className="h-3 w-3" />}
-            {isExporting ? 'Exportando...' : 'Exportar'}
+            {isExporting
+              ? t('export-dialog.exporting')
+              : t('export-dialog.export')}
           </Button>
         </>
       }
@@ -82,7 +86,7 @@ export const ExportDialog = memo((props: ExportDialogProps) => {
         {hasSelection && (
           <div className="flex items-center justify-between">
             <Label htmlFor="export-only-selected">
-              Apenas as {selectedCount} linhas selecionadas
+              {t('export-dialog.only_selected_rows', { arg0: selectedCount })}
             </Label>
             <Switch
               id="export-only-selected"
@@ -93,7 +97,7 @@ export const ExportDialog = memo((props: ExportDialogProps) => {
         )}
 
         <div className="flex flex-col gap-2">
-          <Label htmlFor="export-format">Formato</Label>
+          <Label htmlFor="export-format">{t('export-dialog.format')}</Label>
           <Select
             value={format}
             onValueChange={value => setFormat(value as ExportFormat)}
@@ -115,11 +119,13 @@ export const ExportDialog = memo((props: ExportDialogProps) => {
           <div className="flex items-start justify-between gap-4">
             <div className="flex flex-col gap-1">
               <Label htmlFor="export-sql-defaults">
-                Usar DEFAULT nas colunas geradas pelo banco
+                {t('export-dialog.use_default_for_database_generated_columns')}
               </Label>
               <span className="text-small text-fg-muted">
-                {defaultColumnNames.join(', ')} ficam fora dos INSERTs e o banco
-                gera os valores
+                {defaultColumnNames.join(', ')}{' '}
+                {t(
+                  'export-dialog.are_omitted_from_insert_statements_so_the_database_generates',
+                )}
               </span>
             </div>
             <Switch
@@ -133,7 +139,9 @@ export const ExportDialog = memo((props: ExportDialogProps) => {
         {format === 'csv' && (
           <>
             <div className="flex flex-col gap-2">
-              <Label htmlFor="export-delimiter">Separador</Label>
+              <Label htmlFor="export-delimiter">
+                {t('export-dialog.delimiter')}
+              </Label>
               <Select value={delimiter} onValueChange={setDelimiter}>
                 <SelectTrigger
                   id="export-delimiter"
@@ -153,7 +161,9 @@ export const ExportDialog = memo((props: ExportDialogProps) => {
             </div>
 
             <div className="flex items-center justify-between">
-              <Label htmlFor="export-header">Incluir cabeçalho</Label>
+              <Label htmlFor="export-header">
+                {t('export-dialog.include_header')}
+              </Label>
               <Switch
                 id="export-header"
                 checked={includeHeader}

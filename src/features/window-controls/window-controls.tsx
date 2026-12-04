@@ -1,3 +1,4 @@
+import { t, useLocale } from '@/i18n';
 import {
   Cancel01Icon,
   Copy01Icon,
@@ -12,6 +13,7 @@ import { useTrafficLights, useWindowControls } from './use-window-controls';
 
 /** Linux: minimizar, maximizar/restaurar e fechar, no fim da linha de abas. */
 export const WindowControls = memo(() => {
+  useLocale();
   const { isMaximized, minimize, toggleMaximize, close } = useWindowControls();
 
   return (
@@ -19,7 +21,7 @@ export const WindowControls = memo(() => {
       <Button
         variant="ghost"
         size="icon"
-        aria-label="Minimizar"
+        aria-label={t('window-controls.minimize')}
         onClick={minimize}
         className="text-fg-subtle"
       >
@@ -28,7 +30,11 @@ export const WindowControls = memo(() => {
       <Button
         variant="ghost"
         size="icon"
-        aria-label={isMaximized ? 'Restaurar' : 'Maximizar'}
+        aria-label={
+          isMaximized
+            ? t('window-controls.restore')
+            : t('window-controls.maximize')
+        }
         onClick={toggleMaximize}
         className="text-fg-subtle"
       >
@@ -40,7 +46,7 @@ export const WindowControls = memo(() => {
       <Button
         variant="ghost"
         size="icon"
-        aria-label="Fechar"
+        aria-label={t('window-controls.close')}
         onClick={close}
         className="text-fg-subtle hover:bg-danger-soft hover:text-danger"
       >
@@ -93,17 +99,18 @@ const light =
  * passar o mouse no grupo (ou focar um deles pelo teclado), as três ganham as cores.
  */
 export const TrafficLights = memo(() => {
+  useLocale();
   const { minimize, toggleFullscreen, close } = useTrafficLights();
 
   return (
     <div
       role="group"
-      aria-label="Controles da janela"
+      aria-label={t('window-controls.window_controls')}
       className="group/traffic flex shrink-0 items-center gap-2"
     >
       <button
         type="button"
-        aria-label="Fechar"
+        aria-label={t('window-controls.close')}
         onClick={close}
         className={cn(
           light,
@@ -114,7 +121,7 @@ export const TrafficLights = memo(() => {
       </button>
       <button
         type="button"
-        aria-label="Minimizar"
+        aria-label={t('window-controls.minimize')}
         onClick={minimize}
         className={cn(
           light,
@@ -125,7 +132,7 @@ export const TrafficLights = memo(() => {
       </button>
       <button
         type="button"
-        aria-label="Tela cheia"
+        aria-label={t('window-controls.full_screen')}
         onClick={toggleFullscreen}
         className={cn(
           light,

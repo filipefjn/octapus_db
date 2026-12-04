@@ -22,12 +22,13 @@ pub fn quote_ident(ident: &str) -> String {
 /// Nome de tabela ou coluna: o que vier, desde que exista — a citação cuida
 /// de espaço, maiúscula e aspas.
 pub fn validate_name<'a>(name: &'a str, what: &str) -> Result<&'a str> {
+    let translated_kind = match what { "Column" => "coluna", "Table" => "tabela", _ => what };
     let name = name.trim();
     if name.is_empty() {
-        return Err(Error::InvalidQuery(format!("{what} name is required")));
+        return Err(Error::InvalidQuery(format!("{what} name is required")).localized(format!("A name is required for {what}"), format!("É necessário informar o nome de {translated_kind}")));
     }
     if name.contains('\0') {
-        return Err(Error::InvalidQuery(format!("{what} name contains an invalid character")));
+        return Err(Error::InvalidQuery(format!("{what} name contains an invalid character")).localized(format!("The name of {what} contains an invalid character"), format!("O nome de {translated_kind} contém um caractere inválido")));
     }
     Ok(name)
 }
@@ -38,11 +39,11 @@ pub fn validate_name<'a>(name: &'a str, what: &str) -> Result<&'a str> {
 pub fn validate_data_type(data_type: &str) -> Result<&str> {
     let data_type = data_type.trim();
     if data_type.is_empty() {
-        return Err(Error::InvalidQuery("Column type is required".into()));
+        return Err(Error::InvalidQuery("Column type is required".into()).localized("Column type is required".to_string(), "O tipo da coluna é obrigatório".to_string()));
     }
     let allowed = |c: char| c.is_alphanumeric() || " _()[],.\"".contains(c);
     if !data_type.chars().all(allowed) {
-        return Err(Error::InvalidQuery(format!("Invalid column type: {data_type}")));
+        return Err(Error::InvalidQuery(format!("Invalid column type: {data_type}")).localized(format!("Invalid column type: {data_type}"), format!("Tipo de coluna inválido: {data_type}")));
     }
     Ok(data_type)
 }
@@ -56,14 +57,14 @@ pub fn validate_default<'a>(raw: Option<&'a str>, dialect: &dyn Dialect) -> Resu
 
     let mut parser = Parser::new(dialect)
         .try_with_sql(expr)
-        .map_err(|e| Error::InvalidQuery(format!("Invalid default value: {e}")))?;
+        .map_err(|e| Error::InvalidQuery(format!("Invalid default value: {e}")).localized(format!("Invalid default value: {e}"), format!("Valor padrão inválido: {e}")))?;
     parser
         .parse_expr()
-        .map_err(|e| Error::InvalidQuery(format!("Invalid default value: {e}")))?;
+        .map_err(|e| Error::InvalidQuery(format!("Invalid default value: {e}")).localized(format!("Invalid default value: {e}"), format!("Valor padrão inválido: {e}")))?;
     if !matches!(parser.peek_token().token, Token::EOF) {
         return Err(Error::InvalidQuery(
             "Default value must be a single expression".into(),
-        ));
+        ).localized("Default value must be a single expression".to_string(), "O valor padrão deve ser uma única expressão".to_string()));
     }
     Ok(Some(expr))
 }
@@ -91,7 +92,7 @@ pub fn column_sql(column: &ColumnDefinition, dialect: &dyn Dialect, inline_pk: b
 /// O corpo de um `CREATE TABLE`: as colunas e, se houver, a chave primária.
 pub fn create_table_body(columns: &[ColumnDefinition], dialect: &dyn Dialect) -> Result<String> {
     if columns.is_empty() {
-        return Err(Error::InvalidQuery("A table needs at least one column".into()));
+        return Err(Error::InvalidQuery("A table needs at least one column".into()).localized("A table needs at least one column".to_string(), "Uma tabela precisa de pelo menos uma coluna".to_string()));
     }
 
     let mut seen = std::collections::HashSet::new();
@@ -100,6 +101,10 @@ pub fn create_table_body(columns: &[ColumnDefinition], dialect: &dyn Dialect) ->
         if !seen.insert(column.name.trim()) {
             return Err(Error::InvalidQuery(format!(
                 "Duplicate column: {}",
+                column.name.trim()
+            )).localized(format!("Duplicate column: {}",
+                column.name.trim()
+            ), format!("Coluna duplicada: {}",
                 column.name.trim()
             )));
         }

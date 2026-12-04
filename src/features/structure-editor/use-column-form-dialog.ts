@@ -1,4 +1,6 @@
-import { useMemo, useState } from 'react';
+import { useLocalizedMemo } from '@/i18n/use-localized-memo';
+import { t, useLocale } from '@/i18n';
+import { useState } from 'react';
 import type {
   ColumnDefinition,
   StructureChange,
@@ -24,12 +26,13 @@ function fromInfo(dialog: ColumnDialog): ColumnDefinition {
 
 /** Nova coluna ou edição de uma existente (nome, tipo, nulo, default) */
 export function useColumnFormDialog(dialog: ColumnDialog) {
+  useLocale();
   const { target, table } = dialog;
   const isEdit = dialog.kind === 'editColumn';
   const [original] = useState(() => fromInfo(dialog));
   const [column, setColumn] = useState(original);
 
-  const change = useMemo<StructureChange | null>(() => {
+  const change = useLocalizedMemo<StructureChange | null>(() => {
     if (!column.name.trim() || !column.dataType.trim()) return null;
     return isEdit
       ? {
@@ -43,9 +46,13 @@ export function useColumnFormDialog(dialog: ColumnDialog) {
   }, [column, original, isEdit, target.schema, table]);
 
   const dialogState = useStructureChangeDialog(target, change, {
-    success: isEdit
-      ? `Coluna ${column.name.trim()} alterada.`
-      : `Coluna ${column.name.trim()} adicionada a ${table}.`,
+    success: () =>
+      isEdit
+        ? t('structure-editor.column_updated', { arg0: column.name.trim() })
+        : t('structure-editor.column_added_to', {
+            arg0: column.name.trim(),
+            arg1: table,
+          }),
   });
 
   const setField = <K extends keyof ColumnDefinition>(

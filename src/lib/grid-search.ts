@@ -1,3 +1,4 @@
+import { t } from '@/i18n';
 /**
  * Busca de texto na grade de resultados (Cmd/Ctrl+F). Código puro, sem React:
  * a compilação do casamento e a varredura fatiada, testáveis isoladamente.
@@ -161,7 +162,10 @@ const buildFinder = (
         regex = new RegExp(query, caseSensitive ? 'gu' : 'giu');
       } catch (error) {
         return {
-          error: error instanceof Error ? error.message : 'Regex inválida',
+          error:
+            error instanceof Error
+              ? error.message
+              : t('shared.invalid_regular_expression'),
         };
       }
       return (folded, onMatch) => {

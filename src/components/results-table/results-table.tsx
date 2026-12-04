@@ -1,10 +1,12 @@
+import { useLocalizedMemo } from '@/i18n/use-localized-memo';
+import { t, useLocale } from '@/i18n';
 import { useDensityRows } from '@/stores/ui-store';
 import { cn } from '@/lib/utils';
 import type {
   ResultsTableProps,
   RowSelectionMode,
 } from './results-table.types';
-import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import type { QueryColumnInfo } from '@/api/types/query.types';
 import { ExportDialog } from '@/components/export-dialog/export-dialog';
 import {
@@ -92,6 +94,7 @@ export const ResultsTable = memo(
     keyboardScope = false,
     className,
   }: ResultsTableProps) => {
+    useLocale();
     // Altura da linha vem da densidade escolhida (DESIGN.md §4)
     const { row: ROW_HEIGHT } = useDensityRows();
     // Região de teclado própria: só com várias grades na tela (assistente)
@@ -172,7 +175,7 @@ export const ResultsTable = memo(
     // Colunas ocultas afetam só a renderização: filtramos quais colunas desenhar
     // e guardamos o índice original de cada uma para ler `row[índiceOriginal]`.
     // `useResultsTable` continua operando sobre o array `columns` completo.
-    const { visibleColumns, visibleColumnIndices } = useMemo(() => {
+    const { visibleColumns, visibleColumnIndices } = useLocalizedMemo(() => {
       if (!hiddenColumns || hiddenColumns.size === 0) {
         return {
           visibleColumns: columns,
@@ -192,7 +195,7 @@ export const ResultsTable = memo(
 
     // O bloco de células selecionado (Shift+clique/setas, arraste), em índices
     // de coluna visível; null quando a seleção é só a célula do cursor.
-    const cellRange = useMemo(
+    const cellRange = useLocalizedMemo(
       () => cellRangeOf(cellAnchor, focusedCell, visibleColumns),
       [cellAnchor, focusedCell, visibleColumns],
     );
@@ -217,7 +220,7 @@ export const ResultsTable = memo(
 
     // A exportação leva o que está na grade: colunas visíveis, na ordem delas,
     // carregando o índice original para ler a célula da linha crua.
-    const exportColumns = useMemo(
+    const exportColumns = useLocalizedMemo(
       () =>
         visibleColumns.map((column, index) => ({
           name: column.name,
@@ -230,7 +233,7 @@ export const ResultsTable = memo(
     // A célula do painel de valor é a do cursor de teclado. Busca no array
     // completo de colunas: ocultar a coluna depois de focá-la não esvazia o
     // painel.
-    const valuePanelTarget = useMemo<ValuePanelTarget | null>(() => {
+    const valuePanelTarget = useLocalizedMemo<ValuePanelTarget | null>(() => {
       if (!showValuePanel || !focusedCell) return null;
 
       const { rowIndex, columnName } = focusedCell;
@@ -711,13 +714,13 @@ export const ResultsTable = memo(
                         tabIndex={-1}
                         aria-label={
                           allRowsSelected
-                            ? 'Limpar seleção'
-                            : 'Selecionar todas as linhas'
+                            ? t('results-table.clear_selection')
+                            : t('results-table.select_all_rows')
                         }
                         title={
                           allRowsSelected
-                            ? 'Limpar seleção'
-                            : 'Selecionar todas as linhas (Ctrl+A)'
+                            ? t('results-table.clear_selection')
+                            : t('results-table.select_all_rows_ctrl_a')
                         }
                         onClick={toggleAllRowsSelection}
                         className={cn(
@@ -943,7 +946,7 @@ export const ResultsTable = memo(
           selectedRows={selectedRows}
           hasMore={hasMore ?? false}
           totalCount={totalCount}
-          fileName={exportFileName ?? 'resultado'}
+          fileName={exportFileName ?? t('results-table.result')}
           editableInfo={editableInfo}
           defaultColumns={defaultColumns}
           onFetchAllRows={onFetchAllRows}

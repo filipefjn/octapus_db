@@ -1,4 +1,6 @@
-import { memo, useCallback, useMemo, useRef } from 'react';
+import { useLocalizedMemo } from '@/i18n/use-localized-memo';
+import { t, useLocale } from '@/i18n';
+import { memo, useCallback, useRef } from 'react';
 import { ColumnSelector } from '@/components/column-selector/column-selector';
 import { useHiddenColumnsReset } from '@/components/column-selector/use-hidden-columns-reset';
 import {
@@ -30,6 +32,7 @@ import type { QueryEditorPanelProps } from './query-editor-panel.types';
  * Dialect and placeholder adapt through get_capabilities (BACKEND.md §5).
  */
 export const QueryEditorPanel = memo(({ tab }: QueryEditorPanelProps) => {
+  useLocale();
   const {
     result,
     isRunning,
@@ -72,14 +75,14 @@ export const QueryEditorPanel = memo(({ tab }: QueryEditorPanelProps) => {
     state => state.setQueryHiddenColumns,
   );
 
-  const columns = useMemo(() => result?.columns ?? [], [result]);
+  const columns = useLocalizedMemo(() => result?.columns ?? [], [result]);
   // Query de uma tabela só é editável: duplicar/exportar respeitam os DEFAULT
   const defaultColumns = useColumnDefaults(
     tab.serverId,
     tab.database,
     result?.editableInfo,
   );
-  const hiddenColumns = useMemo(
+  const hiddenColumns = useLocalizedMemo(
     () => new Set(tab.hiddenColumns),
     [tab.hiddenColumns],
   );
@@ -164,12 +167,14 @@ export const QueryEditorPanel = memo(({ tab }: QueryEditorPanelProps) => {
           >
             <div className="@container flex h-10 shrink-0 items-center justify-between gap-2 border-b border-line-subtle pr-1.5 pl-3.5">
               <TabsList>
-                <TabsTrigger value="results">Resultados</TabsTrigger>
+                <TabsTrigger value="results">
+                  {t('query-editor.results')}
+                </TabsTrigger>
                 <TabsTrigger value="messages">
-                  Mensagens
+                  {t('query-editor.messages')}
                   {isRunning && (
                     <Spinner
-                      aria-label="Executando"
+                      aria-label={t('query-editor.running')}
                       className="size-3.5 text-biolume"
                     />
                   )}
@@ -213,8 +218,8 @@ export const QueryEditorPanel = memo(({ tab }: QueryEditorPanelProps) => {
                 rowCount={result?.rowCount}
                 emptyMessage={
                   result
-                    ? 'A query não retornou resultados'
-                    : 'Execute uma query para ver resultados'
+                    ? t('query-editor.the_query_returned_no_results')
+                    : t('query-editor.run_a_query_to_see_results')
                 }
                 exportFileName={tab.title}
                 searchScopeId={tab.id}

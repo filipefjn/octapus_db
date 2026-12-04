@@ -1,3 +1,4 @@
+import { t } from '@/i18n';
 import type {
   Completion,
   CompletionContext,
@@ -146,7 +147,10 @@ type ColumnLookup = (schema: string, table: string) => ColumnInfo[] | undefined;
 function asPreview(columns: ColumnInfo[], from: string): ColumnInfo[] {
   return columns.map(column => ({
     ...column,
-    dataType: `${column.dataType} · prévia de ${from}`,
+    dataType: t('query-editor.preview_of', {
+      arg0: column.dataType,
+      arg1: from,
+    }),
   }));
 }
 

@@ -1,3 +1,4 @@
+import { t, useLocale } from '@/i18n';
 import { HugeiconsIcon } from '@hugeicons/react';
 import {
   ArrowDown01Icon,
@@ -18,25 +19,70 @@ import type { ResultsTableSearchProps } from './results-table-search.types';
 import { useResultsTableSearch } from './use-results-table-search';
 
 const MODE_OPTIONS: SegmentedControlOption<GridSearchMode>[] = [
-  { value: 'contains', label: 'Contém' },
-  { value: 'word', label: 'Palavra' },
-  { value: 'exact', label: 'Exato' },
-  { value: 'prefix', label: 'Início' },
+  {
+    value: 'contains',
+    get label() {
+      return t('results-table.contains');
+    },
+  },
+  {
+    value: 'word',
+    get label() {
+      return t('results-table.word');
+    },
+  },
+  {
+    value: 'exact',
+    get label() {
+      return t('results-table.exact');
+    },
+  },
+  {
+    value: 'prefix',
+    get label() {
+      return t('results-table.starts_with');
+    },
+  },
   { value: 'regex', label: 'Regex' },
 ];
 
 const SCOPE_OPTIONS: SegmentedControlOption<GridSearchColumnScope>[] = [
-  { value: 'all', label: 'Todas' },
-  { value: 'only', label: 'Somente' },
-  { value: 'except', label: 'Exceto' },
+  {
+    value: 'all',
+    get label() {
+      return t('results-table.all');
+    },
+  },
+  {
+    value: 'only',
+    get label() {
+      return t('results-table.only');
+    },
+  },
+  {
+    value: 'except',
+    get label() {
+      return t('results-table.except');
+    },
+  },
 ];
 
 const MODE_HINT: Record<GridSearchMode, string> = {
-  contains: 'O texto aparece em qualquer parte do valor',
-  word: 'O texto aparece como palavra inteira',
-  exact: 'O valor inteiro é igual ao texto',
-  prefix: 'O valor começa com o texto',
-  regex: 'Expressão regular (sintaxe do JavaScript)',
+  get contains() {
+    return t('results-table.the_text_appears_anywhere_in_the_value');
+  },
+  get word() {
+    return t('results-table.the_text_appears_as_a_whole_word');
+  },
+  get exact() {
+    return t('results-table.the_entire_value_matches_the_text');
+  },
+  get prefix() {
+    return t('results-table.the_value_starts_with_the_text');
+  },
+  get regex() {
+    return t('results-table.regular_expression_javascript_syntax');
+  },
 };
 
 /**
@@ -44,6 +90,7 @@ const MODE_HINT: Record<GridSearchMode, string> = {
  * direito, sem overlay — os destaques continuam visíveis por baixo.
  */
 export const ResultsTableSearch = memo((props: ResultsTableSearchProps) => {
+  useLocale();
   const { search } = props;
   const prevKey = useShortcutLabel('grid.searchPrev');
   const nextKey = useShortcutLabel('grid.searchNext');
@@ -88,8 +135,8 @@ export const ResultsTableSearch = memo((props: ResultsTableSearchProps) => {
         <Input
           ref={inputRef}
           size="sm"
-          placeholder="Buscar na grade"
-          aria-label="Buscar na grade"
+          placeholder={t('results-table.search_grid')}
+          aria-label={t('results-table.search_grid')}
           className="min-w-0 flex-1"
           value={query}
           error={!!error}
@@ -112,8 +159,8 @@ export const ResultsTableSearch = memo((props: ResultsTableSearchProps) => {
         <Button
           variant="ghost"
           size="icon"
-          aria-label="Resultado anterior"
-          title={hint('Anterior', '⇧↵', prevKey)}
+          aria-label={t('results-table.previous_match')}
+          title={hint(t('results-table.previous'), '⇧↵', prevKey)}
           disabled={matchCount === 0}
           onClick={prev}
         >
@@ -122,8 +169,8 @@ export const ResultsTableSearch = memo((props: ResultsTableSearchProps) => {
         <Button
           variant="ghost"
           size="icon"
-          aria-label="Próximo resultado"
-          title={hint('Próximo', '↵', nextKey)}
+          aria-label={t('results-table.next_match')}
+          title={hint(t('results-table.next'), '↵', nextKey)}
           disabled={matchCount === 0}
           onClick={next}
         >
@@ -132,9 +179,9 @@ export const ResultsTableSearch = memo((props: ResultsTableSearchProps) => {
         <Button
           variant="ghost"
           size="icon"
-          aria-label="Opções da busca"
+          aria-label={t('results-table.search_options')}
           aria-pressed={showOptions}
-          title="Opções da busca"
+          title={t('results-table.search_options')}
           className="relative"
           onClick={toggleOptions}
         >
@@ -148,8 +195,8 @@ export const ResultsTableSearch = memo((props: ResultsTableSearchProps) => {
         <Button
           variant="ghost"
           size="icon"
-          aria-label="Fechar busca"
-          title={hint('Fechar', 'esc', toggleKey)}
+          aria-label={t('results-table.close_search')}
+          title={hint(t('results-table.close'), 'esc', toggleKey)}
           onClick={close}
         >
           <HugeiconsIcon icon={Cancel01Icon} />
@@ -166,10 +213,10 @@ export const ResultsTableSearch = memo((props: ResultsTableSearchProps) => {
         <div className="flex flex-col gap-2.5 border-t border-line px-1 pt-2.5 pb-1">
           <div className="flex flex-col gap-1.5">
             <span className="font-display text-section font-semibold text-fg-subtle">
-              Casamento
+              {t('results-table.matching')}
             </span>
             <SegmentedControl
-              aria-label="Modo de casamento"
+              aria-label={t('results-table.match_mode')}
               size="xs"
               value={options.mode}
               onValueChange={mode => setOptions({ mode })}
@@ -188,7 +235,7 @@ export const ResultsTableSearch = memo((props: ResultsTableSearchProps) => {
                   setOptions({ caseSensitive: checked === true })
                 }
               />
-              Diferenciar maiúsculas
+              {t('results-table.match_case')}
             </label>
             <label className="flex h-6 cursor-pointer items-center gap-2 text-body text-fg">
               <Checkbox
@@ -197,16 +244,16 @@ export const ResultsTableSearch = memo((props: ResultsTableSearchProps) => {
                   setOptions({ ignoreAccents: checked === true })
                 }
               />
-              Ignorar acentos
+              {t('results-table.ignore_accents')}
             </label>
           </div>
 
           <div className="flex flex-col gap-1.5">
             <span className="font-display text-section font-semibold text-fg-subtle">
-              Colunas
+              {t('results-table.columns')}
             </span>
             <SegmentedControl
-              aria-label="Colunas da busca"
+              aria-label={t('results-table.search_columns')}
               size="xs"
               value={options.columnScope}
               onValueChange={columnScope => setOptions({ columnScope })}
@@ -217,8 +264,8 @@ export const ResultsTableSearch = memo((props: ResultsTableSearchProps) => {
               <>
                 <Input
                   size="sm"
-                  placeholder="Filtrar colunas"
-                  aria-label="Filtrar colunas"
+                  placeholder={t('results-table.filter_columns')}
+                  aria-label={t('results-table.filter_columns')}
                   value={columnFilter}
                   onChange={event => setColumnFilter(event.target.value)}
                   InputProps={{
@@ -230,7 +277,7 @@ export const ResultsTableSearch = memo((props: ResultsTableSearchProps) => {
                 <div className="flex max-h-44 flex-col overflow-y-auto scrollbar-thin">
                   {filteredColumns.length === 0 ? (
                     <span className="px-2 py-1.5 text-small text-fg-subtle">
-                      Nenhuma coluna encontrada
+                      {t('results-table.no_columns_found')}
                     </span>
                   ) : (
                     filteredColumns.map(column => (

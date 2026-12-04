@@ -1,3 +1,4 @@
+import { t, useLocale } from '@/i18n';
 import React from 'react';
 import {
   AlertDialog,
@@ -28,12 +29,13 @@ export function SimpleAlertDialog({
   Trigger,
   title,
   description,
-  acceptLabel = 'Sim',
-  cancelLabel = 'Não',
+  acceptLabel = t('ui.yes'),
+  cancelLabel = t('ui.no'),
   onAccept,
   open,
   onOpenChange,
 }: SimpleAlertDialogProps) {
+  useLocale();
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       {Trigger && (

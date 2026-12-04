@@ -1,3 +1,4 @@
+import { t, useLocale } from '@/i18n';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
@@ -24,6 +25,7 @@ interface ColumnFormDialogProps {
 
 /** Nova coluna numa tabela, ou edição de uma (nome, tipo, nulo, default) */
 export function ColumnFormDialog({ open, dialog }: ColumnFormDialogProps) {
+  useLocale();
   const {
     isEdit,
     column,
@@ -45,14 +47,16 @@ export function ColumnFormDialog({ open, dialog }: ColumnFormDialogProps) {
           <DialogTitle>
             {dialog.kind === 'editColumn' ? (
               <>
-                Editar <span className="font-mono">{dialog.column.name}</span>
+                {t('structure-editor.edit')}{' '}
+                <span className="font-mono">{dialog.column.name}</span>
               </>
             ) : (
-              'Nova coluna'
+              t('structure-editor.new_column')
             )}
           </DialogTitle>
           <DialogDescription>
-            Em <span className="font-mono text-fg">{where}</span>
+            {t('structure-editor.in')}{' '}
+            <span className="font-mono text-fg">{where}</span>
           </DialogDescription>
         </DialogHeader>
 
@@ -65,7 +69,7 @@ export function ColumnFormDialog({ open, dialog }: ColumnFormDialogProps) {
         >
           <div className="flex gap-2">
             <Input
-              label="Nome"
+              label={t('structure-editor.name')}
               placeholder="status"
               autoFocus
               className="flex-1"
@@ -74,7 +78,7 @@ export function ColumnFormDialog({ open, dialog }: ColumnFormDialogProps) {
               onChange={event => setField('name', event.target.value)}
             />
             <Input
-              label="Tipo"
+              label={t('structure-editor.type')}
               placeholder={target.dbType === 'sqlite' ? 'TEXT' : 'text'}
               list={typeListId(target.dbType)}
               className="flex-1"
@@ -85,8 +89,8 @@ export function ColumnFormDialog({ open, dialog }: ColumnFormDialogProps) {
           </div>
 
           <Input
-            label="Default"
-            placeholder="sem default — ex.: 0, 'ativo', now()"
+            label={t('structure-editor.default')}
+            placeholder={t('structure-editor.no_default_e_g_0_active_now')}
             inputClassName="font-mono"
             value={column.defaultValue ?? ''}
             onChange={event =>
@@ -102,7 +106,9 @@ export function ColumnFormDialog({ open, dialog }: ColumnFormDialogProps) {
                 disabled={column.primaryKey}
                 onCheckedChange={checked => setField('nullable', checked)}
               />
-              <Label htmlFor="column-nullable">Aceita nulo</Label>
+              <Label htmlFor="column-nullable">
+                {t('structure-editor.nullable')}
+              </Label>
             </div>
             {/* A chave só se define ao criar: mudar a PK é outra operação */}
             {!isEdit && (
@@ -115,15 +121,18 @@ export function ColumnFormDialog({ open, dialog }: ColumnFormDialogProps) {
                     if (checked === true) setField('nullable', false);
                   }}
                 />
-                <Label htmlFor="column-primary-key">Chave primária</Label>
+                <Label htmlFor="column-primary-key">
+                  {t('structure-editor.primary_key')}
+                </Label>
               </div>
             )}
           </div>
 
           {rebuilds && (
             <p className="rounded-sm bg-info-soft px-2.5 py-2 text-small text-info">
-              O SQLite não altera tipo, nulo nem default de uma coluna: a tabela
-              é recriada com os mesmos dados, índices e triggers.
+              {t(
+                'structure-editor.sqlite_cannot_directly_change_a_column_s_type_nullability',
+              )}
             </p>
           )}
 
@@ -134,10 +143,14 @@ export function ColumnFormDialog({ open, dialog }: ColumnFormDialogProps) {
 
         <DialogFooter>
           <Button variant="ghost" size="sm" onClick={close}>
-            Cancelar
+            {t('structure-editor.cancel')}
           </Button>
           <Button size="sm" disabled={!canApply} onClick={() => void submit()}>
-            {isApplying ? 'Salvando…' : isEdit ? 'Salvar' : 'Adicionar coluna'}
+            {isApplying
+              ? t('structure-editor.saving')
+              : isEdit
+                ? t('structure-editor.save')
+                : t('structure-editor.add_column')}
           </Button>
         </DialogFooter>
       </DialogContent>

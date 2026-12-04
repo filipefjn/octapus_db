@@ -1,3 +1,4 @@
+import { t } from '@/i18n';
 import { gsap } from 'gsap';
 import { breathe, eyesScaleY, waveFree, type Scene } from '../motion';
 import { clipboard } from '../props';
@@ -14,7 +15,9 @@ const SCALE = 0.8;
  */
 export const clipboardScene: Scene = {
   id: 'clipboard',
-  label: 'Prancheta',
+  get label() {
+    return t('octapus-animated.clipboard');
+  },
   phase: 'checking · conferindo',
   loop: true,
   build(rig) {

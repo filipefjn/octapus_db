@@ -44,6 +44,7 @@ export interface AttemptFailure {
   failureClass: FailureClass | null;
   /** Mensagem do banco ou do guard, como o app viu (fica na máquina) */
   message: string;
+  localizedMessages?: Record<string, string>;
 }
 
 /** O que o app achou para um pedido de estrutura do modelo */
@@ -277,6 +278,7 @@ export function reduceTurn(
             stage: event.stage,
             failureClass: event.failureClass,
             message: event.message,
+            localizedMessages: event.localizedMessages,
           },
         })),
       };

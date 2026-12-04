@@ -1,3 +1,4 @@
+import { t } from '@/i18n';
 import { gsap } from 'gsap';
 import { blink, breathe, waveFree, type Scene } from '../motion';
 import { hourglass } from '../props';
@@ -12,7 +13,9 @@ const AT = { x: 790, y: 640 };
  */
 export const hourglassScene: Scene = {
   id: 'hourglass',
-  label: 'Ampulheta',
+  get label() {
+    return t('octapus-animated.hourglass');
+  },
   phase: 'waiting · aguardando a vez',
   loop: true,
   build(rig) {

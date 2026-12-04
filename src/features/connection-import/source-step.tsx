@@ -1,3 +1,4 @@
+import { t, useLocale } from '@/i18n';
 import {
   ArrowRight01Icon,
   FileImportIcon,
@@ -40,13 +41,14 @@ export function SourceStep({
   setUrls,
   readUrls,
 }: SourceStepProps) {
+  useLocale();
   return (
     <div className="flex min-w-0 flex-col gap-5">
       <div className="flex flex-col gap-1">
         {isDetecting && (
           <div className="flex items-center gap-2 px-2 py-3 text-small text-fg-subtle">
             <Spinner className="size-3.5" />
-            Procurando apps nesta máquina…
+            {t('connection-import.looking_for_apps_on_this_machine')}
           </div>
         )}
         {detectError && (
@@ -91,7 +93,7 @@ export function SourceStep({
                 onClick={() => chooseFile(info)}
               >
                 <HugeiconsIcon icon={FileImportIcon} />
-                Arquivo…
+                {t('connection-import.file')}
               </Button>
               <span className="flex size-4 shrink-0 items-center justify-center">
                 {isThisReading ? (
@@ -117,7 +119,7 @@ export function SourceStep({
           className="flex items-center gap-1.5 text-body font-medium text-fg"
         >
           <HugeiconsIcon icon={Link01Icon} className="size-4 text-fg-subtle" />
-          Colar URLs de conexão
+          {t('connection-import.paste_connection_urls')}
         </label>
         <textarea
           id="import-urls"
@@ -132,7 +134,7 @@ export function SourceStep({
         />
         <div className="flex items-center justify-between gap-2">
           <span className="text-small text-fg-subtle">
-            Uma por linha. Caminho de arquivo .db vira SQLite.
+            {t('connection-import.one_per_line_a_db_file_path_is_treated')}
           </span>
           <Button
             variant="secondary"
@@ -140,7 +142,9 @@ export function SourceStep({
             disabled={!urls.trim() || isReading}
             onClick={readUrls}
           >
-            {isReading && readingSource === 'urls' ? 'Lendo…' : 'Ler URLs'}
+            {isReading && readingSource === 'urls'
+              ? t('connection-import.reading')
+              : t('connection-import.read_urls')}
           </Button>
         </div>
       </div>

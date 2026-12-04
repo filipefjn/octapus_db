@@ -1,3 +1,4 @@
+import { t } from '@/i18n';
 import { Spinner } from '@/components/ui/spinner';
 import { formatCount } from '@/lib/format-count';
 import { cn } from '@/lib/utils';
@@ -32,9 +33,9 @@ export const MoreRow = ({
     <span className="flex size-3.5 shrink-0 items-center justify-center">
       {isLoading && <Spinner className="size-3 text-fg-subtle" />}
     </span>
-    <span className="truncate">Carregar mais</span>
+    <span className="truncate">{t('connection-tree.load_more')}</span>
     <span className="shrink-0 tabular-nums text-fg-subtle">
-      {formatCount(remaining)} restantes
+      {formatCount(remaining)} {t('connection-tree.remaining')}
     </span>
   </button>
 );

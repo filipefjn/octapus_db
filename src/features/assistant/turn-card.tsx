@@ -1,3 +1,5 @@
+import { countText } from '@/i18n/counts';
+import { t, useLocale } from '@/i18n';
 import { Alert02Icon, InformationCircleIcon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import type { ReactNode } from 'react';
@@ -46,6 +48,7 @@ export function TurnCard({
   onCancel,
   isCancelling,
 }: TurnCardProps) {
+  useLocale();
   const card = useTurnCard({
     turn,
     conversationId,
@@ -69,25 +72,36 @@ export function TurnCard({
 
       {card.missingMentions.length > 0 && (
         <Notice tone="warning">
-          Não encontrei no banco: {card.missingMentions.join(', ')}. O
-          assistente respondeu sem{' '}
-          {card.missingMentions.length > 1 ? 'elas' : 'ela'}.
+          {t('assistant.not_found_in_the_database')}{' '}
+          {card.missingMentions.join(', ')}
+          {t('assistant.the_assistant_answered_without')}{' '}
+          {card.missingMentions.length > 1
+            ? t('assistant.them')
+            : t('assistant.it')}
+          .
         </Notice>
       )}
 
       {view.truncated &&
         (mentions ? (
           <Notice tone="info">
-            A estrutura do banco é grande: o assistente viu só um recorte das{' '}
+            {t(
+              'assistant.the_database_structure_is_large_the_assistant_saw_only',
+            )}{' '}
             {card.nouns.many}.{' '}
             {card.shortenedMentions.length > 0
-              ? `Entraram encurtadas (sem algumas colunas ou nomes): ${card.shortenedMentions.join(', ')}.`
-              : `Cite as ${card.nouns.many} com @ para garantir que entrem.`}
+              ? t(
+                  'assistant.included_in_abbreviated_form_some_columns_or_names_omitted',
+                  { arg0: card.shortenedMentions.join(', ') },
+                )
+              : t('assistant.mention_with_to_ensure_they_are_included', {
+                  arg0: card.nouns.many,
+                })}
           </Notice>
         ) : (
           <Notice tone="info">
-            O banco tem muitas chaves: o assistente viu os {card.nouns.many} de
-            uma amostra, não de todas.
+            {t('assistant.the_database_has_many_keys_the_assistant_saw_the')}{' '}
+            {card.nouns.many} {t('assistant.from_a_sample_not_all_keys')}
           </Notice>
         ))}
 
@@ -101,7 +115,7 @@ export function TurnCard({
             <>
               <span className="text-small text-fg-muted" role="status">
                 {view.phase === 'waiting' && seconds !== null
-                  ? `Aguardando a vez… ${seconds} s`
+                  ? t('assistant.waiting_in_queue_s', { arg0: seconds })
                   : phaseLabel(view.phase, view.streaming, correcting)}
               </span>
               <span className="flex-1" />
@@ -111,7 +125,7 @@ export function TurnCard({
                 onClick={onCancel}
                 disabled={isCancelling}
               >
-                Cancelar
+                {t('assistant.cancel')}
               </Button>
             </>
           )}
@@ -155,7 +169,7 @@ export function TurnCard({
       {output && output.assumptions.length > 0 && (
         <div className="flex flex-col gap-1">
           <span className="font-display text-section font-semibold text-fg-subtle">
-            Premissas
+            {t('assistant.assumptions')}
           </span>
           <ul className="flex list-disc flex-col gap-0.5 pl-5 text-small text-fg-muted">
             {output.assumptions.map((assumption, index) => (
@@ -167,8 +181,9 @@ export function TurnCard({
 
       {output?.kind === 'code' && (
         <Notice tone="warning">
-          Código não executado. O assistente nunca executa código que não seja
-          consulta de leitura — se você rodar, a execução é sua. Revise antes.
+          {t(
+            'assistant.code_not_executed_the_assistant_only_executes_read_only',
+          )}
         </Notice>
       )}
 
@@ -204,9 +219,9 @@ export function TurnCard({
 
       {view.outcome === 'exhausted' && (
         <Notice tone="warning">
-          Não cheguei a uma consulta que funcionasse depois de{' '}
-          {view.failedAttempts.length + 1} tentativa(s). Esta é a última que
-          gerei — ela não foi executada. Abra no editor para ajustar.
+          {t('assistant.exhausted_attempts', {
+            arg0: countText('attempts', view.failedAttempts.length + 1),
+          })}
         </Notice>
       )}
 
@@ -217,7 +232,7 @@ export function TurnCard({
       )}
 
       {view.outcome === 'cancelled' && (
-        <p className="text-small text-fg-subtle">Cancelado.</p>
+        <p className="text-small text-fg-subtle">{t('assistant.canceled')}</p>
       )}
 
       {run?.error && <Notice tone="danger">{run.error}</Notice>}
@@ -234,11 +249,11 @@ export function TurnCard({
       {!run?.result && card.queryState === 'executed-earlier' && (
         <div className="flex items-center gap-3 text-small text-fg-muted">
           <span>
-            Executada no turno
+            {t('assistant.executed_during_this_turn')}
             {view.recordedRowCount !== null
-              ? ` (${view.recordedRowCount} linha(s))`
+              ? t('assistant.rows', { arg0: view.recordedRowCount })
               : ''}
-            . O resultado não fica guardado.
+            {t('assistant.results_are_not_stored')}
           </span>
           <Button
             variant="outline"
@@ -246,7 +261,7 @@ export function TurnCard({
             onClick={() => void card.runQuery(card.draft)}
             disabled={!card.canExecute}
           >
-            Executar de novo
+            {t('assistant.run_again')}
           </Button>
         </div>
       )}
@@ -254,10 +269,12 @@ export function TurnCard({
       {view.failedAttempts.length > 0 && !running && (
         <details className="text-small text-fg-muted">
           <summary className="cursor-pointer select-none">
-            {view.failedAttempts.length}{' '}
-            {view.output
-              ? 'tentativa(s) anterior(es) falharam'
-              : 'tentativa(s) falharam'}
+            {t(
+              view.failedAttempts.length === 1
+                ? 'assistant.attempt_count_failed_one'
+                : 'assistant.attempt_count_failed',
+              { arg0: countText('attempts', view.failedAttempts.length) },
+            )}
           </summary>
           <ol className="mt-2 flex flex-col gap-2">
             {view.failedAttempts.map(attempt => (
@@ -270,7 +287,7 @@ export function TurnCard({
                 <span className="text-danger">
                   {attempt.failure
                     ? `${STAGE_LABELS[attempt.failure.stage]}${attempt.failure.message ? `: ${attempt.failure.message}` : ''}`
-                    : 'Falhou.'}
+                    : t('assistant.failed')}
                 </span>
               </li>
             ))}
@@ -297,6 +314,7 @@ function Notice({
   tone: 'info' | 'warning' | 'danger';
   children: ReactNode;
 }) {
+  useLocale();
   const styles = {
     info: 'bg-info-soft text-fg',
     warning: 'bg-warning-soft text-fg',

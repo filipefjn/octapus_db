@@ -60,6 +60,8 @@ pub fn table_columns(conn: &Connection, table: &str) -> Result<Vec<SqliteColumn>
     if columns.is_empty() {
         return Err(Error::InvalidQuery(format!(
             "Table {table} not found or has no columns"
+        )).localized(format!("Table {table} not found or has no columns"
+        ), format!("A tabela {table} não foi encontrada ou não tem colunas"
         )));
     }
 
@@ -139,7 +141,7 @@ pub fn coerce_value(raw: Option<&str>, declared_type: &str) -> Result<Value> {
         return Ok(Value::Null);
     };
 
-    let invalid = |kind: &str| Error::InvalidQuery(format!("'{raw}' is not a valid {kind} value"));
+    let invalid = |kind: &str| Error::InvalidQuery(format!("'{raw}' is not a valid {kind} value")).localized(format!("'{raw}' is not a valid {kind} value"), format!("'{raw}' não é um valor válido de {kind}"));
     let trimmed = raw.trim();
 
     Ok(match affinity_of(declared_type) {

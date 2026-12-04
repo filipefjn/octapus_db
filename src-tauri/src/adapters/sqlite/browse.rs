@@ -176,16 +176,16 @@ fn normalize_where_expr(raw: Option<&str>) -> Result<Option<String>> {
     let dialect = SQLiteDialect {};
     let mut parser = Parser::new(&dialect)
         .try_with_sql(expr)
-        .map_err(|e| Error::InvalidQuery(format!("Invalid WHERE expression: {e}")))?;
+        .map_err(|e| Error::InvalidQuery(format!("Invalid WHERE expression: {e}")).localized(format!("Invalid WHERE expression: {e}"), format!("Expressão WHERE inválida: {e}")))?;
     parser
         .parse_expr()
-        .map_err(|e| Error::InvalidQuery(format!("Invalid WHERE expression: {e}")))?;
+        .map_err(|e| Error::InvalidQuery(format!("Invalid WHERE expression: {e}")).localized(format!("Invalid WHERE expression: {e}"), format!("Expressão WHERE inválida: {e}")))?;
 
     // Sobrou token depois da expressão → alguém tentou emendar outro comando
     if !matches!(parser.peek_token().token, Token::EOF) {
         return Err(Error::InvalidQuery(
             "Filter must be a single WHERE expression".into(),
-        ));
+        ).localized("Filter must be a single WHERE expression".to_string(), "O filtro deve ser uma única expressão WHERE".to_string()));
     }
 
     Ok(Some(expr.to_string()))
@@ -232,6 +232,10 @@ fn build_order_clause(
             if !columns.contains(&spec.column) {
                 return Err(Error::InvalidQuery(format!(
                     "Unknown column: {}",
+                    spec.column
+                )).localized(format!("Unknown column: {}",
+                    spec.column
+                ), format!("Coluna desconhecida: {}",
                     spec.column
                 )));
             }

@@ -1,4 +1,5 @@
-import { useMemo } from 'react';
+import { useLocalizedMemo } from '@/i18n/use-localized-memo';
+import { t, useLocale } from '@/i18n';
 import { splitAnswer, type AnswerSpan } from '@/lib/assistant/answer-text';
 
 /**
@@ -6,7 +7,8 @@ import { splitAnswer, type AnswerSpan } from '@/lib/assistant/answer-text';
  * blocos de código em monoespaçado. O texto do modelo nunca vira HTML.
  */
 export function AnswerText({ text }: { text: string }) {
-  const blocks = useMemo(() => splitAnswer(text), [text]);
+  useLocale();
+  const blocks = useLocalizedMemo(() => splitAnswer(text), [text]);
 
   return (
     <div className="flex flex-col gap-2">
@@ -15,7 +17,11 @@ export function AnswerText({ text }: { text: string }) {
           <pre
             key={index}
             className="overflow-x-auto rounded-md bg-surface-2 px-3 py-2 font-mono text-small text-fg"
-            aria-label={block.language ? `Código ${block.language}` : 'Código'}
+            aria-label={
+              block.language
+                ? t('assistant.code', { arg0: block.language })
+                : t('assistant.code_2')
+            }
           >
             <code>{block.code}</code>
           </pre>
@@ -33,6 +39,7 @@ export function AnswerText({ text }: { text: string }) {
 }
 
 function Spans({ spans }: { spans: AnswerSpan[] }) {
+  useLocale();
   return spans.map((span, index) =>
     span.code ? (
       <code

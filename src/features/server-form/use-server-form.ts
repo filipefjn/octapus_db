@@ -1,5 +1,8 @@
+import { localizedNotice } from '@/i18n/notification';
+import { useLocalizedMemo } from '@/i18n/use-localized-memo';
+import { t, useLocale } from '@/i18n';
 import { open as openFileDialog } from '@tauri-apps/plugin-dialog';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import type { DatabaseType, ServerInput } from '@/api/types/server.types';
 import { useAssistantAvailable } from '@/queries/use-assistant-status';
@@ -50,6 +53,7 @@ export const useServerForm = ({
   server,
   defaultGroupId = null,
 }: ServerFormProps) => {
+  useLocale();
   const [form, setForm] = useState<ServerInput>(emptyForm);
   const [openRemoveDialog, setOpenRemoveDialog] = useState(false);
 
@@ -141,8 +145,13 @@ export const useServerForm = ({
   /** CA própria em PEM para os modos `verify-*` */
   const chooseRootCert = async () => {
     const path = await openFileDialog({
-      title: 'Certificado da CA (PEM)',
-      filters: [{ name: 'Certificado', extensions: ['pem', 'crt', 'cer'] }],
+      title: t('server-form.ca_certificate_pem'),
+      filters: [
+        {
+          name: t('server-form.certificate'),
+          extensions: ['pem', 'crt', 'cer'],
+        },
+      ],
       defaultPath: form.sslRootCert ?? undefined,
     });
     if (typeof path === 'string') setField('sslRootCert', path);
@@ -155,7 +164,7 @@ export const useServerForm = ({
     assistantAvailable &&
     capsByType[form.dbType]?.assistantSampleValues === true;
 
-  const disableSave = useMemo(() => {
+  const disableSave = useLocalizedMemo(() => {
     // No SQLite a URI é o caminho do arquivo, e é o único campo obrigatório
     // além do nome — o ramo `hasUri` já cobre esse caso. A senha não é
     // obrigatória: na edição vale a salva, e há banco sem senha.
@@ -175,7 +184,7 @@ export const useServerForm = ({
 
   /** O banco abre as conexões num fuso escolhido (só o Postgres) */
   const canSetTimezone = capsByType[form.dbType]?.sessionTimezone === true;
-  const timezoneOptions = useMemo(
+  const timezoneOptions = useLocalizedMemo(
     () =>
       // Só quando a opção aparece: são centenas de nomes
       canSetTimezone && form.displayTimezone != null
@@ -194,7 +203,7 @@ export const useServerForm = ({
     setField('displayTimezone', enabled ? localTimezone() : null);
 
   // Testar não pede a senha na edição: em branco, vale a salva
-  const canTest = useMemo(() => {
+  const canTest = useLocalizedMemo(() => {
     const hasUri = !!form.connectionUri?.trim();
     return (hasUri || (!!form.host && !!form.port)) && !testServer.isPending;
   }, [form, testServer.isPending]);
@@ -213,14 +222,18 @@ export const useServerForm = ({
     try {
       if (isEditMode) {
         await updateServer.mutateAsync({ id: server.id, input: form });
-        toast.success('Servidor atualizado.');
+        toast.success(localizedNotice(() => t('server-form.server_updated')));
       } else {
         await createServer.mutateAsync(form);
-        toast.success('Servidor adicionado.');
+        toast.success(localizedNotice(() => t('server-form.server_added')));
       }
       onClose();
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : String(error));
+      toast.error(
+        localizedNotice(() =>
+          error instanceof Error ? error.message : String(error),
+        ),
+      );
     }
   };
 
@@ -229,10 +242,14 @@ export const useServerForm = ({
 
     try {
       await deleteServer.mutateAsync(server.id);
-      toast.success('Servidor removido.');
+      toast.success(localizedNotice(() => t('server-form.server_removed')));
       onClose();
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : String(error));
+      toast.error(
+        localizedNotice(() =>
+          error instanceof Error ? error.message : String(error),
+        ),
+      );
     }
   };
 

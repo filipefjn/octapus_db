@@ -1,3 +1,4 @@
+import { t } from '@/i18n';
 import type { SchemaDrift, ShapeGroup } from '@/api/types/catalog.types';
 import { formatCount } from '@/lib/format-count';
 
@@ -17,7 +18,9 @@ function diffLabel(missing: number, extra: number): string {
 function listNames(names: string[]): string {
   const shown = names.slice(0, NAMES_IN_TITLE).join(', ');
   const rest = names.length - NAMES_IN_TITLE;
-  return rest > 0 ? `${shown} e mais ${formatCount(rest)}` : shown;
+  return rest > 0
+    ? t('connection-tree.and_more', { arg0: shown, arg1: formatCount(rest) })
+    : shown;
 }
 
 /** Aviso na linha de um schema fora do formato principal */
@@ -26,12 +29,28 @@ export function driftBadge(
 ): { label: string; title: string } | undefined {
   if (!drift || (drift.missing === 0 && drift.extra === 0)) return undefined;
   const parts = [
-    drift.missing > 0 && `faltam ${plural(drift.missing, 'tabela', 'tabelas')}`,
-    drift.extra > 0 && `sobram ${plural(drift.extra, 'tabela', 'tabelas')}`,
+    drift.missing > 0 &&
+      t('connection-tree.missing', {
+        arg0: plural(
+          drift.missing,
+          t('connection-tree.table'),
+          t('connection-tree.tables_2'),
+        ),
+      }),
+    drift.extra > 0 &&
+      t('connection-tree.extra', {
+        arg0: plural(
+          drift.extra,
+          t('connection-tree.table'),
+          t('connection-tree.tables_2'),
+        ),
+      }),
   ].filter(Boolean);
   return {
     label: diffLabel(drift.missing, drift.extra),
-    title: `Fora do formato principal: ${parts.join(' e ')}`,
+    title: t('connection-tree.differs_from_the_main_structure', {
+      arg0: parts.join(t('connection-tree.and')),
+    }),
   };
 }
 
@@ -48,15 +67,23 @@ export function shapeGroupRow(group: ShapeGroup): {
   const subLabel = formatCount(group.schemas);
   switch (group.role) {
     case 'dominant':
-      return { name: 'Formato principal', subLabel };
+      return { name: t('connection-tree.main_structure'), subLabel };
     case 'variant': {
       const lines = [
-        `Variação com ${plural(group.tables ?? 0, 'tabela', 'tabelas')}`,
-        group.missing.length > 0 && `Faltam: ${listNames(group.missing)}`,
-        group.extra.length > 0 && `Sobram: ${listNames(group.extra)}`,
+        t('connection-tree.variant_with', {
+          arg0: plural(
+            group.tables ?? 0,
+            t('connection-tree.table'),
+            t('connection-tree.tables_2'),
+          ),
+        }),
+        group.missing.length > 0 &&
+          t('connection-tree.missing_2', { arg0: listNames(group.missing) }),
+        group.extra.length > 0 &&
+          t('connection-tree.extra_2', { arg0: listNames(group.extra) }),
       ].filter(Boolean);
       return {
-        name: 'Variação',
+        name: t('connection-tree.variant'),
         subLabel,
         badge: {
           label: diffLabel(group.missing.length, group.extra.length),
@@ -65,6 +92,6 @@ export function shapeGroupRow(group: ShapeGroup): {
       };
     }
     case 'other':
-      return { name: 'Outros schemas', subLabel };
+      return { name: t('connection-tree.other_schemas'), subLabel };
   }
 }

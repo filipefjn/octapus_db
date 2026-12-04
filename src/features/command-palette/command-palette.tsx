@@ -1,3 +1,4 @@
+import { t, useLocale } from '@/i18n';
 import {
   Dialog,
   DialogContent,
@@ -18,6 +19,7 @@ import { useCommandPalette } from './use-command-palette';
  * open — keeping the virtualizer's lifecycle tied to its scroll element.
  */
 export function CommandPalette() {
+  useLocale();
   const {
     open,
     setOpen,
@@ -43,9 +45,11 @@ export function CommandPalette() {
         // sobre o scrim do diálogo; opaca se o sistema reduzir transparência.
         className="top-[112px] translate-y-0 gap-0 overflow-hidden rounded-xl border-glass-border bg-glass p-0 shadow-glass backdrop-blur-[24px] backdrop-saturate-[1.4] reduced-transparency:bg-surface-3 reduced-transparency:backdrop-blur-none sm:max-w-[640px]"
       >
-        <DialogTitle className="sr-only">Command Palette</DialogTitle>
+        <DialogTitle className="sr-only">
+          {t('command-palette.command_palette')}
+        </DialogTitle>
         <DialogDescription className="sr-only">
-          Buscar e executar comandos
+          {t('command-palette.find_and_run_commands')}
         </DialogDescription>
 
         <PaletteContent

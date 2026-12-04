@@ -1,3 +1,4 @@
+import { t, useLocale } from '@/i18n';
 import { Alert02Icon } from '@hugeicons/core-free-icons';
 import { lazy, Suspense } from 'react';
 import { Button } from '@/components/ui/button';
@@ -16,6 +17,7 @@ const loading = (
 
 /** Termo de consentimento antes do primeiro uso (RN-11) */
 export function ConsentView() {
+  useLocale();
   const {
     term,
     isLoading,
@@ -34,11 +36,11 @@ export function ConsentView() {
       <ContentState
         icon={Alert02Icon}
         tone="danger"
-        title="Não consegui carregar o termo"
+        title={t('assistant.could_not_load_the_consent_form')}
         description={error}
         action={
           <Button variant="outline" size="sm" onClick={retry}>
-            Tentar de novo
+            {t('assistant.try_again')}
           </Button>
         }
       />
@@ -49,9 +51,7 @@ export function ConsentView() {
     <div className="flex h-full min-h-0 flex-col">
       <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4 scrollbar-thin">
         <p className="mb-3 text-small text-fg-subtle">
-          Antes de usar, leia o termo. A pergunta, a estrutura do banco e a
-          consulta gerada são registradas no servidor para a pesquisa — os dados
-          do seu banco não.
+          {t('assistant.read_the_consent_form_before_using_the_assistant_your')}
         </p>
         <Suspense fallback={loading}>
           <Markdown onOpenLink={openLink}>{term.body}</Markdown>
@@ -63,10 +63,12 @@ export function ConsentView() {
         </span>
         <div className="flex gap-2">
           <Button variant="ghost" size="sm" onClick={signOut}>
-            Sair
+            {t('assistant.sign_out')}
           </Button>
           <Button size="sm" onClick={acceptTerm} disabled={isAccepting}>
-            {isAccepting ? 'Aceitando…' : 'Li e aceito'}
+            {isAccepting
+              ? t('assistant.accepting')
+              : t('assistant.i_have_read_and_accept')}
           </Button>
         </div>
       </div>

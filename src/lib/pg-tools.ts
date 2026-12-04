@@ -1,26 +1,34 @@
+import { nativeMessage } from '@/i18n/native-messages';
+import { t } from '@/i18n';
 import type { PgToolsInstall, PgToolsProblem } from '@/api/types/backup.types';
 import { isLinux, isMac } from './platform';
 
 /** Como instalar as ferramentas do Postgres neste sistema */
 export function pgToolsInstallHint(): string {
   if (isMac) {
-    return 'Instale com "brew install libpq" ou pelo Postgres.app.';
+    return t('shared.install_with_brew_install_libpq_or_through_postgres_app');
   }
   if (isLinux) {
-    return 'Instale o pacote do cliente (no Ubuntu/Debian: "sudo apt install postgresql-client").';
+    return t('shared.install_the_client_package_on_ubuntu_debian_sudo_apt');
   }
-  return 'Instale pelo instalador do PostgreSQL e marque "Command Line Tools".';
+  return t('shared.use_the_postgresql_installer_and_select_command_line_tools');
 }
 
 /** Frase para o usuário sobre o que impede o backup/restore */
 export function describePgToolsProblem(problem: PgToolsProblem): string {
   switch (problem.kind) {
     case 'notFound':
-      return `O pg_dump não foi encontrado. ${pgToolsInstallHint()}`;
+      return t('shared.pg_dump_was_not_found', { arg0: pgToolsInstallHint() });
     case 'invalidConfigured':
-      return `${problem.message} Escolha outra pasta nas Preferências ou volte para a detecção automática.`;
+      return t('shared.choose_another_folder_in_settings_or_switch_back_to', {
+        arg0: nativeMessage(problem.message),
+      });
     case 'clientTooOld':
-      return `O pg_dump ${problem.client} é mais antigo que o servidor (${problem.server}) e não consegue ler esse banco. Instale a versão ${problem.server.split('.')[0]} ou mais nova.`;
+      return t('shared.pg_dump_is_older_than_the_server_and_cannot', {
+        arg0: problem.client,
+        arg1: problem.server,
+        arg2: problem.server.split('.')[0],
+      });
   }
 }
 
@@ -28,11 +36,11 @@ export function describePgToolsProblem(problem: PgToolsProblem): string {
 export function pgToolsSourceLabel(source: PgToolsInstall['source']): string {
   switch (source) {
     case 'configured':
-      return 'pasta escolhida';
+      return t('shared.selected_folder');
     case 'path':
       return 'PATH';
     case 'knownLocation':
-      return 'detectada';
+      return t('shared.detected');
   }
 }
 

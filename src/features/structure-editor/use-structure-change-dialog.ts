@@ -1,3 +1,4 @@
+import { localizedNotice } from '@/i18n/notification';
 import toast from 'react-hot-toast';
 import type { StructureChange } from '@/api/types/structure.types';
 import { errorMessage } from '@/lib/error-message';
@@ -16,7 +17,7 @@ const PREVIEW_DEBOUNCE_MS = 250;
 
 interface Options {
   /** Mensagem do toast quando der certo */
-  success: string;
+  success: () => string;
   /** Depois de aplicar e antes de fechar (expandir o schema, fechar a aba) */
   onApplied?: () => void;
 }
@@ -61,11 +62,11 @@ export function useStructureChangeDialog(
         database: target.database,
         change,
       });
-      toast.success(success);
+      toast.success(localizedNotice(success));
       onApplied?.();
       close();
     } catch (failure) {
-      toast.error(errorMessage(failure));
+      toast.error(localizedNotice(() => errorMessage(failure)));
     }
   };
 

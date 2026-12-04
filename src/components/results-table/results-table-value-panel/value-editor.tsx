@@ -1,4 +1,6 @@
-import { memo, useMemo } from 'react';
+import { useLocalizedMemo } from '@/i18n/use-localized-memo';
+import { useLocale } from '@/i18n/locale';
+import { memo } from 'react';
 import CodeMirror from '@uiw/react-codemirror';
 import { json } from '@codemirror/lang-json';
 import type { Extension } from '@codemirror/state';
@@ -41,15 +43,16 @@ export const ValueEditor = memo(
     onChange,
     onEscape,
   }: ValueEditorProps) => {
+    useLocale();
     const theme = useColorMode();
-    const editorTheme = useMemo(
+    const editorTheme = useLocalizedMemo(
       () => inkEditorTheme(theme === 'dark'),
       [theme],
     );
 
     const lazyLanguage = useLazyLanguage(lazyLanguageFor(format));
 
-    const extensions = useMemo(() => {
+    const extensions = useLocalizedMemo(() => {
       const list: Extension[] = [
         disableSpellcheck,
         format === 'json' ? jsonLanguage : lazyLanguage,

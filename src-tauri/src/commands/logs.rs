@@ -11,7 +11,7 @@ pub fn open_log_dir(app: AppHandle) -> Result<()> {
     let dir = app
         .path()
         .app_log_dir()
-        .map_err(|e| Error::External(format!("Pasta de logs indisponível: {e}")))?;
+        .map_err(|e| Error::External(format!("Pasta de logs indisponível: {e}")).localized(format!("Log folder unavailable: {e}"), format!("Pasta de logs indisponível: {e}")))?;
     let file = dir.join(format!("{LOG_FILE_NAME}.log"));
 
     let opened = if file.exists() {
@@ -19,7 +19,7 @@ pub fn open_log_dir(app: AppHandle) -> Result<()> {
     } else {
         app.opener().open_path(dir.to_string_lossy(), None::<&str>)
     };
-    opened.map_err(|e| Error::External(format!("Não foi possível abrir {}: {e}", dir.display())))
+    opened.map_err(|e| Error::External(format!("Não foi possível abrir {}: {e}", dir.display())).localized(format!("Could not open {}: {e}", dir.display()), format!("Não foi possível abrir {}: {e}", dir.display())))
 }
 
 /// A webview avisa quando a rede dela muda de estado ou quando a janela volta

@@ -206,7 +206,7 @@ pub async fn assistant_turn_ask(
     } = input;
     let question = question.trim().to_string();
     if question.is_empty() {
-        return Err(Error::InvalidQuery("Empty question".into()));
+        return Err(Error::InvalidQuery("Empty question".into()).localized("Enter a question".to_string(), "Digite uma pergunta".to_string()));
     }
     let db_type = assistant_db_type(&state, server_id)?;
     let sample_values = servers::get_by_id_meta(&state.storage, server_id)?.assistant_sample_values;
@@ -230,7 +230,7 @@ pub async fn assistant_turn_ask(
         if Some(conversation.summary.paradigm.as_str()) != prompts::paradigm(db_type) {
             return Err(Error::InvalidState(
                 "the conversation belongs to another database type".into(),
-            ));
+            ).localized("This conversation belongs to another database type".to_string(), "Esta conversa pertence a outro tipo de banco".to_string()));
         }
 
         let schemas = conversation_schemas(db_type, schemas);
@@ -363,10 +363,10 @@ pub fn assistant_turn_cancel(state: State<'_, AppState>, client_turn_id: String)
 pub fn assistant_turn_reply(state: State<'_, AppState>, client_turn_id: String, reply: String) -> Result<bool> {
     let reply = reply.trim();
     if reply.is_empty() {
-        return Err(Error::InvalidQuery("Empty reply".into()));
+        return Err(Error::InvalidQuery("Empty reply".into()).localized("Enter a reply".to_string(), "Digite uma resposta".to_string()));
     }
     if reply.chars().count() > USER_REPLY_MAX {
-        return Err(Error::InvalidQuery(format!("The reply is longer than {USER_REPLY_MAX} characters")));
+        return Err(Error::InvalidQuery(format!("The reply is longer than {USER_REPLY_MAX} characters")).localized(format!("The reply exceeds {USER_REPLY_MAX} characters"), format!("A resposta passou de {USER_REPLY_MAX} caracteres")));
     }
     Ok(state.assistant.reply_turn(&client_turn_id, reply.to_string()))
 }
@@ -451,7 +451,7 @@ async fn report_manual_execution(
             outcome.row_count = Some(result.row_count as i64);
         }
         // Recusa do guard na revisão: a consulta editada não passou
-        Err(Error::GuardRejected(_)) => return,
+        Err(error) if matches!(error.source_error(), Error::GuardRejected(_)) => return,
         Err(error) => {
             let class = classify(error);
             outcome.execution = StageResult {
@@ -515,6 +515,8 @@ fn assistant_db_type(state: &State<'_, AppState>, server_id: i64) -> Result<Data
     if !supported {
         return Err(Error::UnsupportedType(format!(
             "the assistant does not support {db_type:?} yet"
+        )).localized(format!("The assistant does not support {db_type:?} yet"
+        ), format!("O assistente ainda não suporta {db_type:?}"
         )));
     }
     Ok(db_type)

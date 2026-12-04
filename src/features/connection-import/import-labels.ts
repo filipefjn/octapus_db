@@ -1,3 +1,4 @@
+import { t } from '@/i18n';
 import type {
   ImportCandidate,
   ImportSource,
@@ -25,16 +26,25 @@ export const SOURCE_ORDER: ImportSourceInfo['source'][] = [
 ];
 
 const PASSWORD_LABELS: Record<PasswordStorage, string> = {
-  file: 'com senhas',
-  keychain: 'senhas no Keychain',
-  none: 'sem senhas',
+  get file() {
+    return t('connection-import.with_passwords');
+  },
+  get keychain() {
+    return t('connection-import.passwords_in_keychain');
+  },
+  get none() {
+    return t('connection-import.without_passwords');
+  },
 };
 
 /** "5 conexões · com senhas" ou por que a origem não está disponível */
 export function sourceSummary(info: ImportSourceInfo): string {
-  if (!info.path) return 'Não encontrado nesta máquina';
-  if (info.count === 0) return 'Nenhuma conexão salva';
-  const count = info.count === 1 ? '1 conexão' : `${info.count} conexões`;
+  if (!info.path) return t('connection-import.not_found_on_this_machine');
+  if (info.count === 0) return t('connection-import.no_saved_connections');
+  const count =
+    info.count === 1
+      ? t('connection-import.1_connection')
+      : t('connection-import.connections', { arg0: info.count });
   return `${count} · ${PASSWORD_LABELS[info.passwords]}`;
 }
 
@@ -43,11 +53,29 @@ export function sourceSummary(info: ImportSourceInfo): string {
  * URLs coladas não têm arquivo (e nunca aparecem como origem detectada).
  */
 export const SOURCE_FILE_HINTS: Partial<Record<ImportSource, string>> = {
-  dbeaver: 'data-sources.json da pasta .dbeaver do projeto',
-  tableplus: 'Connections.plist da pasta Data do TablePlus',
-  pgadmin: 'JSON de Tools › Import/Export Servers, ou o pgadmin4.db',
-  beekeeper: 'app.db da pasta do Beekeeper Studio',
-  datagrip: 'dataSources.xml da pasta .idea do projeto',
+  get dbeaver() {
+    return t(
+      'connection-import.data_sources_json_from_the_project_s_dbeaver_folder',
+    );
+  },
+  get tableplus() {
+    return t(
+      'connection-import.connections_plist_from_the_tableplus_data_folder',
+    );
+  },
+  get pgadmin() {
+    return t(
+      'connection-import.json_from_tools_import_export_servers_or_pgadmin4_db',
+    );
+  },
+  get beekeeper() {
+    return t('connection-import.app_db_from_the_beekeeper_studio_folder');
+  },
+  get datagrip() {
+    return t(
+      'connection-import.datasources_xml_from_the_project_s_idea_folder',
+    );
+  },
 };
 
 export interface WarningLabel {
@@ -62,38 +90,51 @@ export function warningLabel(warning: ImportWarning): WarningLabel {
     case 'sshTunnel':
       return {
         label: 'SSH',
-        title: `Passa por túnel SSH${warning.host ? ` (${warning.host})` : ''}, que o Octapus ainda não suporta. Será importada, mas só conecta com o túnel aberto por fora.`,
+        title: t(
+          'connection-import.uses_an_ssh_tunnel_which_octapus_does_not_support',
+          { arg0: warning.host ? ` (${warning.host})` : '' },
+        ),
         tone: 'warning',
       };
     case 'unsupportedType':
       return {
         label: warning.driver,
-        title: `O Octapus ainda não abre ${warning.driver}.`,
+        title: t('connection-import.octapus_does_not_support_yet', {
+          arg0: warning.driver,
+        }),
         tone: 'danger',
       };
     case 'noPassword':
       return {
-        label: 'Sem senha',
-        title:
-          'A senha não veio do app de origem: informe ao editar o servidor.',
+        label: t('connection-import.no_password'),
+        title: t(
+          'connection-import.the_password_was_not_provided_by_the_source_app',
+        ),
         tone: 'neutral',
       };
     case 'sslSystemCa':
       return {
         label: 'SSL',
-        title: `Usava ${warning.mode}: o certificado é conferido contra as CAs do sistema. Se o app de origem usava uma CA própria, escolha o arquivo ao editar o servidor.`,
+        title: t(
+          'connection-import.used_the_certificate_is_checked_against_system_cas_if',
+          { arg0: warning.mode },
+        ),
         tone: 'neutral',
       };
     case 'clientCertificate':
       return {
-        label: 'Certificado',
-        title: 'Usava certificado de cliente, que o Octapus ainda não suporta.',
+        label: t('connection-import.certificate'),
+        title: t(
+          'connection-import.used_a_client_certificate_which_octapus_does_not_support',
+        ),
         tone: 'warning',
       };
     case 'fileMissing':
       return {
-        label: 'Arquivo ausente',
-        title: `${warning.path} não existe nesta máquina.`,
+        label: t('connection-import.missing_file'),
+        title: t('connection-import.does_not_exist_on_this_machine', {
+          arg0: warning.path,
+        }),
         tone: 'warning',
       };
   }

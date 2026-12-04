@@ -1,3 +1,4 @@
+import { t, useLocale } from '@/i18n';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { memo, useCallback, useEffect, useRef } from 'react';
 import { cn } from '@/lib/utils';
@@ -42,6 +43,7 @@ export const ResultsTableVertical = memo(
     onLoadMore,
     onKeyDown,
   }: ResultsTableVerticalProps) => {
+    useLocale();
     const containerRef = useRef<HTMLDivElement>(null);
 
     // Field axis (one row per column).
@@ -101,7 +103,7 @@ export const ResultsTableVertical = memo(
         // Focável para o Tab que troca a visualização (`ResultsTable`)
         data-results-view="vertical"
         role="grid"
-        aria-label="Resultados na vertical"
+        aria-label={t('results-table.vertical_results')}
         tabIndex={0}
         onKeyDown={onKeyDown}
         className="relative h-full w-full overflow-auto scrollbar-thin outline-none"
@@ -115,7 +117,7 @@ export const ResultsTableVertical = memo(
             className="sticky left-0 z-30 flex items-center border-r border-line-subtle bg-surface-2 px-2.5 font-display text-section font-semibold text-fg-subtle"
             style={{ width: `${LABEL_WIDTH}px`, height: `${HEADER_HEIGHT}px` }}
           >
-            Coluna
+            {t('results-table.column')}
           </div>
           {virtualRecords.map(virtualRecord => {
             const added = isRowAdded(virtualRecord.index);

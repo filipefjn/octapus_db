@@ -1,3 +1,4 @@
+import { t, useLocale } from '@/i18n';
 import { Spinner } from '@/components/ui/spinner';
 import { cn } from '@/lib/utils';
 import type { SqlPreviewProps } from './structure-editor.types';
@@ -11,8 +12,9 @@ export function SqlPreview({
   statements,
   error,
   isLoading,
-  emptyLabel = 'Nada para alterar.',
+  emptyLabel = t('structure-editor.nothing_to_change'),
 }: SqlPreviewProps) {
+  useLocale();
   const text = statements?.map(statement => `${statement};`).join('\n\n');
 
   return (

@@ -283,7 +283,7 @@ fn postgres_only(server: &Server) -> Result<()> {
     } else {
         Err(Error::UnsupportedDatabase(
             "Backup e restauração só existem para PostgreSQL.".into(),
-        ))
+        ).localized("Backup and restore are only available for PostgreSQL.".to_string(), "Backup e restauração só existem para PostgreSQL.".to_string()))
     }
 }
 

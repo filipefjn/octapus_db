@@ -39,6 +39,10 @@ pub(crate) async fn entry_for(
         return Err(Error::UnsupportedDatabase(format!(
             "metadata catalog is not available for {:?}",
             meta.db_type
+        )).localized(format!("Metadata catalog is not available for {:?}",
+            meta.db_type
+        ), format!("O catálogo de metadados não está disponível para {:?}",
+            meta.db_type
         )));
     }
 
@@ -107,7 +111,7 @@ pub async fn catalog_children(
     let page = entry
         .read()
         .children(&path, filter.as_deref(), offset, limit.min(MAX_PAGE));
-    page.ok_or_else(|| Error::NotFound(format!("{path:?} in {database}")))
+    page.ok_or_else(|| Error::NotFound(format!("{path:?} in {database}")).localized(format!("{path:?} in {database}"), format!("{path:?} em {database}")))
 }
 
 /// Busca fuzzy num database ou, sem `serverId`/`database`, em todos os

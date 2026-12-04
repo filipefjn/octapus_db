@@ -1,3 +1,5 @@
+import { localizedNotice } from '@/i18n/notification';
+import { t } from '@/i18n';
 import toast from 'react-hot-toast';
 import { loadSession, saveSession } from '@/api/session';
 import type { SortSpec } from '@/api/types/browse.types';
@@ -223,9 +225,12 @@ function persist(): Promise<void> {
       lastSaved = null;
       console.error('Falha ao salvar a sessão das abas:', error);
       // Id fixo: uma falha repetida (disco cheio) não empilha um toast por tecla.
-      toast.error('Não foi possível salvar as abas abertas', {
-        id: 'tabs-session-save',
-      });
+      toast.error(
+        localizedNotice(() => t('stores.could_not_save_open_tabs')),
+        {
+          id: 'tabs-session-save',
+        },
+      );
     });
 
   return queue;

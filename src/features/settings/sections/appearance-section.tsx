@@ -1,3 +1,5 @@
+import { LanguageSetting } from './language-setting';
+import { t, useLocale } from '@/i18n';
 import { Button } from '@/components/ui/button';
 import { Add01Icon, MinusSignIcon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
@@ -28,43 +30,126 @@ import { useAppearanceSection } from './use-appearance-section';
  */
 const THEMES: { value: Theme; label: string; scope: string; dark: boolean }[] =
   [
-    { value: 'abissal', label: 'Abissal', scope: '', dark: true },
-    { value: 'nacar', label: 'Nácar', scope: '', dark: false },
-    { value: 'fossa', label: 'Fossa', scope: 'fossa', dark: true },
-    { value: 'recife', label: 'Recife', scope: 'recife', dark: true },
+    {
+      value: 'abissal',
+      get label() {
+        return t('settings.abyssal');
+      },
+      scope: '',
+      dark: true,
+    },
+    {
+      value: 'nacar',
+      get label() {
+        return t('settings.pearl');
+      },
+      scope: '',
+      dark: false,
+    },
+    {
+      value: 'fossa',
+      get label() {
+        return t('settings.trench');
+      },
+      scope: 'fossa',
+      dark: true,
+    },
+    {
+      value: 'recife',
+      get label() {
+        return t('settings.reef');
+      },
+      scope: 'recife',
+      dark: true,
+    },
   ];
 
 const ACCENTS: { value: Accent; label: string }[] = [
-  { value: 'tinta', label: 'Tinta' },
+  {
+    value: 'tinta',
+    get label() {
+      return t('settings.ink');
+    },
+  },
   { value: 'coral', label: 'Coral' },
   { value: 'biolume', label: 'Biolume' },
-  { value: 'alga', label: 'Alga' },
-  { value: 'ambar', label: 'Âmbar' },
-  { value: 'azul', label: 'Azul' },
+  {
+    value: 'alga',
+    get label() {
+      return t('settings.algae');
+    },
+  },
+  {
+    value: 'ambar',
+    get label() {
+      return t('settings.amber');
+    },
+  },
+  {
+    value: 'azul',
+    get label() {
+      return t('settings.blue');
+    },
+  },
 ];
 
 const DENSITY_OPTIONS: { value: Density; label: string }[] = [
-  { value: 'compact', label: 'Compacta' },
+  {
+    value: 'compact',
+    get label() {
+      return t('settings.compact');
+    },
+  },
   { value: 'normal', label: 'Normal' },
-  { value: 'comfy', label: 'Confortável' },
+  {
+    value: 'comfy',
+    get label() {
+      return t('settings.comfortable');
+    },
+  },
 ];
 
 const MASCOT_OPTIONS: { value: MascotMode; label: string }[] = [
-  { value: 'always', label: 'Sempre' },
-  { value: 'busy', label: 'Quando ocupado' },
-  { value: 'never', label: 'Nunca' },
+  {
+    value: 'always',
+    get label() {
+      return t('settings.always');
+    },
+  },
+  {
+    value: 'busy',
+    get label() {
+      return t('settings.when_busy');
+    },
+  },
+  {
+    value: 'never',
+    get label() {
+      return t('settings.never');
+    },
+  },
 ];
 
 const UI_FONTS: { value: UiFont; label: string }[] = [
   { value: 'geist', label: 'Geist' },
   { value: 'inter', label: 'Inter' },
-  { value: 'system', label: 'Do sistema' },
+  {
+    value: 'system',
+    get label() {
+      return t('settings.system');
+    },
+  },
 ];
 
 const MONO_FONTS: { value: MonoFont; label: string }[] = [
   { value: 'geist', label: 'Geist Mono' },
   { value: 'jetbrains', label: 'JetBrains Mono' },
-  { value: 'system', label: 'Do sistema' },
+  {
+    value: 'system',
+    get label() {
+      return t('settings.system');
+    },
+  },
 ];
 
 function ThemeSwatch({
@@ -76,6 +161,7 @@ function ThemeSwatch({
   selected: boolean;
   onSelect: () => void;
 }) {
+  useLocale();
   return (
     <button
       type="button"
@@ -103,13 +189,22 @@ function ThemeSwatch({
 }
 
 export function AppearanceSection() {
+  useLocale();
   const appearance = useAppearanceSection();
 
   return (
     <div>
-      <SettingRow label="Tema" description="Ou siga o claro/escuro do sistema.">
+      <LanguageSetting />
+      <SettingRow
+        label={t('settings.theme')}
+        description={t('settings.or_follow_the_system_light_dark_setting')}
+      >
         <div className="flex flex-col items-end gap-2">
-          <div className="flex gap-2" role="group" aria-label="Tema">
+          <div
+            className="flex gap-2"
+            role="group"
+            aria-label={t('settings.theme')}
+          >
             {THEMES.map(option => (
               <ThemeSwatch
                 key={option.value}
@@ -128,16 +223,22 @@ export function AppearanceSection() {
               appearance.theme === 'system' && 'bg-active text-fg',
             )}
           >
-            Seguir o sistema
+            {t('settings.follow_system')}
           </button>
         </div>
       </SettingRow>
 
       <SettingRow
-        label="Acento"
-        description="A cor das ações principais, da seleção e do foco."
+        label={t('settings.accent')}
+        description={t(
+          'settings.color_for_primary_actions_selection_and_focus',
+        )}
       >
-        <div className="flex gap-2" role="radiogroup" aria-label="Acento">
+        <div
+          className="flex gap-2"
+          role="radiogroup"
+          aria-label={t('settings.accent')}
+        >
           {ACCENTS.map(option => {
             const selected = appearance.accent === option.value;
             return (
@@ -162,26 +263,26 @@ export function AppearanceSection() {
       </SettingRow>
 
       <SettingRow
-        label="Densidade"
-        description="Altura das linhas da grade, da árvore e dos menus."
+        label={t('settings.density')}
+        description={t('settings.row_height_in_the_grid_tree_and_menus')}
       >
         <SegmentedControl<Density>
           size="sm"
-          aria-label="Densidade"
+          aria-label={t('settings.density')}
           value={appearance.density}
           onValueChange={appearance.setDensity}
           options={DENSITY_OPTIONS}
         />
       </SettingRow>
 
-      <SettingRow label="Fonte da interface">
+      <SettingRow label={t('settings.interface_font')}>
         <Select
           value={appearance.uiFont}
           onValueChange={value => appearance.setUiFont(value as UiFont)}
         >
           <SelectTrigger
             size="sm"
-            aria-label="Fonte da interface"
+            aria-label={t('settings.interface_font')}
             className="w-40"
           >
             <SelectValue />
@@ -197,8 +298,8 @@ export function AppearanceSection() {
       </SettingRow>
 
       <SettingRow
-        label="Fonte dos dados"
-        description="Grade, editor SQL e atalhos."
+        label={t('settings.data_font')}
+        description={t('settings.grid_sql_editor_and_keyboard_shortcuts')}
       >
         <Select
           value={appearance.monoFont}
@@ -206,7 +307,7 @@ export function AppearanceSection() {
         >
           <SelectTrigger
             size="sm"
-            aria-label="Fonte dos dados"
+            aria-label={t('settings.data_font')}
             className="w-40 font-mono"
           >
             <SelectValue />
@@ -223,13 +324,15 @@ export function AppearanceSection() {
 
       <SettingRow
         label="Zoom"
-        description="Aumenta ou diminui a janela inteira. Também pelos atalhos de zoom."
+        description={t(
+          'settings.scale_the_entire_window_you_can_also_use_zoom',
+        )}
       >
         <div className="flex items-center gap-1">
           <Button
             variant="ghost"
             size="icon-xs"
-            aria-label="Diminuir o zoom"
+            aria-label={t('settings.zoom_out')}
             disabled={!appearance.canZoomOut}
             onClick={appearance.zoomOut}
           >
@@ -239,7 +342,7 @@ export function AppearanceSection() {
             variant="ghost"
             size="xs"
             className="w-12 tabular-nums"
-            aria-label="Voltar o zoom a 100%"
+            aria-label={t('settings.reset_zoom_to_100')}
             onClick={appearance.resetZoom}
           >
             {Math.round(appearance.zoom * 100)}%
@@ -247,7 +350,7 @@ export function AppearanceSection() {
           <Button
             variant="ghost"
             size="icon-xs"
-            aria-label="Aumentar o zoom"
+            aria-label={t('settings.zoom_in')}
             disabled={!appearance.canZoomIn}
             onClick={appearance.zoomIn}
           >
@@ -258,8 +361,10 @@ export function AppearanceSection() {
 
       <SettingRow
         htmlFor="appearance-zebra"
-        label="Listras na grade"
-        description="Linhas alternadas com um fundo um pouco diferente."
+        label={t('settings.striped_grid_rows')}
+        description={t(
+          'settings.use_a_slightly_different_background_for_alternating_rows',
+        )}
       >
         <Switch
           id="appearance-zebra"
@@ -269,12 +374,14 @@ export function AppearanceSection() {
       </SettingRow>
 
       <SettingRow
-        label="Polvo"
-        description="Na barra de status e nas telas vazias. Quando ocupado: só enquanto algo roda."
+        label={t('settings.octopus')}
+        description={t(
+          'settings.shown_in_the_status_bar_and_empty_screens_when',
+        )}
       >
         <SegmentedControl<MascotMode>
           size="sm"
-          aria-label="Polvo"
+          aria-label={t('settings.octopus')}
           value={appearance.mascot}
           onValueChange={appearance.setMascot}
           options={MASCOT_OPTIONS}

@@ -1,4 +1,6 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useLocalizedMemo } from '@/i18n/use-localized-memo';
+import { useLocale } from '@/i18n/locale';
+import { useEffect, useRef } from 'react';
 import CodeMirror, { type ReactCodeMirrorRef } from '@uiw/react-codemirror';
 import {
   autocompletion,
@@ -108,8 +110,9 @@ export function PromptEditor({
   ariaLabel,
   className,
 }: PromptEditorProps) {
+  useLocale();
   const appTheme = useColorMode();
-  const editorTheme = useMemo(
+  const editorTheme = useLocalizedMemo(
     () => inkEditorTheme(appTheme === 'dark'),
     [appTheme],
   );
@@ -123,7 +126,7 @@ export function PromptEditor({
   const sourceRef = useRef(completionSource);
   sourceRef.current = completionSource;
 
-  const extensions = useMemo(
+  const extensions = useLocalizedMemo(
     () => [
       EditorView.lineWrapping,
       EditorView.contentAttributes.of({

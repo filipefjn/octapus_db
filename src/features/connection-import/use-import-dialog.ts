@@ -1,5 +1,8 @@
+import { localizedNotice } from '@/i18n/notification';
+import { useLocalizedMemo } from '@/i18n/use-localized-memo';
+import { t, useLocale } from '@/i18n';
 import { open as openFileDialog } from '@tauri-apps/plugin-dialog';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useState } from 'react';
 import toast from 'react-hot-toast';
 import type {
   ImportPreview,
@@ -26,23 +29,30 @@ import {
 export function resultMessage(result: ImportResult): string {
   const parts = [
     result.imported === 1
-      ? '1 conexão importada.'
-      : `${result.imported} conexões importadas.`,
+      ? t('connection-import.1_connection_imported')
+      : t('connection-import.connections_imported', { arg0: result.imported }),
   ];
   if (result.groupsCreated > 0) {
     parts.push(
       result.groupsCreated === 1
-        ? '1 grupo criado.'
-        : `${result.groupsCreated} grupos criados.`,
+        ? t('connection-import.1_group_created')
+        : t('connection-import.groups_created', { arg0: result.groupsCreated }),
     );
   }
   if (result.withoutPassword > 0) {
     parts.push(
-      `${result.withoutPassword} sem senha — informe ao editar o servidor.`,
+      t(
+        'connection-import.without_passwords_enter_them_when_editing_the_servers',
+        { arg0: result.withoutPassword },
+      ),
     );
   }
   if (result.keychainDenied) {
-    parts.push('O acesso ao Keychain foi negado: o resto veio sem senha.');
+    parts.push(
+      t(
+        'connection-import.keychain_access_was_denied_the_remaining_connections_were_imported',
+      ),
+    );
   }
   return parts.join(' ');
 }
@@ -53,6 +63,7 @@ export function resultMessage(result: ImportResult): string {
  * aqui — o backend as guarda presas ao token da prévia.
  */
 export function useImportDialog(open: boolean) {
+  useLocale();
   const close = useImportDialogStore(state => state.close);
   const sources = useImportSources(open);
   const { data: groups = [] } = useServerGroups();
@@ -68,7 +79,7 @@ export function useImportDialog(open: boolean) {
   const [keepGroups, setKeepGroups] = useState(true);
   const [targetGroupId, setTargetGroupId] = useState<number | null>(null);
 
-  const orderedSources = useMemo(() => {
+  const orderedSources = useLocalizedMemo(() => {
     const byKey = new Map(sources.data?.map(info => [info.source, info]));
     return SOURCE_ORDER.flatMap(source => byKey.get(source) ?? []);
   }, [sources.data]);
@@ -79,9 +90,11 @@ export function useImportDialog(open: boolean) {
         const data = await preview.mutateAsync(request);
         if (data.candidates.length === 0) {
           toast.error(
-            request.source === 'urls'
-              ? 'Nenhuma URL de conexão reconhecida.'
-              : 'Nenhuma conexão encontrada nesse arquivo.',
+            localizedNotice(() =>
+              request.source === 'urls'
+                ? t('connection-import.no_recognized_connection_urls')
+                : t('connection-import.no_connections_found_in_this_file'),
+            ),
           );
           return;
         }
@@ -90,7 +103,11 @@ export function useImportDialog(open: boolean) {
           new Set(data.candidates.filter(selectedByDefault).map(c => c.key)),
         );
       } catch (error) {
-        toast.error(error instanceof Error ? error.message : String(error));
+        toast.error(
+          localizedNotice(() =>
+            error instanceof Error ? error.message : String(error),
+          ),
+        );
       }
     },
     [preview],
@@ -106,10 +123,12 @@ export function useImportDialog(open: boolean) {
       const path = await openFileDialog({
         multiple: false,
         directory: false,
-        title: `Conexões do ${SOURCE_LABELS[info.source]}`,
+        title: t('connection-import.connections_2', {
+          arg0: SOURCE_LABELS[info.source],
+        }),
         filters: [
           { name: SOURCE_LABELS[info.source], extensions: info.fileExtensions },
-          { name: 'Todos os arquivos', extensions: ['*'] },
+          { name: t('connection-import.all_files'), extensions: ['*'] },
         ],
       });
       if (typeof path === 'string') void read({ source: info.source, path });
@@ -141,7 +160,7 @@ export function useImportDialog(open: boolean) {
     setSelected(allChosen ? new Set() : new Set(selectable.map(c => c.key)));
   }, [allChosen, selectable]);
 
-  const serverNames = useMemo(
+  const serverNames = useLocalizedMemo(
     () => new Map(servers.map(server => [server.id, server.name])),
     [servers],
   );
@@ -167,10 +186,14 @@ export function useImportDialog(open: boolean) {
         keepGroups: keepGroups && result.groups.length > 0,
         targetGroupId,
       });
-      toast.success(resultMessage(outcome));
+      toast.success(localizedNotice(() => resultMessage(outcome)));
       close();
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : String(error));
+      toast.error(
+        localizedNotice(() =>
+          error instanceof Error ? error.message : String(error),
+        ),
+      );
     }
   }, [
     chosen,

@@ -1,3 +1,4 @@
+import { t } from '@/i18n';
 import { FLAT_SCHEMA, type CatalogSearchHit } from '@/api/types/catalog.types';
 import type { Server } from '@/api/types/server.types';
 import { formatCount } from '@/lib/format-count';
@@ -97,7 +98,10 @@ export function catalogHitToItem(
     },
     label: hit.name,
     indices: highlight(query, hit.name),
-    subtitle: `em ${formatCount(schemas.total)} schemas · ${hit.database}`,
+    subtitle: t('command-palette.in_schemas', {
+      arg0: formatCount(schemas.total),
+      arg1: hit.database,
+    }),
   };
 }
 

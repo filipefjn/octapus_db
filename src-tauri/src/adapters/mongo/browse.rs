@@ -20,7 +20,7 @@ pub async fn fetch_table_data(
     {
         return Err(Error::InvalidQuery(
             "Raw WHERE is only supported for PostgreSQL".into(),
-        ));
+        ).localized("Raw WHERE expressions are only supported for PostgreSQL".to_string(), "Expressões WHERE livres só são suportadas no PostgreSQL".to_string()));
     }
 
     let coll = db.collection::<Document>(&request.table);

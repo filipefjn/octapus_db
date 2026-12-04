@@ -1,3 +1,4 @@
+import { t } from '@/i18n';
 import type {
   Completion,
   CompletionContext,
@@ -27,11 +28,19 @@ export interface MentionSourceOptions {
 }
 
 const RELATION_DETAIL: Partial<Record<CatalogNode['kind'], string>> = {
-  table: 'tabela',
+  get table() {
+    return t('assistant.table');
+  },
   view: 'view',
-  materializedView: 'view materializada',
-  foreign: 'tabela externa',
-  partitioned: 'tabela particionada',
+  get materializedView() {
+    return t('assistant.materialized_view');
+  },
+  get foreign() {
+    return t('assistant.foreign_table');
+  },
+  get partitioned() {
+    return t('assistant.partitioned_table');
+  },
 };
 
 const relationOption = (

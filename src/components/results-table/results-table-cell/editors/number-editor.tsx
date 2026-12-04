@@ -1,3 +1,4 @@
+import { t, useLocale } from '@/i18n';
 import { memo, useEffect, useId, useState } from 'react';
 import { EditorFooter } from './editor-footer';
 
@@ -14,6 +15,7 @@ export const NumberEditor = memo(function NumberEditor({
   onCancel,
   onSetNull,
 }: NumberEditorProps) {
+  useLocale();
   const [editValue, setEditValue] = useState(value);
   const fieldId = useId();
   const [error, setError] = useState<string | null>(null);
@@ -24,11 +26,11 @@ export const NumberEditor = memo(function NumberEditor({
 
   const validate = (v: string): boolean => {
     if (v.trim() === '') {
-      setError('Valor não pode ser vazio');
+      setError(t('results-table.value_cannot_be_empty'));
       return false;
     }
     if (isNaN(Number(v))) {
-      setError('Valor precisa ser um número válido');
+      setError(t('results-table.enter_a_valid_number'));
       return false;
     }
     setError(null);
@@ -59,7 +61,7 @@ export const NumberEditor = memo(function NumberEditor({
         htmlFor={fieldId}
         className="font-display text-section font-semibold text-fg-subtle"
       >
-        Editar número
+        {t('results-table.edit_number')}
       </label>
       <input
         id={fieldId}

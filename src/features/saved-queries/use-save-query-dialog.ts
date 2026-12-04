@@ -1,3 +1,5 @@
+import { localizedNotice } from '@/i18n/notification';
+import { t, useLocale } from '@/i18n';
 import { useState } from 'react';
 import toast from 'react-hot-toast';
 import { errorMessage } from '@/lib/error-message';
@@ -8,6 +10,7 @@ import { useTabsStore } from '@/stores/tabs-store';
 
 /** Dá nome à consulta da aba e a salva; a aba passa a ser essa consulta */
 export function useSaveQueryDialog(tabId: string) {
+  useLocale();
   const close = useSavedQueriesDialogStore(state => state.close);
   const setQuerySaved = useTabsStore(state => state.setQuerySaved);
   const { data: servers } = useServers();
@@ -29,10 +32,14 @@ export function useSaveQueryDialog(tabId: string) {
         database: tab.database,
       });
       setQuerySaved(tab.id, saved.id, saved.name);
-      toast.success(`Consulta "${saved.name}" salva`);
+      toast.success(
+        localizedNotice(() =>
+          t('saved-queries.query_saved', { arg0: saved.name }),
+        ),
+      );
       close();
     } catch (error) {
-      toast.error(errorMessage(error));
+      toast.error(localizedNotice(() => errorMessage(error)));
     }
   };
 

@@ -1,3 +1,4 @@
+import { t, useLocale } from '@/i18n';
 import {
   ArrowDataTransferHorizontalIcon,
   CheckmarkCircle02Icon,
@@ -36,6 +37,7 @@ function Section({
   title: ReactNode;
   children: ReactNode;
 }) {
+  useLocale();
   return (
     <section className="flex flex-col gap-2">
       <h3 className="font-display text-section font-semibold text-fg-subtle">
@@ -53,6 +55,7 @@ function TableList({
   tables: string[];
   variant: 'danger' | 'info';
 }) {
+  useLocale();
   return (
     <div className="flex flex-wrap gap-1.5">
       {tables.map(table => (
@@ -77,6 +80,7 @@ export function SchemaCompareDialog({
   open,
   dialog,
 }: SchemaCompareDialogProps) {
+  useLocale();
   const {
     base,
     setBase,
@@ -103,10 +107,13 @@ export function SchemaCompareDialog({
     <Dialog open={open} onOpenChange={next => !next && close()}>
       <DialogContent className="sm:max-w-xl">
         <DialogHeader>
-          <DialogTitle>Comparar schemas</DialogTitle>
+          <DialogTitle>{t('schema-compare.compare_schemas')}</DialogTitle>
           <DialogDescription>
-            Em <span className="font-mono text-fg">{dialog.database}</span>:
-            tabelas e colunas do outro schema contra a base.
+            {t('schema-compare.in')}{' '}
+            <span className="font-mono text-fg">{dialog.database}</span>
+            {t(
+              'schema-compare.tables_and_columns_in_the_comparison_schema_versus_the',
+            )}
           </DialogDescription>
         </DialogHeader>
 
@@ -118,7 +125,7 @@ export function SchemaCompareDialog({
           }}
         >
           <Input
-            label="Base"
+            label={t('schema-compare.base')}
             placeholder="schema"
             autoFocus={!base}
             className="flex-1"
@@ -132,13 +139,13 @@ export function SchemaCompareDialog({
             variant="ghost"
             size="icon"
             className="mb-0.5"
-            aria-label="Inverter base e outro"
+            aria-label={t('schema-compare.swap_base_and_comparison_schemas')}
             onClick={swap}
           >
             <HugeiconsIcon icon={ArrowDataTransferHorizontalIcon} />
           </Button>
           <Input
-            label="Comparar com"
+            label={t('schema-compare.compare_with')}
             placeholder="schema"
             autoFocus={!!base}
             className="flex-1"
@@ -165,7 +172,7 @@ export function SchemaCompareDialog({
             {isComparing ? (
               <p className="flex items-center gap-2 text-body text-fg-muted">
                 <Spinner className="size-3.5 text-fg-subtle" />
-                Comparando…
+                {t('schema-compare.comparing')}
               </p>
             ) : error ? (
               <p className="text-body text-danger">{error}</p>
@@ -175,20 +182,25 @@ export function SchemaCompareDialog({
                   icon={CheckmarkCircle02Icon}
                   className="size-4 text-success"
                 />
-                Mesmas tabelas e colunas nos dois ({formatCount(result.common)}{' '}
-                {result.common === 1 ? 'tabela' : 'tabelas'}).
+                {t('schema-compare.both_have_the_same_tables_and_columns')}
+                {formatCount(result.common)}{' '}
+                {result.common === 1
+                  ? t('schema-compare.table')
+                  : t('schema-compare.tables')}
+                ).
               </p>
             ) : result ? (
               <div className="flex flex-col gap-5">
                 <p className="text-small text-fg-subtle tabular-nums">
-                  {formatCount(result.common)} em comum ·{' '}
-                  {formatCount(result.different.length)} com colunas diferentes
+                  {formatCount(result.common)} {t('schema-compare.in_common')}{' '}
+                  {formatCount(result.different.length)}{' '}
+                  {t('schema-compare.with_different_columns')}
                 </p>
                 {result.onlyInBase.length > 0 && (
                   <Section
                     title={
                       <>
-                        Só em{' '}
+                        {t('schema-compare.only_in')}{' '}
                         <span className="font-mono normal-case">
                           {result.base}
                         </span>
@@ -202,7 +214,7 @@ export function SchemaCompareDialog({
                   <Section
                     title={
                       <>
-                        Só em{' '}
+                        {t('schema-compare.only_in')}{' '}
                         <span className="font-mono normal-case">
                           {result.other}
                         </span>
@@ -213,7 +225,7 @@ export function SchemaCompareDialog({
                   </Section>
                 )}
                 {result.different.length > 0 && (
-                  <Section title="Colunas diferentes">
+                  <Section title={t('schema-compare.different_columns')}>
                     <ul className="flex flex-col gap-3">
                       {result.different.map(({ table, changes }) => (
                         <li key={table} className="flex flex-col gap-1">
@@ -255,14 +267,14 @@ export function SchemaCompareDialog({
 
         <DialogFooter>
           <Button variant="ghost" size="sm" onClick={close}>
-            Fechar
+            {t('schema-compare.close')}
           </Button>
           <Button
             size="sm"
             disabled={!canCompare || isComparing}
             onClick={compare}
           >
-            Comparar
+            {t('schema-compare.compare')}
           </Button>
         </DialogFooter>
       </DialogContent>

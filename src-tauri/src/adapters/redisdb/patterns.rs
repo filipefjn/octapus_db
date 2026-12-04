@@ -124,7 +124,7 @@ pub async fn sample(conn: &mut ConnectionManager, pattern: &str) -> Result<KeyPa
     };
     match tokio::time::timeout(SAMPLE_TIMEOUT, work).await {
         Ok(result) => result,
-        Err(_) => Err(Error::Query("sampling the key patterns timed out".into())),
+        Err(_) => Err(Error::Query("sampling the key patterns timed out".into()).localized("Key pattern sampling timed out".to_string(), "A amostragem de padrões de chave excedeu o tempo limite".to_string())),
     }
 }
 

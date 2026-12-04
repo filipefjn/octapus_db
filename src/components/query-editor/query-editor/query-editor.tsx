@@ -1,8 +1,9 @@
+import { useLocalizedMemo } from '@/i18n/use-localized-memo';
+import { t, useLocale } from '@/i18n';
 import {
   useCallback,
   useEffect,
   useImperativeHandle,
-  useMemo,
   useRef,
   type Ref,
 } from 'react';
@@ -360,7 +361,7 @@ function getMongoFieldCompletions(
         label: method,
         type: 'function',
         apply: `${method}()`,
-        detail: 'MongoDB method',
+        detail: t('query-editor.mongodb_method'),
         boost: 30,
       });
     }
@@ -390,7 +391,7 @@ function createMongoCompletionSource(options: {
     {
       label: 'db',
       type: 'variable',
-      detail: 'MongoDB database object',
+      detail: t('query-editor.mongodb_database_object'),
       boost: 30,
     },
     ...createMongoSchemaCompletions(options.schema),
@@ -398,30 +399,30 @@ function createMongoCompletionSource(options: {
       label: method,
       type: 'function',
       apply: `${method}()`,
-      detail: 'MongoDB method',
+      detail: t('query-editor.mongodb_method'),
       boost: 15,
     })),
     ...MONGO_OPERATORS.map(operator => ({
       label: operator,
       type: 'constant',
-      detail: 'MongoDB operator',
+      detail: t('query-editor.mongodb_operator'),
       boost: 20,
     })),
     snippetCompletion('db.${collection}.find({ ${filter} });', {
       label: 'find',
-      detail: 'MongoDB find query',
+      detail: t('query-editor.mongodb_find_query'),
       type: 'function',
     }),
     snippetCompletion('db.${collection}.findOne({ ${filter} });', {
       label: 'findOne',
-      detail: 'MongoDB findOne query',
+      detail: t('query-editor.mongodb_findone_query'),
       type: 'function',
     }),
     snippetCompletion(
       'db.${collection}.aggregate([\n  { $match: { ${filter} } }\n]);',
       {
         label: 'aggregate',
-        detail: 'MongoDB aggregation',
+        detail: t('query-editor.mongodb_aggregation'),
         type: 'function',
       },
     ),
@@ -429,7 +430,7 @@ function createMongoCompletionSource(options: {
       'db.${collection}.updateOne(\n  { ${filter} },\n  { $set: { ${field}: ${value} } }\n);',
       {
         label: 'updateOne',
-        detail: 'MongoDB updateOne query',
+        detail: t('query-editor.mongodb_updateone_query'),
         type: 'function',
       },
     ),
@@ -542,7 +543,7 @@ export function QueryEditor({
   theme,
   readOnly = false,
   autoFocus = false,
-  placeholderText = 'Write your query...',
+  placeholderText = t('query-editor.write_your_query'),
   fontSize = 13,
   runMode = 'selection-or-all',
   onRun: onRunProp,
@@ -552,9 +553,10 @@ export function QueryEditor({
   className,
   ref,
 }: QueryEditorProps) {
+  useLocale();
   const appTheme = useColorMode();
   const resolvedTheme = theme ?? appTheme;
-  const editorTheme = useMemo(
+  const editorTheme = useLocalizedMemo(
     () => inkEditorTheme(resolvedTheme === 'dark'),
     [resolvedTheme],
   );
@@ -571,14 +573,14 @@ export function QueryEditor({
   const mongoLanguage = useLazyLanguage(
     dialect === 'mongo' ? 'javascript' : null,
   );
-  const languageExtension = useMemo(() => {
+  const languageExtension = useLocalizedMemo(() => {
     if (dialect === 'mongo') return mongoLanguage;
 
     // Com o corpo das strings `$$` como SQL (sql-language.ts)
     return postgresSupport();
   }, [dialect, mongoLanguage]);
 
-  const completionExtension = useMemo(() => {
+  const completionExtension = useLocalizedMemo(() => {
     // Os wrappers guardam memo por cláusula, então precisam nascer e morrer junto com a
     // extensão — por isso são construídos aqui dentro.
     const sources =
@@ -613,7 +615,7 @@ export function QueryEditor({
    * tema base, e sem empatar na especificidade o `opacity: .7` dele continuaria vencendo —
    * era o que deixava o cabeçalho translúcido.
    */
-  const completionSectionTheme = useMemo(
+  const completionSectionTheme = useLocalizedMemo(
     () =>
       EditorView.theme({
         '.cm-tooltip.cm-tooltip-autocomplete > ul > completion-section': {
@@ -668,7 +670,7 @@ export function QueryEditor({
     { 'editor.complete': startCompletion },
     { preventDefault: true },
   );
-  const runQueryKeymap = useMemo(
+  const runQueryKeymap = useLocalizedMemo(
     () => Prec.highest(keymap.of([...runBindings, ...completionBindings])),
     [runBindings, completionBindings],
   );
@@ -680,7 +682,7 @@ export function QueryEditor({
   // que há uma consulta pendente ou um resultado vazio, mesmo sem popup na tela — e o Esc
   // logo depois de digitar "não fazia nada". Por isso ele vai na frente do autocomplete e
   // só cede quando há opções visíveis.
-  const singleLineExtensions = useMemo(() => {
+  const singleLineExtensions = useLocalizedMemo(() => {
     if (!singleLine) return [];
 
     return [
@@ -703,7 +705,7 @@ export function QueryEditor({
     ];
   }, [singleLine, onRun, runMode]);
 
-  const escapeKeymap = useMemo(() => {
+  const escapeKeymap = useLocalizedMemo(() => {
     if (!singleLine || !onEscape) return [];
 
     return Prec.highest(
@@ -721,7 +723,7 @@ export function QueryEditor({
   }, [singleLine, onEscape]);
 
   // O mesmo conjunto que o `<CodeMirror>` do @uiw montava a partir das props.
-  const defaultExtensions = useMemo(
+  const defaultExtensions = useLocalizedMemo(
     () => [
       EditorView.theme({
         '&': {
@@ -760,7 +762,7 @@ export function QueryEditor({
     [height, minHeight, maxHeight, editorTheme, readOnly, singleLine],
   );
 
-  const extensions = useMemo(() => {
+  const extensions = useLocalizedMemo(() => {
     return [
       ...defaultExtensions,
       // Antes do `completionExtension`: no mesmo `Prec`, quem vem primeiro vence.

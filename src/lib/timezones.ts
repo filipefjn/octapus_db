@@ -38,7 +38,8 @@ export function timezoneOffsetLabel(name: string, at: Date = new Date()) {
     if (!part) return null;
     // `GMT-03:00` → `UTC−03:00`; `GMT` puro é o próprio UTC
     const offset = part.replace('GMT', '').replace('-', '−');
-    return `UTC${offset || '±00:00'}`;
+    if (!offset || offset === '+00:00') return 'UTC±00:00';
+    return `UTC${offset}`;
   } catch {
     return null;
   }

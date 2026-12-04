@@ -1,3 +1,4 @@
+import { t } from '@/i18n';
 import type {
   BackupOptions,
   BackupTarget,
@@ -24,16 +25,35 @@ export const FORMAT_OPTIONS: { value: DumpFormat; label: string }[] = [
 ];
 
 export const FORMAT_HINTS: Record<DumpFormat, string> = {
-  custom: 'Compactado. Restaura pelo Octapus ou pelo pg_restore.',
+  get custom() {
+    return t('backup.compressed_restore_with_octapus_or_pg_restore');
+  },
   // O pg_dump 17.6+ escreve `\restrict` no script: comando do psql, que
   // outros clientes SQL não entendem
-  plain: 'Texto legível. Restaurado pelo Octapus ou pelo psql.',
+  get plain() {
+    return t('backup.readable_text_restore_with_octapus_or_psql');
+  },
 };
 
 export const CONTENT_OPTIONS: { value: DumpContent; label: string }[] = [
-  { value: 'all', label: 'Estrutura e dados' },
-  { value: 'schemaOnly', label: 'Só estrutura' },
-  { value: 'dataOnly', label: 'Só dados' },
+  {
+    value: 'all',
+    get label() {
+      return t('backup.structure_and_data');
+    },
+  },
+  {
+    value: 'schemaOnly',
+    get label() {
+      return t('backup.structure_only');
+    },
+  },
+  {
+    value: 'dataOnly',
+    get label() {
+      return t('backup.data_only');
+    },
+  },
 ];
 
 /**
@@ -99,10 +119,10 @@ export function restoreToolsProblem(
     return describePgToolsProblem(problem);
   }
   if (format === 'custom' && !selected?.pgRestore) {
-    return 'Não há pg_restore na pasta das ferramentas do PostgreSQL — ele é preciso para ler arquivos .dump.';
+    return t('backup.pg_restore_is_missing_from_the_postgresql_tools_folder');
   }
   if (format === 'plain' && !selected?.psql) {
-    return 'Não há psql na pasta das ferramentas do PostgreSQL — ele é preciso para rodar scripts .sql.';
+    return t('backup.psql_is_missing_from_the_postgresql_tools_folder_it');
   }
   return null;
 }

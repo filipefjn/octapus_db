@@ -1,3 +1,4 @@
+import { t, useLocale } from '@/i18n';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -22,6 +23,7 @@ import { useNewQueryDialog } from './use-new-query-dialog';
  * database. Com aba aberta o Cmd/Ctrl+T nem passa por aqui.
  */
 export function NewQueryDialog() {
+  useLocale();
   const {
     open,
     servers,
@@ -41,11 +43,11 @@ export function NewQueryDialog() {
     <Dialog open={open} onOpenChange={next => !next && close()}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Nova consulta</DialogTitle>
+          <DialogTitle>{t('new-query-dialog.new_query')}</DialogTitle>
           <DialogDescription>
             {servers.length === 0
-              ? 'Cadastre um servidor na barra lateral para abrir uma consulta.'
-              : 'Escolha onde a consulta vai rodar.'}
+              ? t('new-query-dialog.add_a_server_in_the_sidebar_to_open_a')
+              : t('new-query-dialog.choose_where_to_run_the_query')}
           </DialogDescription>
         </DialogHeader>
 
@@ -59,7 +61,9 @@ export function NewQueryDialog() {
             }}
           >
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor="new-query-server">Servidor</Label>
+              <Label htmlFor="new-query-server">
+                {t('new-query-dialog.server')}
+              </Label>
               <Select
                 value={serverId == null ? '' : String(serverId)}
                 onValueChange={value => setServerId(Number(value))}
@@ -78,7 +82,9 @@ export function NewQueryDialog() {
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor="new-query-database">Database</Label>
+              <Label htmlFor="new-query-database">
+                {t('new-query-dialog.database')}
+              </Label>
               <Select
                 value={database}
                 onValueChange={setDatabase}
@@ -87,7 +93,9 @@ export function NewQueryDialog() {
                 <SelectTrigger id="new-query-database" className="w-full">
                   <SelectValue
                     placeholder={
-                      isLoadingDatabases ? 'Conectando…' : 'Nenhum database'
+                      isLoadingDatabases
+                        ? t('new-query-dialog.connecting')
+                        : t('new-query-dialog.no_databases')
                     }
                   />
                 </SelectTrigger>
@@ -110,7 +118,7 @@ export function NewQueryDialog() {
 
         <DialogFooter>
           <Button variant="ghost" size="sm" onClick={close}>
-            Cancelar
+            {t('new-query-dialog.cancel')}
           </Button>
           <Button
             size="sm"
@@ -120,7 +128,7 @@ export function NewQueryDialog() {
             // Cmd/Ctrl+T e Enter já abre no servidor sugerido; Shift+Tab troca
             autoFocus
           >
-            Abrir consulta
+            {t('new-query-dialog.open_query')}
           </Button>
         </DialogFooter>
       </DialogContent>

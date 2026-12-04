@@ -1,3 +1,4 @@
+import { t } from '@/i18n';
 import {
   AiChat02Icon,
   Bug01Icon,
@@ -23,44 +24,69 @@ import type { SettingsSection } from './settings-dialog.types';
 export const SETTINGS_SECTIONS: SettingsSection[] = [
   {
     id: 'appearance',
-    label: 'Aparência',
-    description: 'Tema e visual do app.',
+    get label() {
+      return t('settings.appearance');
+    },
+    get description() {
+      return t('settings.theme_and_appearance');
+    },
     icon: PaintBoardIcon,
     Component: AppearanceSection,
   },
   {
     id: 'shortcuts',
-    label: 'Atalhos',
-    description:
-      'As teclas de cada ação. Uma ação aceita mais de uma tecla — as setas e o hjkl do vim, por exemplo.',
+    get label() {
+      return t('settings.keyboard_shortcuts');
+    },
+    get description() {
+      return t(
+        'settings.keyboard_shortcuts_for_each_action_an_action_can_have',
+      );
+    },
     icon: KeyboardIcon,
     Component: ShortcutsSection,
   },
   {
     id: 'pg-tools',
     label: 'PostgreSQL',
-    description: 'Programas do PostgreSQL usados no backup e na restauração.',
+    get description() {
+      return t('settings.postgresql_programs_used_for_backup_and_restore');
+    },
     icon: DatabaseIcon,
     Component: PgToolsSection,
   },
   {
     id: 'assistant',
-    label: 'Assistente',
-    description: 'Perguntas em linguagem natural sobre o banco.',
+    get label() {
+      return t('settings.assistant');
+    },
+    get description() {
+      return t(
+        'settings.ask_questions_about_your_database_in_natural_language',
+      );
+    },
     icon: AiChat02Icon,
     Component: AssistantSection,
   },
   {
     id: 'updates',
-    label: 'Atualizações',
-    description: 'Como o Octapus procura versões novas.',
+    get label() {
+      return t('settings.updates');
+    },
+    get description() {
+      return t('settings.how_octapus_checks_for_new_versions');
+    },
     icon: Download04Icon,
     Component: UpdatesSection,
   },
   {
     id: 'diagnostics',
-    label: 'Diagnóstico',
-    description: 'O registro do que o app fez, para investigar um problema.',
+    get label() {
+      return t('settings.diagnostics');
+    },
+    get description() {
+      return t('settings.app_activity_logs_for_troubleshooting');
+    },
     icon: Bug01Icon,
     Component: DiagnosticsSection,
   },

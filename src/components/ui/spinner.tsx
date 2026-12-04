@@ -1,3 +1,4 @@
+import { t, useLocale } from '@/i18n';
 import { cn } from '@/lib/utils';
 
 /** Posição de cada ventosa no arco (margem de baixo, em % do tamanho) e atraso */
@@ -15,10 +16,11 @@ const SUCKERS = [
  * (`currentColor`) e o tamanho do `size-*`, como um ícone.
  */
 function Spinner({ className, ...props }: React.ComponentProps<'span'>) {
+  useLocale();
   return (
     <span
       role="status"
-      aria-label="Carregando"
+      aria-label={t('ui.loading')}
       className={cn('inline-flex size-4 shrink-0', className)}
       {...props}
     >

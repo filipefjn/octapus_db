@@ -1,3 +1,4 @@
+import { t, useLocale } from '@/i18n';
 import { PendingChangesDialog } from '@/components/results-table/pending-changes-dialog';
 import { pendingCountLabel } from '@/components/results-table/pending-changes';
 import type { ClosingTab } from './query-tabs.types';
@@ -14,21 +15,18 @@ export function CloseTabDialog({
   onConfirm,
   onCancel,
 }: CloseTabDialogProps) {
+  useLocale();
   const count = closing?.pendingCount ?? 0;
 
   return (
     <PendingChangesDialog
       open={closing?.open ?? false}
-      title="Descartar as alterações pendentes?"
-      description={
-        <>
-          A aba <span className="font-medium text-fg">{closing?.title}</span>{' '}
-          tem {pendingCountLabel(count)} que não{' '}
-          {count === 1 ? 'foi salva' : 'foram salvas'} no banco. Fechar a aba
-          descarta {count === 1 ? 'essa alteração' : 'essas alterações'}.
-        </>
-      }
-      discardLabel="Descartar e fechar"
+      title={t('query-tabs.discard_pending_changes')}
+      description={t('query-tabs.the_tab_has_not_yet_saved_to_the_database', {
+        arg0: closing?.title ?? '',
+        arg1: pendingCountLabel(count),
+      })}
+      discardLabel={t('query-tabs.discard_and_close')}
       onDiscard={onConfirm}
       onCancel={onCancel}
     />

@@ -80,7 +80,7 @@ pub trait CatalogSource: Send {
     async fn relation_columns(&mut self, _relations: &[(String, String)]) -> Result<RelationColumns> {
         Err(Error::UnsupportedType(
             "comparing schemas is only available for PostgreSQL".into(),
-        ))
+        ).localized("Schema comparison is only available for PostgreSQL".to_string(), "A comparação de schemas só está disponível para PostgreSQL".to_string()))
     }
 
     /// Chaves estrangeiras com pelo menos uma ponta em `of` e as duas em
@@ -93,7 +93,7 @@ pub trait CatalogSource: Send {
     ) -> Result<Vec<ForeignKey>> {
         Err(Error::UnsupportedType(
             "foreign keys are only read for SQL databases".into(),
-        ))
+        ).localized("Foreign keys can only be read from SQL databases".to_string(), "Chaves estrangeiras só podem ser lidas de bancos SQL".to_string()))
     }
 
     /// Colunas (tipo, nulo, chave primária, comentário) e o comentário de cada
@@ -102,7 +102,7 @@ pub trait CatalogSource: Send {
     async fn relation_details(&mut self, _relations: &[(String, String)]) -> Result<Vec<RelationDetail>> {
         Err(Error::UnsupportedType(
             "relation details are only read for SQL databases".into(),
-        ))
+        ).localized("Relation details can only be read from SQL databases".to_string(), "Detalhes de relações só podem ser lidos de bancos SQL".to_string()))
     }
 
     /// O formato de cada coleção pedida (Mongo), por uma amostra aleatória
@@ -114,7 +114,7 @@ pub trait CatalogSource: Send {
     async fn infer_shape(&mut self, _collections: &[String], _values: bool) -> Result<Vec<CollectionShape>> {
         Err(Error::UnsupportedType(
             "shapes are only inferred for document databases".into(),
-        ))
+        ).localized("Structures can only be inferred for document databases".to_string(), "Estruturas só podem ser inferidas para bancos de documentos".to_string()))
     }
 
     /// As colunas de um schema cujo nome casa com `pattern` — um `LIKE` sem
@@ -124,7 +124,7 @@ pub trait CatalogSource: Send {
     async fn search_columns(&mut self, _schema: &str, _pattern: &str, _limit: usize) -> Result<Vec<ColumnMatch>> {
         Err(Error::UnsupportedType(
             "columns are only searched in SQL databases".into(),
-        ))
+        ).localized("Column search is only available for SQL databases".to_string(), "A busca de colunas só está disponível para bancos SQL".to_string()))
     }
 
     /// O comentário de cada schema pedido que tem um, na ordem que vier
@@ -139,21 +139,21 @@ pub trait CatalogSource: Send {
     async fn list_indexes(&mut self, _schema: &str, _table: Option<&str>) -> Result<Vec<IndexObject>> {
         Err(Error::UnsupportedType(
             "indexes are not listed for this database".into(),
-        ))
+        ).localized("Indexes cannot be listed for this database".to_string(), "Não é possível listar índices neste banco".to_string()))
     }
 
     /// Funções e procedures de um schema, sem as de extensões. Só o Postgres.
     async fn list_functions(&mut self, _schema: &str) -> Result<Vec<FunctionObject>> {
         Err(Error::UnsupportedType(
             "functions are only listed for PostgreSQL".into(),
-        ))
+        ).localized("Functions can only be listed for PostgreSQL".to_string(), "Funções só podem ser listadas no PostgreSQL".to_string()))
     }
 
     /// Sequences de um schema, com a coluna dona. Só o Postgres.
     async fn list_sequences(&mut self, _schema: &str) -> Result<Vec<SequenceObject>> {
         Err(Error::UnsupportedType(
             "sequences are only listed for PostgreSQL".into(),
-        ))
+        ).localized("Sequences can only be listed for PostgreSQL".to_string(), "Sequences só podem ser listadas no PostgreSQL".to_string()))
     }
 
     /// Triggers de um schema (sem `table`) ou de uma relação, sem os internos
@@ -161,7 +161,7 @@ pub trait CatalogSource: Send {
     async fn list_triggers(&mut self, _schema: &str, _table: Option<&str>) -> Result<Vec<TriggerObject>> {
         Err(Error::UnsupportedType(
             "triggers are not listed for this database".into(),
-        ))
+        ).localized("Triggers cannot be listed for this database".to_string(), "Não é possível listar triggers neste banco".to_string()))
     }
 
     /// Chaves estrangeiras que saem de um schema (sem `table`) ou de uma
@@ -169,7 +169,7 @@ pub trait CatalogSource: Send {
     async fn list_foreign_keys(&mut self, _schema: &str, _table: Option<&str>) -> Result<Vec<ForeignKeyObject>> {
         Err(Error::UnsupportedType(
             "foreign keys are not listed for this database".into(),
-        ))
+        ).localized("Foreign keys cannot be listed for this database".to_string(), "Não é possível listar chaves estrangeiras neste banco".to_string()))
     }
 
     /// A definição de um objeto (`CREATE VIEW…`, `CREATE INDEX…`, o corpo da
@@ -177,7 +177,7 @@ pub trait CatalogSource: Send {
     async fn definition(&mut self, _target: &ObjectRef) -> Result<Option<String>> {
         Err(Error::UnsupportedType(
             "definitions are not available for this database".into(),
-        ))
+        ).localized("Definitions are not available for this database".to_string(), "Definições não estão disponíveis para este banco".to_string()))
     }
 
     fn canceller(&self) -> Box<dyn SourceCanceller>;

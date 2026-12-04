@@ -39,6 +39,10 @@ pub fn read(file: &Path) -> Result<Vec<RawConnection>> {
         Error::InvalidState(format!(
             "{} não é um arquivo de conexões do TablePlus",
             file.display()
+        )).localized(format!("{} is not a TablePlus connections file",
+            file.display()
+        ), format!("{} não é um arquivo de conexões do TablePlus",
+            file.display()
         ))
     };
     let (document, format) = load(file).ok_or_else(invalid)?;

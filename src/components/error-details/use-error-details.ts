@@ -1,3 +1,4 @@
+import { localizedNotice } from '@/i18n/notification';
 import { writeText } from '@tauri-apps/plugin-clipboard-manager';
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
@@ -21,7 +22,11 @@ export const useErrorDetails = (details: ErrorDetails) => {
       await writeText(`${details.title}\n${details.message}`);
       setCopied(true);
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : String(error));
+      toast.error(
+        localizedNotice(() =>
+          error instanceof Error ? error.message : String(error),
+        ),
+      );
     }
   };
 

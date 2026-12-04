@@ -1,5 +1,8 @@
+import { localizedNotice } from '@/i18n/notification';
+import { useLocalizedMemo } from '@/i18n/use-localized-memo';
+import { t, useLocale } from '@/i18n';
 import { open } from '@tauri-apps/plugin-dialog';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useState } from 'react';
 import toast from 'react-hot-toast';
 import type { RestoreOptions, RestoreRequest } from '@/api/types/backup.types';
 import {
@@ -30,6 +33,7 @@ export const fileNameOf = (path: string) => path.split(/[\\/]/).at(-1) ?? path;
 export function useRestoreDialog(
   dialog: Extract<BackupDialog, { kind: 'restore' }>,
 ) {
+  useLocale();
   const { serverId, database } = dialog;
   const close = useBackupDialogStore(state => state.close);
   const addJob = useBackupJobsStore(state => state.add);
@@ -48,10 +52,13 @@ export function useRestoreDialog(
     const chosen = await open({
       multiple: false,
       directory: false,
-      title: 'Arquivo de backup',
+      title: t('backup.backup_file'),
       filters: [
-        { name: 'Backup do PostgreSQL', extensions: ['dump', 'backup', 'sql'] },
-        { name: 'Todos os arquivos', extensions: ['*'] },
+        {
+          name: t('backup.postgresql_backup'),
+          extensions: ['dump', 'backup', 'sql'],
+        },
+        { name: t('backup.all_files'), extensions: ['*'] },
       ],
     });
     if (typeof chosen === 'string') {
@@ -65,7 +72,7 @@ export function useRestoreDialog(
   const file = inspection.data ?? null;
   const format = file?.format ?? null;
 
-  const request = useMemo<RestoreRequest | null>(
+  const request = useLocalizedMemo<RestoreRequest | null>(
     () =>
       format
         ? {
@@ -113,7 +120,11 @@ export function useRestoreDialog(
       });
       close();
     } catch (failure) {
-      toast.error(failure instanceof Error ? failure.message : String(failure));
+      toast.error(
+        localizedNotice(() =>
+          failure instanceof Error ? failure.message : String(failure),
+        ),
+      );
     }
   };
 

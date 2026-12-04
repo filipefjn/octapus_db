@@ -1,3 +1,4 @@
+import { t, useLocale } from '@/i18n';
 import { Delete02Icon, Search01Icon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { useEffect, useRef } from 'react';
@@ -27,6 +28,7 @@ const preview = (query: string) =>
  * busca em cima, lista embaixo, tudo pelo teclado.
  */
 export function SavedQueriesDialog() {
+  useLocale();
   const dialog = useSavedQueriesDialog();
   const {
     items,
@@ -73,9 +75,11 @@ export function SavedQueriesDialog() {
         onKeyDown={onKeyDown}
         className="top-[112px] translate-y-0 gap-0 overflow-hidden rounded-xl border-glass-border bg-glass p-0 shadow-glass backdrop-blur-[24px] backdrop-saturate-[1.4] reduced-transparency:bg-surface-3 reduced-transparency:backdrop-blur-none sm:max-w-[640px]"
       >
-        <DialogTitle className="sr-only">Consultas salvas</DialogTitle>
+        <DialogTitle className="sr-only">
+          {t('saved-queries.saved_queries')}
+        </DialogTitle>
         <DialogDescription className="sr-only">
-          Buscar uma consulta salva e abrir numa aba ou inserir no editor
+          {t('saved-queries.find_a_saved_query_and_open_it_in_a')}
         </DialogDescription>
 
         <div className="flex h-14 items-center gap-3 border-b border-line-subtle pr-3.5 pl-[18px]">
@@ -87,8 +91,8 @@ export function SavedQueriesDialog() {
             autoFocus
             value={dialog.search}
             onChange={event => dialog.changeSearch(event.target.value)}
-            placeholder="Buscar consultas salvas…"
-            aria-label="Buscar consultas salvas"
+            placeholder={t('saved-queries.search_saved_queries')}
+            aria-label={t('saved-queries.search_saved_queries_2')}
             spellCheck={false}
             className="h-full w-full min-w-0 bg-transparent text-[16px] text-fg outline-hidden placeholder:text-fg-subtle"
           />
@@ -97,16 +101,18 @@ export function SavedQueriesDialog() {
         <div
           ref={listRef}
           role="listbox"
-          aria-label="Consultas salvas"
+          aria-label={t('saved-queries.saved_queries')}
           className="max-h-96 overflow-x-hidden overflow-y-auto px-2 pt-1 pb-2 scrollbar-thin"
         >
           {items.length === 0 ? (
             <div className="py-8 text-center text-body text-fg-subtle">
               {dialog.isLoading
-                ? 'Carregando…'
+                ? t('saved-queries.loading')
                 : dialog.hasAny
-                  ? 'Nenhuma consulta com esse nome.'
-                  : 'Nenhuma consulta salva ainda. Salve a do editor pela barra da aba de consulta.'}
+                  ? t('saved-queries.no_queries_with_that_name')
+                  : t(
+                      'saved-queries.no_saved_queries_yet_save_the_current_query_using',
+                    )}
             </div>
           ) : (
             items.map(({ saved, indices, compatible }, index) => {
@@ -157,7 +163,9 @@ export function SavedQueriesDialog() {
                           dialog.confirmDelete(saved);
                         }}
                       >
-                        {dialog.isDeleting ? 'Excluindo…' : 'Excluir'}
+                        {dialog.isDeleting
+                          ? t('saved-queries.deleting')
+                          : t('saved-queries.delete')}
                       </Button>
                       <Button
                         variant="ghost"
@@ -167,14 +175,16 @@ export function SavedQueriesDialog() {
                           dialog.cancelDelete();
                         }}
                       >
-                        Cancelar
+                        {t('saved-queries.cancel')}
                       </Button>
                     </span>
                   ) : (
                     <Button
                       variant="ghost"
                       size="icon-xs"
-                      aria-label={`Excluir a consulta ${saved.name}`}
+                      aria-label={t('saved-queries.delete_query', {
+                        arg0: saved.name,
+                      })}
                       className={cn(
                         'shrink-0 opacity-0 group-hover:opacity-100 focus-visible:opacity-100',
                         isActive && 'opacity-100',
@@ -196,11 +206,12 @@ export function SavedQueriesDialog() {
         {items.length > 0 && (
           <div className="flex h-9 items-center gap-4 border-t border-line-subtle px-3.5 text-small text-fg-muted">
             <span className="flex items-center gap-1.5">
-              <Kbd>↵</Kbd> Abrir em nova aba
+              <Kbd>↵</Kbd> {t('saved-queries.open_in_new_tab')}
             </span>
             {dialog.canInsert && (
               <span className="flex items-center gap-1.5">
-                <Kbd>{isMac ? '⌘↵' : 'Ctrl+↵'}</Kbd> Inserir no editor
+                <Kbd>{isMac ? '⌘↵' : 'Ctrl+↵'}</Kbd>{' '}
+                {t('saved-queries.insert_into_editor')}
               </span>
             )}
           </div>

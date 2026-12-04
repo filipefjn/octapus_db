@@ -1,3 +1,4 @@
+import { t, useLocale } from '@/i18n';
 import { memo, useEffect, useState } from 'react';
 
 import {
@@ -31,6 +32,7 @@ export const ArrayEditor = memo(function ArrayEditor({
   onCancel,
   onSetNull,
 }: ArrayEditorProps) {
+  useLocale();
   const [items, setItems] = useState<PgArrayElement[]>([]);
   const [raw, setRaw] = useState(value);
   // Multidimensional ou literal fora do padrão só dá para editar como texto.
@@ -58,7 +60,7 @@ export const ArrayEditor = memo(function ArrayEditor({
 
     const trimmed = raw.trim();
     if (!RAW_LITERAL.test(trimmed)) {
-      setError('Literal de array inválido — use o formato {a,b}');
+      setError(t('results-table.invalid_array_literal_use_the_format'));
       return;
     }
     onSave(trimmed);
@@ -75,7 +77,9 @@ export const ArrayEditor = memo(function ArrayEditor({
     const parsed = parsePgArray(raw);
     if (parsed === null) {
       setError(
-        'Não dá para editar em lista (array multidimensional ou literal inválido)',
+        t(
+          'results-table.cannot_edit_as_a_list_multidimensional_array_or_invalid',
+        ),
       );
       return;
     }
@@ -113,14 +117,16 @@ export const ArrayEditor = memo(function ArrayEditor({
     <div className="flex flex-col gap-2" onKeyDown={handleKeyDown}>
       <div className="flex items-center justify-between">
         <label className="font-display text-section font-semibold text-fg-subtle">
-          Editar {pgArrayTypeLabel(columnType)}
+          {t('results-table.edit')} {pgArrayTypeLabel(columnType)}
         </label>
         <button
           type="button"
           className="inline-flex h-6 items-center rounded-sm border border-control-border bg-control px-2 text-small text-fg shadow-control transition-colors hover:bg-active"
           onClick={toggleMode}
         >
-          {mode === 'list' ? 'Editar literal' : 'Editar em lista'}
+          {mode === 'list'
+            ? t('results-table.edit_literal')
+            : t('results-table.edit_as_list')}
         </button>
       </div>
 
@@ -128,7 +134,7 @@ export const ArrayEditor = memo(function ArrayEditor({
         <div className="flex flex-col gap-1">
           {items.length === 0 && (
             <span className="text-small text-fg-subtle italic py-1">
-              Array vazio
+              {t('results-table.empty_array')}
             </span>
           )}
 
@@ -166,7 +172,11 @@ export const ArrayEditor = memo(function ArrayEditor({
                 />
                 <button
                   type="button"
-                  title={item === null ? 'Voltar para texto' : 'Definir NULL'}
+                  title={
+                    item === null
+                      ? t('results-table.back_to_text')
+                      : t('results-table.set_to_null')
+                  }
                   className={cn(
                     'shrink-0 h-6 w-6 inline-flex items-center justify-center rounded-sm',
                     'text-xs text-fg-subtle hover:bg-hover hover:text-fg transition-colors',
@@ -178,7 +188,7 @@ export const ArrayEditor = memo(function ArrayEditor({
                 </button>
                 <button
                   type="button"
-                  title="Remover item"
+                  title={t('results-table.remove_item')}
                   className="shrink-0 size-6 inline-flex items-center justify-center rounded-sm text-xs text-fg-subtle hover:bg-hover hover:text-fg transition-colors"
                   onClick={() => removeItem(index)}
                 >
@@ -193,7 +203,7 @@ export const ArrayEditor = memo(function ArrayEditor({
             className="self-start inline-flex h-6 items-center rounded-sm border border-control-border bg-control px-2 text-small text-fg shadow-control transition-colors hover:bg-active"
             onClick={() => insertItem(items.length)}
           >
-            + Adicionar item
+            {t('results-table.add_item')}
           </button>
 
           <span

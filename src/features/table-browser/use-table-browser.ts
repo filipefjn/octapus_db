@@ -1,4 +1,7 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { localizedNotice } from '@/i18n/notification';
+import { useLocalizedMemo } from '@/i18n/use-localized-memo';
+import { t, useLocale } from '@/i18n';
+import { useCallback, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import type { SortSpec } from '@/api/types/browse.types';
 import { useHiddenColumnsReset } from '@/components/column-selector/use-hidden-columns-reset';
@@ -23,6 +26,7 @@ import { useTabsStore, type BrowseTab } from '@/stores/tabs-store';
 import { useValuePanelStore } from '@/stores/value-panel-store';
 
 export const useTableBrowser = (tab: BrowseTab) => {
+  useLocale();
   const setBrowseSort = useTabsStore(state => state.setBrowseSort);
   const setBrowseWhere = useTabsStore(state => state.setBrowseWhere);
   const setBrowseHiddenColumns = useTabsStore(
@@ -54,7 +58,7 @@ export const useTableBrowser = (tab: BrowseTab) => {
     defaultSchema: tab.schema ?? null,
     enabled: supportsSql,
   });
-  const whereCompletionExtensions = useMemo(
+  const whereCompletionExtensions = useLocalizedMemo(
     () => [
       sqlCompletion.prefetch,
       sqlFragmentContext({
@@ -106,9 +110,13 @@ export const useTableBrowser = (tab: BrowseTab) => {
           applyEdits: edits =>
             applyEditsMutation.mutateAsync({ ...base, edits }),
         });
-        toast.success(`${affected} linhas alteradas`);
+        toast.success(
+          localizedNotice(() =>
+            t('table-browser.rows_affected', { arg0: affected }),
+          ),
+        );
       } catch (error) {
-        toast.error(errorMessage(error));
+        toast.error(localizedNotice(() => errorMessage(error)));
         throw error; // let ResultsTable keep the pending changes for retry
       }
     },
@@ -135,7 +143,7 @@ export const useTableBrowser = (tab: BrowseTab) => {
   // The sort the backend is effectively applying: an explicit single-column
   // choice, or the PK-desc default (derived so the header can show it).
   const defaultSortColumn = data.editableInfo?.primaryKeyColumns[0];
-  const activeSort = useMemo<SortSpec | null>(
+  const activeSort = useLocalizedMemo<SortSpec | null>(
     () =>
       tab.sort[0] ??
       (defaultSortColumn
@@ -178,7 +186,7 @@ export const useTableBrowser = (tab: BrowseTab) => {
     setDraftWhere(tab.whereExpr);
   }, [tab.whereExpr]);
 
-  const hiddenColumns = useMemo(
+  const hiddenColumns = useLocalizedMemo(
     () => new Set(tab.hiddenColumns),
     [tab.hiddenColumns],
   );

@@ -46,7 +46,7 @@ pub async fn fetch_table_data(
     {
         return Err(Error::InvalidQuery(
             "Raw WHERE is only supported for PostgreSQL".into(),
-        ));
+        ).localized("Raw WHERE expressions are only supported for PostgreSQL".to_string(), "Expressões WHERE livres só são suportadas no PostgreSQL".to_string()));
     }
 
     for s in &request.sort {
@@ -147,6 +147,8 @@ fn validate_column(column: &str) -> Result<()> {
     } else {
         Err(Error::InvalidQuery(format!(
             "Unknown column: {column} (available: key, type, ttl, value)"
+        )).localized(format!("Unknown column: {column} (available: key, type, ttl, value)"
+        ), format!("Coluna desconhecida: {column} (disponíveis: key, type, ttl, value)"
         )))
     }
 }

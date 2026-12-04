@@ -75,6 +75,8 @@ pub async fn get_columns_ordered(
     if columns.is_empty() {
         return Err(Error::InvalidQuery(format!(
             "Table {schema}.{table} not found or has no columns"
+        )).localized(format!("Table {schema}.{table} not found or has no columns"
+        ), format!("A tabela {schema}.{table} não foi encontrada ou não tem colunas"
         )));
     }
 

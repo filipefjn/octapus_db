@@ -1,3 +1,5 @@
+import { nativeMessage } from '@/i18n/native-messages';
+import { t, useLocale, formatDuration } from '@/i18n';
 import {
   Alert02Icon,
   Cancel01Icon,
@@ -16,29 +18,42 @@ import type {
 import { useBackupJobCard } from './use-backup-job-card';
 
 /** `4 s`, `1 min 12 s` */
-function formatElapsed(ms: number): string {
-  const seconds = Math.round(ms / 1000);
-  if (seconds < 60) return `${seconds} s`;
-  return `${Math.floor(seconds / 60)} min ${seconds % 60} s`;
-}
+const formatElapsed = formatDuration;
 
 const TITLES: Record<BackupJobKind, Record<BackupJobStatus, string>> = {
   backup: {
-    running: 'Fazendo backup…',
-    done: 'Backup concluído',
-    error: 'O backup falhou',
-    cancelled: 'Backup cancelado',
+    get running() {
+      return t('backup.backing_up');
+    },
+    get done() {
+      return t('backup.backup_complete');
+    },
+    get error() {
+      return t('backup.backup_failed');
+    },
+    get cancelled() {
+      return t('backup.backup_canceled');
+    },
   },
   restore: {
-    running: 'Restaurando…',
-    done: 'Restauração concluída',
-    error: 'A restauração falhou',
-    cancelled: 'Restauração cancelada',
+    get running() {
+      return t('backup.restoring');
+    },
+    get done() {
+      return t('backup.restore_complete');
+    },
+    get error() {
+      return t('backup.restore_failed');
+    },
+    get cancelled() {
+      return t('backup.restore_canceled');
+    },
   },
 };
 
 /** O card de um backup ou restauração no canto da tela (um toast em vidro) */
 export function BackupJobCard({ jobId }: { jobId: string }) {
+  useLocale();
   const {
     job,
     elapsedMs,
@@ -64,7 +79,8 @@ export function BackupJobCard({ jobId }: { jobId: string }) {
   const fileName = job.path.split(/[\\/]/).at(-1) ?? job.path;
   const restore = job.kind === 'restore';
   const warned = job.status === 'done' && job.warnings.length > 0;
-  const title = TITLES[job.kind][job.status] + (warned ? ' com avisos' : '');
+  const title =
+    TITLES[job.kind][job.status] + (warned ? t('backup.with_warnings') : '');
 
   return (
     <div className="glass flex w-80 flex-col gap-2.5 rounded-lg p-4 text-fg">
@@ -99,9 +115,13 @@ export function BackupJobCard({ jobId }: { jobId: string }) {
           </p>
           <p className="text-small text-fg-muted">
             {job.status === 'done' && restore
-              ? `Em ${formatElapsed(elapsedMs)}`
+              ? t('backup.in', { arg0: formatElapsed(elapsedMs) })
               : job.status === 'done' && job.sizeBytes !== null
-                ? `${fileName} · ${formatBytes(job.sizeBytes)} em ${formatElapsed(elapsedMs)}`
+                ? t('backup.in_2', {
+                    arg0: fileName,
+                    arg1: formatBytes(job.sizeBytes),
+                    arg2: formatElapsed(elapsedMs),
+                  })
                 : job.status === 'running'
                   ? formatElapsed(elapsedMs)
                   : null}
@@ -119,7 +139,7 @@ export function BackupJobCard({ jobId }: { jobId: string }) {
       )}
       {job.status === 'error' && job.error && (
         <p className="max-h-24 overflow-auto text-small break-words whitespace-pre-wrap text-danger scrollbar-thin">
-          {job.error}
+          {nativeMessage(job.error)}
         </p>
       )}
 
@@ -127,8 +147,8 @@ export function BackupJobCard({ jobId }: { jobId: string }) {
         <div className="flex flex-col gap-1">
           <p className="text-small text-fg-muted">
             {job.warnings.length === 1
-              ? '1 erro foi ignorado:'
-              : `${job.warnings.length} erros foram ignorados:`}
+              ? t('backup.1_error_was_skipped')
+              : t('backup.errors_were_skipped', { arg0: job.warnings.length })}
           </p>
           <pre className="max-h-24 overflow-auto rounded-sm border border-line bg-field px-2 py-1.5 font-mono text-small whitespace-pre-wrap break-words text-fg-muted scrollbar-thin">
             {job.warnings.join('\n')}
@@ -143,13 +163,13 @@ export function BackupJobCard({ jobId }: { jobId: string }) {
             'max-h-40 overflow-auto rounded-sm border border-line bg-field px-2 py-1.5 font-mono text-small whitespace-pre-wrap break-all text-fg-muted scrollbar-thin',
           )}
         >
-          {job.log.length ? job.log.join('\n') : 'Sem mensagens ainda.'}
+          {job.log.length ? job.log.join('\n') : t('backup.no_messages_yet')}
         </pre>
       )}
 
       <div className="flex justify-end gap-1.5">
         <Button variant="ghost" size="xs" onClick={toggleLog}>
-          {showLog ? 'Esconder log' : 'Ver log'}
+          {showLog ? t('backup.hide_log') : t('backup.view_log')}
         </Button>
         {job.status === 'running' ? (
           <Button
@@ -158,17 +178,17 @@ export function BackupJobCard({ jobId }: { jobId: string }) {
             disabled={isCancelling}
             onClick={cancelJob}
           >
-            Cancelar
+            {t('backup.cancel')}
           </Button>
         ) : (
           <>
             {job.status === 'done' && !restore && (
               <Button variant="outline" size="xs" onClick={reveal}>
-                Mostrar na pasta
+                {t('backup.show_in_folder')}
               </Button>
             )}
             <Button variant="ghost" size="xs" onClick={close}>
-              Fechar
+              {t('backup.close')}
             </Button>
           </>
         )}

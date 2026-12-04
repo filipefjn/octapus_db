@@ -1,9 +1,11 @@
+import { useLocalizedMemo } from '@/i18n/use-localized-memo';
+import { t, useLocale } from '@/i18n';
 import { useDensityRows } from '@/stores/ui-store';
 import { computeTreeGuides, type GuideKind } from './tree-guides';
 import { FileImportIcon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { useVirtualizer } from '@tanstack/react-virtual';
-import { memo, useEffect, useMemo, useRef } from 'react';
+import { memo, useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import { ErrorRow } from './error-row';
@@ -31,11 +33,12 @@ const OVERSCAN = 12;
  * (useTreeNavigation) e do clique, que convergem no mesmo cursor.
  */
 export const ConnectionTree = memo((props: ConnectionTreeProps) => {
+  useLocale();
   const { rows, isLoading, isError, error, retry, isEmpty } =
     useConnectionTree(props);
   const parentRef = useRef<HTMLDivElement>(null);
   const { getEnterDelay } = useTreeEnterAnimation(rows);
-  const guides = useMemo(
+  const guides = useLocalizedMemo(
     () =>
       computeTreeGuides(
         rows.map(row => (row.variant === 'node' ? row.props.level : row.level)),
@@ -75,7 +78,7 @@ export const ConnectionTree = memo((props: ConnectionTreeProps) => {
     return (
       <ErrorRow
         level={0}
-        message={error?.message ?? 'Falha ao carregar servidores'}
+        message={error?.message ?? t('connection-tree.failed_to_load_servers')}
         error={error}
         onRetry={retry}
       />
@@ -86,13 +89,13 @@ export const ConnectionTree = memo((props: ConnectionTreeProps) => {
     return (
       <div className="flex flex-col items-start gap-2 px-2 py-1">
         <p className="text-small text-fg-subtle">
-          Nenhum servidor ainda — use o + para adicionar.
+          {t('connection-tree.no_servers_yet_use_to_add_one')}
         </p>
         {/* Quem vem de outro app não precisa recadastrar tudo */}
         {props.onImport && (
           <Button variant="secondary" size="sm" onClick={props.onImport}>
             <HugeiconsIcon icon={FileImportIcon} />
-            Importar de outro app
+            {t('connection-tree.import_from_another_app')}
           </Button>
         )}
       </div>
@@ -199,6 +202,7 @@ const CHEVRON_CENTER = 6 + 7;
 
 /** As guias de tentáculo de uma linha, atrás do conteúdo */
 const TreeGuides = memo(({ guides }: { guides: GuideKind[] | undefined }) => {
+  useLocale();
   if (!guides || guides.length === 0) return null;
   return (
     <div aria-hidden className="pointer-events-none absolute inset-0">

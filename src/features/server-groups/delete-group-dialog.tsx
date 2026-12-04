@@ -1,3 +1,4 @@
+import { t, useLocale } from '@/i18n';
 import { Cancel as AlertDialogCancelPrimitive } from '@radix-ui/react-alert-dialog';
 import {
   AlertDialog,
@@ -16,6 +17,7 @@ export function DeleteGroupDialog({
   open,
   dialog,
 }: GroupDialogProps<'delete'>) {
+  useLocale();
   const { isDeleting, submit, close } = useDeleteGroupDialog(dialog);
   const { group, serverCount } = dialog;
 
@@ -23,13 +25,18 @@ export function DeleteGroupDialog({
     <AlertDialog open={open} onOpenChange={next => !next && close()}>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Excluir o grupo {group.name}?</AlertDialogTitle>
+          <AlertDialogTitle>
+            {t('server-groups.delete_group')} {group.name}?
+          </AlertDialogTitle>
           <AlertDialogDescription>
             {serverCount === 0
-              ? 'O grupo está vazio.'
+              ? t('server-groups.the_group_is_empty')
               : serverCount === 1
-                ? 'O servidor dele não é excluído: fica fora de grupo.'
-                : `Os ${serverCount} servidores dele não são excluídos: ficam fora de grupo.`}
+                ? t('server-groups.its_server_will_not_be_deleted_it_will_be')
+                : t(
+                    'server-groups.its_servers_will_not_be_deleted_they_will_be',
+                    { arg0: serverCount },
+                  )}
           </AlertDialogDescription>
         </AlertDialogHeader>
 
@@ -37,7 +44,7 @@ export function DeleteGroupDialog({
           {/* O Cancel do Radix recebe o foco ao abrir: Enter não exclui por engano */}
           <AlertDialogCancelPrimitive asChild>
             <Button variant="ghost" size="sm">
-              Cancelar
+              {t('server-groups.cancel')}
             </Button>
           </AlertDialogCancelPrimitive>
           <Button
@@ -46,7 +53,9 @@ export function DeleteGroupDialog({
             disabled={isDeleting}
             onClick={() => void submit()}
           >
-            {isDeleting ? 'Excluindo…' : 'Excluir grupo'}
+            {isDeleting
+              ? t('server-groups.deleting')
+              : t('server-groups.delete_group_2')}
           </Button>
         </AlertDialogFooter>
       </AlertDialogContent>

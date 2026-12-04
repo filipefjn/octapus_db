@@ -1,4 +1,7 @@
-import { useCallback, useMemo, useState, type KeyboardEvent } from 'react';
+import { useLocalizedMemo } from '@/i18n/use-localized-memo';
+import { countText } from '@/i18n/counts';
+import { t, useLocale } from '@/i18n';
+import { useCallback, useState, type KeyboardEvent } from 'react';
 import { formatCount } from '@/lib/format-count';
 import { DEFAULT_GRID_SEARCH_OPTIONS } from '@/lib/grid-search';
 import type { ResultsTableSearchProps } from './results-table-search.types';
@@ -8,6 +11,7 @@ export const useResultsTableSearch = ({
   search,
   columns,
 }: ResultsTableSearchProps) => {
+  useLocale();
   const {
     options,
     setOptions,
@@ -26,14 +30,20 @@ export const useResultsTableSearch = ({
   const [showOptions, setShowOptions] = useState(false);
   const [columnFilter, setColumnFilter] = useState('');
 
-  const status = useMemo(() => {
+  const status = useLocalizedMemo(() => {
     if (error || !hasQuery) return null;
-    if (searchColumnCount === 0) return 'Marque as colunas';
-    if (matchCount === 0) return isScanning ? 'buscando…' : 'Nenhum resultado';
+    if (searchColumnCount === 0) return t('results-table.select_columns');
+    if (matchCount === 0)
+      return isScanning
+        ? t('results-table.searching')
+        : t('results-table.no_results');
     const total = `${formatCount(matchCount)}${capped ? '+' : ''}`;
     return currentIndex >= 0
-      ? `${formatCount(currentIndex + 1)} de ${total}`
-      : `${total} resultado${matchCount === 1 ? '' : 's'}`;
+      ? t('results-table.of', {
+          arg0: formatCount(currentIndex + 1),
+          arg1: total,
+        })
+      : countText('results', matchCount);
   }, [
     error,
     hasQuery,
@@ -55,12 +65,12 @@ export const useResultsTableSearch = ({
     ) +
     Number(options.columnScope !== 'all');
 
-  const listedColumns = useMemo(
+  const listedColumns = useLocalizedMemo(
     () => new Set(options.columns),
     [options.columns],
   );
 
-  const filteredColumns = useMemo(() => {
+  const filteredColumns = useLocalizedMemo(() => {
     const term = columnFilter.trim().toLowerCase();
     if (!term) return columns;
     return columns.filter(column => column.name.toLowerCase().includes(term));

@@ -89,7 +89,7 @@ impl ConnectionService {
         server: &Server,
         database: &str,
     ) -> Result<Arc<dyn DatabaseAdapter>> {
-        let server_id = server.id.ok_or(Error::InvalidState("Server has no ID".into()))?;
+        let server_id = server.id.ok_or(Error::InvalidState("Server has no ID".into()).localized("Server has no ID".to_string(), "O servidor não tem ID".to_string()))?;
         let conn_id = ConnectionId::new(server_id, database);
 
         // Fast path: adapter exists (lock is not held across the await below)

@@ -1,3 +1,4 @@
+import { t } from '@/i18n';
 import type {
   Completion,
   CompletionContext,
@@ -72,11 +73,21 @@ export function boostFor(
 }
 
 const SECTION_LABEL: Record<SqlCompletionCategory, string> = {
-  column: 'Colunas',
-  table: 'Tabelas',
-  keyword: 'Palavras-chave',
-  function: 'Funções',
-  snippet: 'Modelos',
+  get column() {
+    return t('query-editor.columns');
+  },
+  get table() {
+    return t('query-editor.tables');
+  },
+  get keyword() {
+    return t('query-editor.keywords');
+  },
+  get function() {
+    return t('query-editor.functions');
+  },
+  get snippet() {
+    return t('query-editor.templates');
+  },
 };
 
 /**

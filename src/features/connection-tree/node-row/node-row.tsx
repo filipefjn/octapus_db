@@ -1,3 +1,4 @@
+import { t, useLocale, getLocale } from '@/i18n';
 import {
   Activity01Icon,
   ArrowRight01Icon,
@@ -111,6 +112,7 @@ export const NodeRow = memo(
     onClick,
     actions,
   }: NodeRowProps) => {
+    useLocale();
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const hasActions = !!actions?.length;
     const hasSize = sizeBytes != null;
@@ -184,7 +186,7 @@ export const NodeRow = memo(
         <span className="min-w-0 truncate">{name}</span>
         {isConnected && (
           <span
-            aria-label="conectado"
+            aria-label={t('connection-tree.connected')}
             role="img"
             className="size-1.5 shrink-0 rounded-full bg-biolume"
           />
@@ -207,7 +209,7 @@ export const NodeRow = memo(
         {hasSize && (
           <span
             className="ml-auto shrink-0 font-mono text-[11px] tabular-nums text-fg-subtle"
-            title={`${sizeBytes.toLocaleString()} bytes`}
+            title={`${sizeBytes.toLocaleString(getLocale())} bytes`}
           >
             {formatBytes(sizeBytes)}
           </span>
@@ -231,7 +233,9 @@ export const NodeRow = memo(
                   <Button
                     variant="ghost"
                     size="icon-xs"
-                    aria-label={`Ações de ${name}`}
+                    aria-label={t('connection-tree.actions_for', {
+                      arg0: name,
+                    })}
                     onClick={event => event.stopPropagation()}
                   >
                     <HugeiconsIcon icon={MoreHorizontalIcon} />

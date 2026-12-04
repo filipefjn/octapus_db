@@ -1,3 +1,4 @@
+import { t, useLocale } from '@/i18n';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -18,6 +19,7 @@ interface RenameTableDialogProps {
 }
 
 export function RenameTableDialog({ open, dialog }: RenameTableDialogProps) {
+  useLocale();
   const { name, setName, preview, canApply, isApplying, submit, close } =
     useRenameTableDialog(dialog);
   const { target, table } = dialog;
@@ -27,14 +29,17 @@ export function RenameTableDialog({ open, dialog }: RenameTableDialogProps) {
       <DialogContent>
         <DialogHeader>
           <DialogTitle>
-            Renomear <span className="font-mono">{table}</span>
+            {t('structure-editor.rename')}{' '}
+            <span className="font-mono">{table}</span>
           </DialogTitle>
           <DialogDescription>
-            Em{' '}
+            {t('structure-editor.in')}{' '}
             <span className="font-mono text-fg">
               {target.schema ?? target.database}
             </span>
-            . Queries e views que citam o nome antigo não são reescritas.
+            {t(
+              'structure-editor.queries_and_views_referencing_the_old_name_will_not',
+            )}
           </DialogDescription>
         </DialogHeader>
 
@@ -46,22 +51,27 @@ export function RenameTableDialog({ open, dialog }: RenameTableDialogProps) {
           }}
         >
           <Input
-            label="Novo nome"
+            label={t('structure-editor.new_name')}
             autoFocus
             inputClassName="font-mono"
             value={name}
             onChange={event => setName(event.target.value)}
             onFocus={event => event.target.select()}
           />
-          <SqlPreview {...preview} emptyLabel="Digite o novo nome." />
+          <SqlPreview
+            {...preview}
+            emptyLabel={t('structure-editor.enter_the_new_name')}
+          />
         </form>
 
         <DialogFooter>
           <Button variant="ghost" size="sm" onClick={close}>
-            Cancelar
+            {t('structure-editor.cancel')}
           </Button>
           <Button size="sm" disabled={!canApply} onClick={() => void submit()}>
-            {isApplying ? 'Renomeando…' : 'Renomear'}
+            {isApplying
+              ? t('structure-editor.renaming')
+              : t('structure-editor.rename')}
           </Button>
         </DialogFooter>
       </DialogContent>

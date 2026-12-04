@@ -27,7 +27,7 @@ pub fn read(file: &Path) -> Result<Vec<RawConnection>> {
         .is_some_and(|ext| ext.eq_ignore_ascii_case("json"));
     if is_json {
         let text = std::fs::read_to_string(file).map_err(|e| {
-            Error::InvalidState(format!("Não deu para ler {}: {e}", file.display()))
+            Error::InvalidState(format!("Não deu para ler {}: {e}", file.display())).localized(format!("Could not read {}: {e}", file.display()), format!("Não deu para ler {}: {e}", file.display()))
         })?;
         parse_json(&text)
     } else {
@@ -37,12 +37,12 @@ pub fn read(file: &Path) -> Result<Vec<RawConnection>> {
 
 pub fn parse_json(text: &str) -> Result<Vec<RawConnection>> {
     let json: Value = serde_json::from_str(text)
-        .map_err(|e| Error::InvalidState(format!("JSON do pgAdmin inválido: {e}")))?;
+        .map_err(|e| Error::InvalidState(format!("JSON do pgAdmin inválido: {e}")).localized(format!("Invalid pgAdmin JSON: {e}"), format!("JSON do pgAdmin inválido: {e}")))?;
     let servers = json
         .get("Servers")
         .and_then(Value::as_object)
         .ok_or_else(|| {
-            Error::InvalidState("O JSON não tem a chave \"Servers\" do pgAdmin".into())
+            Error::InvalidState("O JSON não tem a chave \"Servers\" do pgAdmin".into()).localized("The JSON is missing the pgAdmin \"Servers\" key".to_string(), "O JSON não tem a chave \"Servers\" do pgAdmin".to_string())
         })?;
 
     Ok(servers
@@ -86,10 +86,14 @@ pub fn parse_json(text: &str) -> Result<Vec<RawConnection>> {
 /// versões (o `ssl_mode` foi para `connection_params` no 7) — lê o que houver.
 pub fn read_db(file: &Path) -> Result<Vec<RawConnection>> {
     let conn = Connection::open_with_flags(file, OpenFlags::SQLITE_OPEN_READ_ONLY)
-        .map_err(|e| Error::InvalidState(format!("Não deu para abrir {}: {e}", file.display())))?;
+        .map_err(|e| Error::InvalidState(format!("Não deu para abrir {}: {e}", file.display())).localized(format!("Could not open {}: {e}", file.display()), format!("Não deu para abrir {}: {e}", file.display())))?;
     if !table_exists(&conn, "server")? {
         return Err(Error::InvalidState(format!(
             "{} não é um banco do pgAdmin",
+            file.display()
+        )).localized(format!("{} is not a pgAdmin database",
+            file.display()
+        ), format!("{} não é um banco do pgAdmin",
             file.display()
         )));
     }

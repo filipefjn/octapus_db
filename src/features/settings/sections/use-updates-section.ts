@@ -1,3 +1,6 @@
+import { localizedNotice } from '@/i18n/notification';
+import { getLocale as currentLocale } from '@/i18n/locale';
+import { t, useLocale } from '@/i18n';
 import { useCallback } from 'react';
 import toast from 'react-hot-toast';
 import { useSettings, useUpdateSettings } from '@/queries/use-settings';
@@ -11,20 +14,21 @@ const errorMessage = (error: unknown) =>
 /** "hoje às 14:32" ou "12/10 às 09:05" */
 const formatCheckedAt = (timestamp: number) => {
   const date = new Date(timestamp);
-  const time = date.toLocaleTimeString('pt-BR', {
+  const time = date.toLocaleTimeString(currentLocale(), {
     hour: '2-digit',
     minute: '2-digit',
   });
   const isToday = date.toDateString() === new Date().toDateString();
-  if (isToday) return `hoje às ${time}`;
-  const day = date.toLocaleDateString('pt-BR', {
+  if (isToday) return t('settings.today_at', { arg0: time });
+  const day = date.toLocaleDateString(currentLocale(), {
     day: '2-digit',
     month: '2-digit',
   });
-  return `${day} às ${time}`;
+  return t('settings.at', { arg0: day, arg1: time });
 };
 
 export const useUpdatesSection = () => {
+  useLocale();
   const { data: settings, isPending } = useSettings();
   const { mutate } = useUpdateSettings();
 
@@ -51,7 +55,10 @@ export const useUpdatesSection = () => {
       if (!betaUpdates) useAssistantStore.getState().closePanel();
       mutate(
         { betaUpdates },
-        { onError: error => toast.error(errorMessage(error)) },
+        {
+          onError: error =>
+            toast.error(localizedNotice(() => errorMessage(error))),
+        },
       );
     },
     [mutate],
@@ -61,22 +68,38 @@ export const useUpdatesSection = () => {
   const checkNow = useCallback(async () => {
     try {
       const found = await check(betaUpdates);
-      if (!found) toast.success('O Octapus está na versão mais recente.');
+      if (!found)
+        toast.success(
+          localizedNotice(() => t('settings.octapus_is_up_to_date')),
+        );
     } catch (error) {
-      toast.error(`Não foi possível verificar: ${errorMessage(error)}`);
+      toast.error(
+        localizedNotice(() =>
+          t('settings.could_not_check_for_updates', {
+            arg0: errorMessage(error),
+          }),
+        ),
+      );
     }
   }, [check, betaUpdates]);
 
   const statusText =
     status === 'available'
-      ? `Versão ${version} disponível.`
+      ? t('settings.version_is_available', { arg0: version })
       : status === 'downloading'
-        ? `Baixando a versão ${version}… ${progress}%`
+        ? t('settings.downloading_version', { arg0: version, arg1: progress })
         : status === 'ready'
-          ? `Versão ${version} instalada — reinicie para usar.`
+          ? t('settings.version_is_installed_restart_to_use_it', {
+              arg0: version,
+            })
           : lastCheckedAt !== null
-            ? `Última verificação ${formatCheckedAt(lastCheckedAt)}. O app procura sozinho a cada poucas horas.`
-            : 'O app procura sozinho ao abrir e a cada poucas horas.';
+            ? t(
+                'settings.last_checked_the_app_checks_automatically_every_few_hours',
+                { arg0: formatCheckedAt(lastCheckedAt) },
+              )
+            : t(
+                'settings.the_app_checks_automatically_on_startup_and_every_few',
+              );
 
   return {
     betaUpdates,

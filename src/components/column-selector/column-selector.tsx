@@ -1,9 +1,11 @@
+import { useLocalizedMemo } from '@/i18n/use-localized-memo';
+import { t, useLocale } from '@/i18n';
 import {
   LayoutThreeColumnIcon,
   Search01Icon,
 } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { memo, useMemo, useRef, useState } from 'react';
+import { memo, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input/input';
@@ -23,13 +25,14 @@ import type { ColumnSelectorProps } from './column-selector.types';
  */
 export const ColumnSelector = memo(
   ({ columns, hiddenColumns, onChange }: ColumnSelectorProps) => {
+    useLocale();
     const [open, setOpen] = useState(false);
     const [search, setSearch] = useState('');
     const searchInputRef = useRef<HTMLInputElement>(null);
 
     useShortcuts({ 'grid.columns': () => setOpen(true) });
 
-    const filtered = useMemo(() => {
+    const filtered = useLocalizedMemo(() => {
       const term = search.trim().toLowerCase();
       if (!term) return columns;
       return columns.filter(col => col.name.toLowerCase().includes(term));
@@ -71,11 +74,13 @@ export const ColumnSelector = memo(
             variant="outline"
             size="sm"
             disabled={columns.length === 0}
-            title="Filtrar colunas (Cmd/Ctrl+Shift+H)"
+            title={t('column-selector.filter_columns_cmd_ctrl_shift_h')}
           >
             <HugeiconsIcon icon={LayoutThreeColumnIcon} />
             {/* Numa barra estreita (container query do pai) fica só o ícone */}
-            <span className="@max-2xl:sr-only">Colunas</span>
+            <span className="@max-2xl:sr-only">
+              {t('column-selector.columns')}
+            </span>
             <span className="tabular-nums text-fg-subtle @max-2xl:sr-only">
               {visibleCount}/{columns.length}
             </span>
@@ -92,7 +97,7 @@ export const ColumnSelector = memo(
           <Input
             ref={searchInputRef}
             size="sm"
-            placeholder="Buscar coluna"
+            placeholder={t('column-selector.find_column')}
             value={search}
             onChange={e => setSearch(e.target.value)}
             className="mb-1"
@@ -110,13 +115,13 @@ export const ColumnSelector = memo(
             disabled={allVisible}
             onClick={() => onChange([])}
           >
-            Mostrar todas
+            {t('column-selector.show_all')}
           </Button>
 
           <div className="flex max-h-60 flex-col overflow-y-auto scrollbar-thin">
             {filtered.length === 0 ? (
               <span className="px-2 py-1.5 text-small text-fg-subtle">
-                Nenhuma coluna encontrada
+                {t('column-selector.no_columns_found')}
               </span>
             ) : (
               filtered.map(col => (

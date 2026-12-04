@@ -14,7 +14,7 @@ use crate::state::AppState;
 async fn blocking<T: Send + 'static>(work: impl FnOnce() -> T + Send + 'static) -> Result<T> {
     tauri::async_runtime::spawn_blocking(work)
         .await
-        .map_err(|e| Error::External(format!("Import task failed: {e}")))
+        .map_err(|e| Error::External(format!("Import task failed: {e}")).localized(format!("Import task failed: {e}"), format!("Falha na importação: {e}")))
 }
 
 /// Os apps desta máquina com conexões para importar.

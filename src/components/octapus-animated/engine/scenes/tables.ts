@@ -1,3 +1,4 @@
+import { t } from '@/i18n';
 import { gsap } from 'gsap';
 import type { ArmPose } from '../geometry';
 import { blink, breathe, type Scene } from '../motion';
@@ -37,7 +38,9 @@ function holding(name: ArmName, bend: { x: number; y: number }): ArmPose {
  */
 export const tablesScene: Scene = {
   id: 'tables',
-  label: 'Tabelas',
+  get label() {
+    return t('octapus-animated.tables');
+  },
   phase: 'executing · executando',
   loop: true,
   build(rig) {

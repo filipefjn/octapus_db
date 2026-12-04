@@ -66,6 +66,9 @@ pub struct CatalogStatus {
     pub from_disk: bool,
     /// Erro da última sincronização, se houve
     pub error: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(test, ts(optional))]
+    pub error_localized_messages: Option<std::collections::HashMap<String, String>>,
     pub server_version: Option<String>,
     pub stats: CatalogStats,
 }

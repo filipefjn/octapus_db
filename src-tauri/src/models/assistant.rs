@@ -548,6 +548,9 @@ pub enum AssistantTurnEvent {
         stage: AssistantStage,
         failure_class: Option<crate::assistant::failure::FailureClass>,
         message: String,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        #[cfg_attr(test, ts(optional))]
+        localized_messages: Option<std::collections::HashMap<String, String>>,
     },
     /// O plano da consulta (preflight), para a revisão
     #[serde(rename_all = "camelCase")]

@@ -46,14 +46,14 @@ pub fn tokenize(line: &str) -> Result<Vec<String>> {
     }
 
     if in_string.is_some() {
-        return Err(Error::InvalidQuery("Unterminated string in command".into()));
+        return Err(Error::InvalidQuery("Unterminated string in command".into()).localized("Unterminated string in command".to_string(), "String sem fechamento no comando".to_string()));
     }
     if has_token {
         tokens.push(current);
     }
 
     if tokens.is_empty() {
-        return Err(Error::InvalidQuery("Empty command".into()));
+        return Err(Error::InvalidQuery("Empty command".into()).localized("Command is empty".to_string(), "O comando está vazio".to_string()));
     }
 
     Ok(tokens)

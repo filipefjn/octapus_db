@@ -1,3 +1,4 @@
+import { localizedNotice } from '@/i18n/notification';
 import { relaunch } from '@tauri-apps/plugin-process';
 import type { Update } from '@tauri-apps/plugin-updater';
 import toast from 'react-hot-toast';
@@ -116,7 +117,11 @@ export const useUpdateStore = create<UpdateState>((set, get) => ({
       set({ status: 'ready' });
     } catch (error) {
       // Aqui o usuário pediu a ação explicitamente, então merece o aviso.
-      toast.error(error instanceof Error ? error.message : String(error));
+      toast.error(
+        localizedNotice(() =>
+          error instanceof Error ? error.message : String(error),
+        ),
+      );
       set({ status: 'available' });
     }
   },
@@ -127,7 +132,11 @@ export const useUpdateStore = create<UpdateState>((set, get) => ({
       await flushTabsSession();
       await relaunch();
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : String(error));
+      toast.error(
+        localizedNotice(() =>
+          error instanceof Error ? error.message : String(error),
+        ),
+      );
     }
   },
 

@@ -283,7 +283,7 @@ async fn resolve_schema(
 /// coleção): para o modelo, é como não existir.
 fn unsupported_as_empty<T: Default>(result: Result<T>) -> Result<T> {
     match result {
-        Err(Error::UnsupportedType(_)) => Ok(T::default()),
+        Err(error) if matches!(error.source_error(), Error::UnsupportedType(_)) => Ok(T::default()),
         other => other,
     }
 }
@@ -585,7 +585,7 @@ async fn definition_text(
 ) -> Result<Option<String>> {
     let text = match catalogs.definition(entry, target).await {
         Ok(text) => text,
-        Err(Error::NotFound(_) | Error::UnsupportedType(_)) => return Ok(None),
+        Err(error) if matches!(error.source_error(), Error::NotFound(_) | Error::UnsupportedType(_)) => return Ok(None),
         Err(error) => return Err(error),
     };
     Ok(Some(if db_type == DatabaseType::Mongodb {

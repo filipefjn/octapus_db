@@ -33,6 +33,6 @@ pub fn get_capabilities(state: State<'_, AppState>, server_id: i64) -> Result<Ad
     let server = servers::get_by_id_meta(&state.storage, server_id)?;
 
     AdapterCapabilities::for_db_type(server.db_type).ok_or_else(|| {
-        Error::UnsupportedDatabase(format!("no adapter available for {:?}", server.db_type))
+        Error::UnsupportedDatabase(format!("no adapter available for {:?}", server.db_type)).localized(format!("No adapter is available for {:?}", server.db_type), format!("Nenhum adaptador disponível para {:?}", server.db_type))
     })
 }

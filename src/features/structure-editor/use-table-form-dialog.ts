@@ -1,4 +1,6 @@
-import { useMemo, useRef, useState } from 'react';
+import { useLocalizedMemo } from '@/i18n/use-localized-memo';
+import { t, useLocale } from '@/i18n';
+import { useRef, useState } from 'react';
 import type {
   ColumnDefinition,
   StructureChange,
@@ -14,13 +16,14 @@ const isComplete = (column: ColumnDefinition) =>
 
 /** Criar tabela: nome e colunas (começa com a chave `id`) */
 export function useTableFormDialog({ target }: DialogOf<'createTable'>) {
+  useLocale();
   const nextKey = useRef(1);
   const [name, setName] = useState('');
   const [columns, setColumns] = useState<ColumnDraft[]>(() => [
     { key: 0, ...defaultKeyColumn(target.dbType) },
   ]);
 
-  const change = useMemo<StructureChange | null>(() => {
+  const change = useLocalizedMemo<StructureChange | null>(() => {
     if (!name.trim() || columns.length === 0 || !columns.every(isComplete)) {
       return null;
     }
@@ -33,7 +36,7 @@ export function useTableFormDialog({ target }: DialogOf<'createTable'>) {
   }, [name, columns, target.schema]);
 
   const dialog = useStructureChangeDialog(target, change, {
-    success: `Tabela ${name.trim()} criada.`,
+    success: () => t('structure-editor.table_created', { arg0: name.trim() }),
     // A tabela nova aparece na pasta Tabelas do schema (ou do database, no
     // SQLite), aberta
     onApplied: () => {

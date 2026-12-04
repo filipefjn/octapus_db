@@ -1,3 +1,4 @@
+import { t } from '@/i18n';
 import type { QueryLanguage } from '@/api/types/capabilities.types';
 
 /**
@@ -175,11 +176,12 @@ export function relationNouns(language: QueryLanguage | null): {
   one: string;
   many: string;
 } {
-  if (language === 'mongo') return { one: 'coleção', many: 'coleções' };
+  if (language === 'mongo')
+    return { one: t('shared.collection'), many: t('shared.collections') };
   if (language === 'redis_plan') {
-    return { one: 'padrão de chave', many: 'padrões de chave' };
+    return { one: t('shared.key_pattern'), many: t('shared.key_patterns') };
   }
-  return { one: 'tabela', many: 'tabelas' };
+  return { one: t('shared.table'), many: t('shared.tables') };
 }
 
 /** Uma edição da consulta na revisão, com o texto gerado sobre o qual foi feita */

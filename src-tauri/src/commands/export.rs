@@ -10,5 +10,5 @@ use crate::error::{Error, Result};
 pub async fn write_export_file(path: String, contents: String) -> Result<()> {
     tokio::fs::write(&path, contents)
         .await
-        .map_err(|e| Error::External(format!("Não foi possível gravar {path}: {e}")))
+        .map_err(|e| Error::External(format!("Não foi possível gravar {path}: {e}")).localized(format!("Could not write {path}: {e}"), format!("Não foi possível gravar {path}: {e}")))
 }

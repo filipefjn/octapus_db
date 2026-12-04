@@ -1,3 +1,4 @@
+import { t, useLocale } from '@/i18n';
 import { Add01Icon, Cancel01Icon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { Button } from '@/components/ui/button';
@@ -38,6 +39,7 @@ export function AgentSidebar({
   onClose,
   onNew,
 }: AgentSidebarProps) {
+  useLocale();
   const newKey = useShortcutLabel('assistant.newConversation');
   const history = useConversationHistory(true);
   const open = new Set(tabs.map(tab => tab.conversationId));
@@ -45,7 +47,7 @@ export function AgentSidebar({
 
   return (
     <aside
-      aria-label="Conversas"
+      aria-label={t('assistant.conversations')}
       className="flex w-64 shrink-0 flex-col border-r border-line-subtle"
     >
       <div className="p-2">
@@ -56,7 +58,9 @@ export function AgentSidebar({
           onClick={onNew}
         >
           <HugeiconsIcon icon={Add01Icon} />
-          <span className="flex-1 text-left">Nova conversa</span>
+          <span className="flex-1 text-left">
+            {t('assistant.new_conversation')}
+          </span>
           {newKey && <Kbd>{newKey}</Kbd>}
         </Button>
       </div>
@@ -65,7 +69,7 @@ export function AgentSidebar({
         {tabs.length > 0 && (
           <>
             <p className="px-2 pt-1.5 pb-1 font-display text-section font-semibold text-fg-subtle">
-              Abertas
+              {t('assistant.open')}
             </p>
             <ul className="flex flex-col">
               {tabs.map(tab => (
@@ -89,7 +93,9 @@ export function AgentSidebar({
                   </button>
                   <button
                     type="button"
-                    aria-label={`Fechar conversa ${tab.title}`}
+                    aria-label={t('assistant.close_conversation', {
+                      arg0: tab.title,
+                    })}
                     onClick={() => onClose(tab.id)}
                     className={cn(
                       'absolute top-1/2 right-1.5 inline-flex size-[18px] -translate-y-1/2 cursor-pointer items-center justify-center rounded-xs text-fg-subtle transition-[opacity,color,background-color] duration-120 outline-none hover:bg-hover hover:text-fg focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-ring',
@@ -107,7 +113,7 @@ export function AgentSidebar({
         )}
 
         <p className="px-2 pt-3 pb-1 font-display text-section font-semibold text-fg-subtle">
-          Anteriores
+          {t('assistant.previous')}
         </p>
         {history.isLoading ? (
           <div className="flex justify-center py-4">
@@ -115,11 +121,11 @@ export function AgentSidebar({
           </div>
         ) : history.error ? (
           <p className="px-2 py-1.5 text-small text-danger">
-            Não consegui carregar o histórico.
+            {t('assistant.could_not_load_conversation_history')}
           </p>
         ) : previous.length === 0 ? (
           <p className="px-2 py-1.5 text-small text-fg-muted">
-            Nenhuma outra conversa.
+            {t('assistant.no_other_conversations')}
           </p>
         ) : (
           <ul className="flex flex-col">
@@ -131,7 +137,7 @@ export function AgentSidebar({
                   className={row}
                 >
                   <span className="w-full truncate text-body text-fg">
-                    {item.title ?? 'Sem título'}
+                    {item.title ?? t('assistant.untitled')}
                   </span>
                   <span className="w-full truncate text-small text-fg-subtle">
                     {conversationDetail(item)}

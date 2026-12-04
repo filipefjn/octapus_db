@@ -1,3 +1,4 @@
+import { t } from '@/i18n';
 import { ApiError, type ApiErrorCode } from '@/api/client';
 
 /** O que a tela mostra de uma falha: um título curto e a mensagem inteira */
@@ -13,15 +14,33 @@ export interface ErrorDetails {
  * mensagem, mostrada inteira logo abaixo.
  */
 const TITLES: Partial<Record<ApiErrorCode, string>> = {
-  CONNECTION_ERROR: 'Não foi possível conectar',
-  CONNECTION_TIMEOUT: 'O servidor não respondeu a tempo',
-  POOL_EXHAUSTED: 'Sem conexões livres no momento',
-  QUERY_ERROR: 'O banco recusou a operação',
-  INVALID_QUERY: 'Comando inválido',
-  NOT_FOUND: 'Não encontrado',
-  STORAGE_ERROR: 'Falha nos dados locais do app',
-  UNSUPPORTED_DATABASE: 'Banco não suportado',
-  UNSUPPORTED_TYPE: 'Operação não suportada neste banco',
+  get CONNECTION_ERROR() {
+    return t('shared.could_not_connect');
+  },
+  get CONNECTION_TIMEOUT() {
+    return t('shared.the_server_did_not_respond_in_time');
+  },
+  get POOL_EXHAUSTED() {
+    return t('shared.no_connections_available_right_now');
+  },
+  get QUERY_ERROR() {
+    return t('shared.the_database_rejected_the_operation');
+  },
+  get INVALID_QUERY() {
+    return t('shared.invalid_command');
+  },
+  get NOT_FOUND() {
+    return t('shared.not_found');
+  },
+  get STORAGE_ERROR() {
+    return t('shared.local_app_storage_error');
+  },
+  get UNSUPPORTED_DATABASE() {
+    return t('shared.unsupported_database');
+  },
+  get UNSUPPORTED_TYPE() {
+    return t('shared.operation_not_supported_by_this_database');
+  },
 };
 
 /** O código de qualquer coisa que veio de um `catch` */
@@ -38,7 +57,7 @@ export function errorDetails(error: unknown): ErrorDetails {
         : String(error);
   return {
     code,
-    title: TITLES[code] ?? 'Algo deu errado',
+    title: TITLES[code] ?? t('shared.something_went_wrong'),
     message,
   };
 }

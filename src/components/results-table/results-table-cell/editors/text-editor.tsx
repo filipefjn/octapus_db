@@ -1,3 +1,4 @@
+import { t, useLocale } from '@/i18n';
 import { memo, useEffect, useId, useState } from 'react';
 import { EditorFooter } from './editor-footer';
 
@@ -14,6 +15,7 @@ export const TextEditor = memo(function TextEditor({
   onCancel,
   onSetNull,
 }: TextEditorProps) {
+  useLocale();
   const [editValue, setEditValue] = useState(value);
   const fieldId = useId();
 
@@ -35,7 +37,7 @@ export const TextEditor = memo(function TextEditor({
         htmlFor={fieldId}
         className="font-display text-section font-semibold text-fg-subtle"
       >
-        Editar texto
+        {t('results-table.edit_text')}
       </label>
       <textarea
         id={fieldId}

@@ -1,3 +1,4 @@
+import { t } from '@/i18n';
 import {
   ifNotIn,
   snippetCompletion,
@@ -86,17 +87,23 @@ const SNIPPET_OPTIONS: Completion[] = [
   }),
   snippetCompletion('INSERT INTO ${table} (${columns}) VALUES (${values});', {
     label: 'insert',
-    detail: 'INSERT query',
+    get detail() {
+      return t('query-editor.insert_query');
+    },
     type: 'keyword',
   }),
   snippetCompletion('UPDATE ${table} SET ${column} = ${value} WHERE ${id};', {
     label: 'update',
-    detail: 'UPDATE query',
+    get detail() {
+      return t('query-editor.update_query');
+    },
     type: 'keyword',
   }),
   snippetCompletion('DELETE FROM ${table} WHERE ${condition};', {
     label: 'delete',
-    detail: 'DELETE query',
+    get detail() {
+      return t('query-editor.delete_query');
+    },
     type: 'keyword',
   }),
 ];

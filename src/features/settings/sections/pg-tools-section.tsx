@@ -1,3 +1,4 @@
+import { t, useLocale } from '@/i18n';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import {
@@ -9,6 +10,7 @@ import { SettingRow } from '../setting-row';
 import { usePgToolsSection } from './use-pg-tools-section';
 
 export function PgToolsSection() {
+  useLocale();
   const {
     configuredDir,
     selected,
@@ -28,12 +30,14 @@ export function PgToolsSection() {
   return (
     <>
       <SettingRow
-        label="Pasta das ferramentas"
+        label={t('settings.tools_folder')}
         description={
           configuredDir ? (
             <span className="font-mono break-all">{configuredDir}</span>
           ) : (
-            'Detecção automática: PATH e os locais de instalação comuns (Homebrew, Postgres.app, pacotes do sistema).'
+            t(
+              'settings.automatic_detection_path_and_common_installation_locations_homebrew_postgres',
+            )
           )
         }
       >
@@ -44,20 +48,20 @@ export function PgToolsSection() {
               disabled={isSaving}
               onClick={resetToAutomatic}
             >
-              Automático
+              {t('settings.automatic')}
             </Button>
           )}
           <Button variant="outline" disabled={isSaving} onClick={chooseDir}>
-            Escolher…
+            {t('settings.choose')}
           </Button>
         </div>
       </SettingRow>
 
       <SettingRow
-        label="Em uso"
+        label={t('settings.in_use')}
         description={
           isDetecting && !selected && !configuredError ? (
-            'Procurando o pg_dump…'
+            t('settings.looking_for_pg_dump')
           ) : detectError ? (
             <span className="text-danger">{String(detectError)}</span>
           ) : configuredError ? (
@@ -71,31 +75,34 @@ export function PgToolsSection() {
               <span className="font-mono break-all">{selected.dir}</span>
               {missing.length > 0 && (
                 <span className="text-warning">
-                  Sem {missing.join(' e ')} nesta pasta — a restauração
+                  {t('settings.missing')} {missing.join(t('settings.and'))}{' '}
+                  {t('settings.in_this_folder_restoring')}
                   {missing.includes('pg_restore')
-                    ? ' de arquivos .dump'
-                    : ' de scripts .sql'}{' '}
-                  não vai funcionar.
+                    ? t('settings.dump_files')
+                    : t('settings.sql_scripts')}{' '}
+                  {t('settings.will_not_work')}
                 </span>
               )}
             </span>
           ) : (
             <span className="text-danger">
-              Nenhum pg_dump encontrado. {pgToolsInstallHint()}
+              {t('settings.no_pg_dump_found')} {pgToolsInstallHint()}
             </span>
           )
         }
       >
         <Button variant="ghost" disabled={isDetecting} onClick={redetect}>
           {isDetecting && <Spinner className="size-3.5" />}
-          Detectar de novo
+          {t('settings.detect_again')}
         </Button>
       </SettingRow>
 
       {others.length > 0 && (
         <SettingRow
-          label="Outras instalações"
-          description="O backup precisa de um pg_dump da mesma versão do servidor ou mais novo."
+          label={t('settings.other_installations')}
+          description={t(
+            'settings.backups_require_pg_dump_to_be_the_same_version',
+          )}
         >
           <ul className="flex flex-col items-end gap-1">
             {others.map(install => (
@@ -110,7 +117,7 @@ export function PgToolsSection() {
                   disabled={isSaving}
                   onClick={() => setDir(install.dir)}
                 >
-                  Usar
+                  {t('settings.use')}
                 </Button>
               </li>
             ))}

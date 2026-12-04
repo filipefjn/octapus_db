@@ -1,3 +1,4 @@
+import { t, useLocale } from '@/i18n';
 import {
   Add01Icon,
   ArrowDown01Icon,
@@ -64,6 +65,7 @@ function TabStatus({
   active: boolean;
   onClose: () => void;
 }) {
+  useLocale();
   const running = useIsTabRunning(tabId);
   const dirty = usePendingChangesStore(state => state.byScope.has(tabId));
   const dot = running ? 'live' : dirty ? 'dirty' : null;
@@ -72,7 +74,11 @@ function TabStatus({
     <button
       type="button"
       data-tab-close
-      aria-label={`Fechar aba ${title}${dirty ? ' (alterações não salvas)' : ''}${running ? ' (rodando)' : ''}`}
+      aria-label={t('query-tabs.close_tab', {
+        arg0: title,
+        arg1: dirty ? t('query-tabs.unsaved_changes') : '',
+        arg2: running ? t('query-tabs.running') : '',
+      })}
       className={cn(
         'group/close absolute top-1/2 right-1.5 z-10 inline-flex size-[18px] -translate-y-1/2 cursor-pointer items-center justify-center rounded-xs text-fg-subtle transition-[opacity,color,background-color] outline-none hover:bg-hover hover:text-fg focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-ring',
         active || dot ? 'opacity-100' : 'opacity-0 group-hover:opacity-100',
@@ -101,6 +107,7 @@ function TabStatus({
 
 /** A linha de abas transborda? (as que não cabem ficam no menu ▾) */
 function useOverflowing(ref: RefObject<HTMLElement | null>, count: number) {
+  useLocale();
   const [overflowing, setOverflowing] = useState(false);
   useEffect(() => {
     const el = ref.current;
@@ -126,13 +133,18 @@ function TabOverflowMenu({
   listRef: RefObject<HTMLDivElement | null>;
   onSelect: (id: string) => void;
 }) {
+  useLocale();
   const overflowing = useOverflowing(listRef, tabs.length);
   if (!overflowing) return null;
   return (
     <DropdownMenu>
-      <Tooltip content="Todas as abas" position="bottom">
+      <Tooltip content={t('query-tabs.all_tabs')} position="bottom">
         <DropdownMenuTrigger asChild>
-          <Button variant="ghost" size="icon" aria-label="Todas as abas">
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label={t('query-tabs.all_tabs')}
+          >
             <HugeiconsIcon icon={ArrowDown01Icon} />
           </Button>
         </DropdownMenuTrigger>
@@ -162,6 +174,7 @@ const HEADER_BUTTON_CLASS =
 
 /** Tab bar + active tab content (browse → TableBrowser, query → QueryEditorPanel) */
 export const QueryTabs = memo(() => {
+  useLocale();
   const {
     tabs,
     tabListRef,
@@ -189,7 +202,7 @@ export const QueryTabs = memo(() => {
 
   const assistantButton = assistantAvailable && (
     <Tooltip
-      content={withShortcut('Assistente', assistantKey)}
+      content={withShortcut(t('query-tabs.assistant'), assistantKey)}
       position="bottom"
     >
       <Button
@@ -200,7 +213,7 @@ export const QueryTabs = memo(() => {
         onClick={toggleAssistant}
       >
         <HugeiconsIcon icon={AiChat02Icon} className="size-3.5" />
-        <span className="@max-2xl:sr-only">Assistente</span>
+        <span className="@max-2xl:sr-only">{t('query-tabs.assistant')}</span>
         {assistantKey && <Kbd className="@max-2xl:hidden">{assistantKey}</Kbd>}
       </Button>
     </Tooltip>
@@ -214,8 +227,8 @@ export const QueryTabs = memo(() => {
       <ContentState
         mascot
         icon={TableIcon}
-        title="Nada por aqui ainda"
-        description="Abra uma tabela na árvore ao lado ou busque por ela na paleta de comandos."
+        title={t('query-tabs.nothing_here_yet')}
+        description={t('query-tabs.open_a_table_from_the_tree_or_find_it')}
         action={
           <>
             <Button
@@ -226,7 +239,7 @@ export const QueryTabs = memo(() => {
             >
               <span className="flex items-center gap-2">
                 <HugeiconsIcon icon={Search01Icon} />
-                Buscar tabelas
+                {t('query-tabs.find_tables')}
               </span>
               {paletteKey && <Kbd>{paletteKey}</Kbd>}
             </Button>
@@ -238,7 +251,7 @@ export const QueryTabs = memo(() => {
             >
               <span className="flex items-center gap-2">
                 <HugeiconsIcon icon={Add01Icon} />
-                Nova consulta
+                {t('query-tabs.new_query')}
               </span>
               {newQueryKey && <Kbd>{newQueryKey}</Kbd>}
             </Button>
@@ -251,7 +264,7 @@ export const QueryTabs = memo(() => {
               >
                 <span className="flex items-center gap-2">
                   <HugeiconsIcon icon={AiChat02Icon} />
-                  Perguntar ao assistente
+                  {t('query-tabs.ask_the_assistant')}
                 </span>
                 {assistantKey && <Kbd>{assistantKey}</Kbd>}
               </Button>
@@ -340,7 +353,7 @@ export const QueryTabs = memo(() => {
                   {description && (
                     <span className="max-w-32 truncate text-small text-fg-subtle">
                       {/* Leitor de tela: "events em tenant_00001" */}
-                      <span className="sr-only"> em </span>
+                      <span className="sr-only"> {t('query-tabs.in')}</span>
                       {description}
                     </span>
                   )}
@@ -373,13 +386,16 @@ export const QueryTabs = memo(() => {
         />
 
         <Tooltip
-          content={withShortcut('Nova consulta neste banco', newQueryKey)}
+          content={withShortcut(
+            t('query-tabs.new_query_in_this_database'),
+            newQueryKey,
+          )}
           position="bottom"
         >
           <Button
             variant="ghost"
             size="icon"
-            aria-label="Nova consulta"
+            aria-label={t('query-tabs.new_query')}
             onClick={newQueryTab}
           >
             <HugeiconsIcon icon={Add01Icon} />
@@ -391,7 +407,7 @@ export const QueryTabs = memo(() => {
         {assistantButton}
 
         <Tooltip
-          content={withShortcut('Comandos', paletteKey)}
+          content={withShortcut(t('query-tabs.commands'), paletteKey)}
           position="bottom"
         >
           <Button
@@ -401,7 +417,7 @@ export const QueryTabs = memo(() => {
             onClick={openPalette}
           >
             <HugeiconsIcon icon={CommandIcon} className="size-3.5" />
-            <span className="@max-2xl:sr-only">Comandos</span>
+            <span className="@max-2xl:sr-only">{t('query-tabs.commands')}</span>
             {paletteKey && <Kbd className="@max-2xl:hidden">{paletteKey}</Kbd>}
           </Button>
         </Tooltip>
@@ -423,7 +439,10 @@ export const QueryTabs = memo(() => {
           className="flex-1 overflow-hidden mt-0"
         >
           {/* Erro de render numa aba fica nela; trocar de aba limpa */}
-          <ErrorBoundary area="nesta aba" resetKeys={[activeTab.id]}>
+          <ErrorBoundary
+            area={t('query-tabs.in_this_tab')}
+            resetKeys={[activeTab.id]}
+          >
             {activeTab.kind === 'browse' ? (
               <TableBrowser tab={activeTab} />
             ) : activeTab.kind === 'definition' ? (

@@ -1,3 +1,4 @@
+import { t, useLocale } from '@/i18n';
 import { OctapusAnimated } from '@/components/octapus-animated/octapus-animated';
 import { useUiStore } from '@/stores/ui-store';
 import {
@@ -59,10 +60,10 @@ const dbTypeOf = (target: PaletteTarget) =>
 
 /** O que o Enter faz no item ativo */
 const actionOf = (target: PaletteTarget) => {
-  if (target.kind === 'schema') return 'Listar';
+  if (target.kind === 'schema') return t('command-palette.list');
   if (target.kind === 'group' && target.schemas.total > 1)
-    return 'Escolher schema';
-  return 'Abrir';
+    return t('command-palette.choose_schema');
+  return t('command-palette.open_2');
 };
 
 const iconOf = (target: PaletteTarget) => {
@@ -94,6 +95,7 @@ export function PaletteContent({
   unpinSchema,
   isSearching,
 }: PaletteContentProps) {
+  useLocale();
   const parentRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const mascot = useUiStore(state => state.mascot);
@@ -163,7 +165,9 @@ export function PaletteContent({
         />
         {pinnedSchema !== null && (
           <span
-            title="Shift+Tab ou Backspace no campo vazio para soltar"
+            title={t(
+              'command-palette.press_shift_tab_or_backspace_in_the_empty_field',
+            )}
             className="inline-flex h-6 max-w-[40%] shrink-0 items-center gap-1.5 rounded-[7px] bg-active px-2 text-body text-fg shadow-[inset_0_0_0_1px_var(--line-subtle)]"
           >
             <HugeiconsIcon
@@ -178,13 +182,15 @@ export function PaletteContent({
           autoFocus
           aria-label={
             pinnedSchema === null
-              ? 'Buscar tabela'
-              : `Buscar tabela no schema ${pinnedSchema}`
+              ? t('command-palette.find_table')
+              : t('command-palette.find_table_in_schema', {
+                  arg0: pinnedSchema,
+                })
           }
           placeholder={
             pinnedSchema === null
-              ? 'Buscar tabela… (ex.: public.users)'
-              : 'Buscar tabela no schema…'
+              ? t('command-palette.find_table_e_g_public_users')
+              : t('command-palette.find_table_in_schema_2')
           }
           value={query}
           onChange={event => setQuery(event.target.value)}
@@ -208,20 +214,24 @@ export function PaletteContent({
             )}
             {pinnedSchema !== null
               ? isSearching
-                ? 'Buscando…'
+                ? t('command-palette.searching')
                 : query.trim()
-                  ? 'Nenhuma tabela com esse nome no schema.'
-                  : 'Nenhuma tabela neste schema — ou o banco dele ainda não foi aberto na árvore.'
+                  ? t('command-palette.no_table_with_that_name_in_this_schema')
+                  : t(
+                      'command-palette.no_tables_in_this_schema_or_its_database_has',
+                    )
               : isEmptyCache
-                ? 'Nenhuma tabela indexada ainda — abra um banco na árvore.'
+                ? t(
+                    'command-palette.no_tables_indexed_yet_open_a_database_in_the',
+                  )
                 : query.trim()
-                  ? 'Nenhum resultado.'
-                  : 'Nenhuma tabela acessada recentemente.'}
+                  ? t('command-palette.no_results')
+                  : t('command-palette.no_recently_accessed_tables')}
           </div>
         ) : (
           <div
             role="listbox"
-            aria-label="Resultados"
+            aria-label={t('command-palette.results')}
             className="relative w-full"
             style={{ height: `${virtualizer.getTotalSize()}px` }}
           >
@@ -321,33 +331,34 @@ export function PaletteContent({
         <span className="inline-flex items-center gap-1.5">
           {keys.up && <Kbd>{keys.up}</Kbd>}
           {keys.down && <Kbd>{keys.down}</Kbd>}
-          navegar
+          {t('command-palette.navigate')}
         </span>
         <span className="inline-flex items-center gap-1.5">
           {keys.select && <Kbd>{keys.select}</Kbd>}
-          abrir
+          {t('command-palette.open')}
         </span>
         <span className="inline-flex items-center gap-1.5">
           {pinnedSchema === null ? (
             <>
               {keys.pin && <Kbd>{keys.pin}</Kbd>}
-              fixar schema
+              {t('command-palette.pin_schema')}
             </>
           ) : (
             <>
               {keys.unpin && <Kbd>{keys.unpin}</Kbd>}
-              soltar schema
+              {t('command-palette.unpin_schema')}
             </>
           )}
         </span>
         <span className="inline-flex items-center gap-1.5">
           <Kbd>esc</Kbd>
-          fechar
+          {t('command-palette.close')}
         </span>
         <span className="flex-1" />
         {hasResults && (
           <span className="tabular-nums">
-            {resultCount} resultado{resultCount === 1 ? '' : 's'}
+            {resultCount} {t('command-palette.result')}
+            {resultCount === 1 ? '' : 's'}
           </span>
         )}
       </div>

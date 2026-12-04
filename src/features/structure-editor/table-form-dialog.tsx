@@ -1,3 +1,4 @@
+import { t, useLocale } from '@/i18n';
 import { Add01Icon, Delete02Icon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { Button } from '@/components/ui/button';
@@ -27,6 +28,7 @@ interface TableFormDialogProps {
 
 /** Criar tabela: nome, colunas (tipo, default, nulo, chave) e o SQL */
 export function TableFormDialog({ open, dialog }: TableFormDialogProps) {
+  useLocale();
   const {
     name,
     setName,
@@ -46,9 +48,9 @@ export function TableFormDialog({ open, dialog }: TableFormDialogProps) {
     <Dialog open={open} onOpenChange={next => !next && close()}>
       <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle>Nova tabela</DialogTitle>
+          <DialogTitle>{t('structure-editor.new_table')}</DialogTitle>
           <DialogDescription>
-            Em{' '}
+            {t('structure-editor.in')}{' '}
             <span className="font-mono text-fg">
               {target.schema ?? target.database}
             </span>
@@ -69,8 +71,8 @@ export function TableFormDialog({ open, dialog }: TableFormDialogProps) {
           }}
         >
           <Input
-            label="Nome da tabela"
-            placeholder="pedidos"
+            label={t('structure-editor.table_name')}
+            placeholder={t('structure-editor.orders')}
             autoFocus
             value={name}
             onChange={event => setName(event.target.value)}
@@ -80,10 +82,12 @@ export function TableFormDialog({ open, dialog }: TableFormDialogProps) {
             <div
               className={`${GRID} font-display text-section font-semibold text-fg-subtle`}
             >
-              <span>Coluna</span>
-              <span>Tipo</span>
-              <span>Default</span>
-              <span className="text-center">Nulo</span>
+              <span>{t('structure-editor.column')}</span>
+              <span>{t('structure-editor.type')}</span>
+              <span>{t('structure-editor.default')}</span>
+              <span className="text-center">
+                {t('structure-editor.nullable_2')}
+              </span>
               <span className="text-center">PK</span>
               <span />
             </div>
@@ -93,8 +97,10 @@ export function TableFormDialog({ open, dialog }: TableFormDialogProps) {
                 <div key={column.key} className={GRID}>
                   <Input
                     size="sm"
-                    aria-label={`Nome da coluna ${index + 1}`}
-                    placeholder="nome"
+                    aria-label={t('structure-editor.column_name', {
+                      arg0: index + 1,
+                    })}
+                    placeholder={t('structure-editor.name_2')}
                     inputClassName="font-mono"
                     value={column.name}
                     onChange={event =>
@@ -103,8 +109,10 @@ export function TableFormDialog({ open, dialog }: TableFormDialogProps) {
                   />
                   <Input
                     size="sm"
-                    aria-label={`Tipo da coluna ${index + 1}`}
-                    placeholder="tipo"
+                    aria-label={t('structure-editor.column_type', {
+                      arg0: index + 1,
+                    })}
+                    placeholder={t('structure-editor.type_2')}
                     list={typeListId(target.dbType)}
                     inputClassName="font-mono"
                     value={column.dataType}
@@ -114,8 +122,10 @@ export function TableFormDialog({ open, dialog }: TableFormDialogProps) {
                   />
                   <Input
                     size="sm"
-                    aria-label={`Default da coluna ${index + 1}`}
-                    placeholder="sem default"
+                    aria-label={t('structure-editor.column_default', {
+                      arg0: index + 1,
+                    })}
+                    placeholder={t('structure-editor.no_default')}
                     inputClassName="font-mono"
                     value={column.defaultValue ?? ''}
                     onChange={event =>
@@ -126,7 +136,10 @@ export function TableFormDialog({ open, dialog }: TableFormDialogProps) {
                   />
                   <span className="flex justify-center">
                     <Checkbox
-                      aria-label={`Coluna ${index + 1} aceita nulo`}
+                      aria-label={t(
+                        'structure-editor.column_allows_null_values',
+                        { arg0: index + 1 },
+                      )}
                       checked={column.nullable}
                       // Chave primária nunca é nula
                       disabled={column.primaryKey}
@@ -137,7 +150,10 @@ export function TableFormDialog({ open, dialog }: TableFormDialogProps) {
                   </span>
                   <span className="flex justify-center">
                     <Checkbox
-                      aria-label={`Coluna ${index + 1} na chave primária`}
+                      aria-label={t(
+                        'structure-editor.column_is_part_of_the_primary_key',
+                        { arg0: index + 1 },
+                      )}
                       checked={column.primaryKey}
                       onCheckedChange={checked =>
                         updateColumn(column.key, {
@@ -151,7 +167,9 @@ export function TableFormDialog({ open, dialog }: TableFormDialogProps) {
                     type="button"
                     variant="ghost"
                     size="icon"
-                    aria-label={`Remover a coluna ${index + 1}`}
+                    aria-label={t('structure-editor.remove_column', {
+                      arg0: index + 1,
+                    })}
                     disabled={columns.length === 1}
                     onClick={() => removeColumn(column.key)}
                   >
@@ -169,7 +187,7 @@ export function TableFormDialog({ open, dialog }: TableFormDialogProps) {
               onClick={addColumn}
             >
               <HugeiconsIcon icon={Add01Icon} />
-              Adicionar coluna
+              {t('structure-editor.add_column')}
             </Button>
           </div>
 
@@ -182,10 +200,12 @@ export function TableFormDialog({ open, dialog }: TableFormDialogProps) {
 
         <DialogFooter>
           <Button variant="ghost" size="sm" onClick={close}>
-            Cancelar
+            {t('structure-editor.cancel')}
           </Button>
           <Button size="sm" disabled={!canApply} onClick={() => void submit()}>
-            {isApplying ? 'Criando…' : 'Criar tabela'}
+            {isApplying
+              ? t('structure-editor.creating')
+              : t('structure-editor.create_table')}
           </Button>
         </DialogFooter>
       </DialogContent>

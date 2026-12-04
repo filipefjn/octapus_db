@@ -101,11 +101,15 @@ pub fn parse_field_value(field: &str, value: &str, compound: bool) -> Result<Bso
     let json: serde_json::Value = serde_json::from_str(value).map_err(|e| {
         Error::InvalidQuery(format!(
             "O campo `{field}` é um documento/array: o valor precisa ser JSON válido ({e})"
+        )).localized(format!("Field `{field}` is a document or array. Its value must be valid JSON ({e})"
+        ), format!("O campo `{field}` é um documento/array: o valor precisa ser JSON válido ({e})"
         ))
     })?;
     Bson::try_from(json).map_err(|e| {
         Error::InvalidQuery(format!(
             "O campo `{field}` tem Extended JSON inválido ({e})"
+        )).localized(format!("Field `{field}` contains invalid Extended JSON ({e})"
+        ), format!("O campo `{field}` tem Extended JSON inválido ({e})"
         ))
     })
 }
@@ -180,7 +184,7 @@ mod tests {
     #[test]
     fn parse_field_value_invalid_json_in_compound_field_is_error() {
         let err = parse_field_value("atributos", "{cor: azul", true).unwrap_err();
-        assert!(matches!(err, Error::InvalidQuery(_)));
+        assert!(matches!(err.source_error(), Error::InvalidQuery(_)));
     }
 
     #[test]

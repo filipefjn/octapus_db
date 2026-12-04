@@ -405,7 +405,7 @@ impl CatalogSource for MongoSource {
 
     async fn list_indexes(&mut self, _schema: &str, table: Option<&str>) -> Result<Vec<IndexObject>> {
         let Some(collection) = table else {
-            return Err(Error::UnsupportedType("MongoDB lists indexes per collection".into()));
+            return Err(Error::UnsupportedType("MongoDB lists indexes per collection".into()).localized("MongoDB lists indexes per collection".to_string(), "O MongoDB lista índices por coleção".to_string()));
         };
         let db = self.db();
         let indexes = self.cancellable(list_indexes(&db, collection)).await?;

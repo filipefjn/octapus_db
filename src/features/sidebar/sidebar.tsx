@@ -1,3 +1,4 @@
+import { t, useLocale } from '@/i18n';
 import {
   Add01Icon,
   FileImportIcon,
@@ -32,6 +33,7 @@ import { useShortcutLabel } from '@/lib/keybindings/use-shortcuts';
 import { useSidebar } from './use-sidebar';
 
 export const Sidebar = memo(() => {
+  useLocale();
   const paletteKey = useShortcutLabel('app.commandPalette');
   const {
     isFormOpen,
@@ -74,9 +76,9 @@ export const Sidebar = memo(() => {
         {/* Cada item abre um diálogo modal, só depois de o menu fechar (ver
             `fromMenu`). Sem modal, o menu nem mexe no `pointer-events` do body. */}
         <DropdownMenu modal={false}>
-          <Tooltip content="Adicionar" position="bottom">
+          <Tooltip content={t('sidebar.add')} position="bottom">
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="icon" aria-label="Adicionar">
+              <Button variant="ghost" size="icon" aria-label={t('sidebar.add')}>
                 <HugeiconsIcon icon={Add01Icon} />
               </Button>
             </DropdownMenuTrigger>
@@ -88,16 +90,16 @@ export const Sidebar = memo(() => {
           >
             <DropdownMenuItem onSelect={fromMenu(() => openCreateForm(null))}>
               <HugeiconsIcon icon={ServerStack01Icon} />
-              Novo servidor
+              {t('sidebar.new_server')}
             </DropdownMenuItem>
             <DropdownMenuItem onSelect={fromMenu(openCreateGroup)}>
               <HugeiconsIcon icon={FolderAddIcon} />
-              Novo grupo
+              {t('sidebar.new_group')}
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem onSelect={fromMenu(openImport)}>
               <HugeiconsIcon icon={FileImportIcon} />
-              Importar conexões…
+              {t('sidebar.import_connections')}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
@@ -111,14 +113,14 @@ export const Sidebar = memo(() => {
           className="flex h-[30px] w-full cursor-pointer items-center gap-2 rounded-[7px] bg-hover pr-1.5 pl-2.5 text-body text-fg-subtle shadow-[inset_0_0_0_1px_var(--line-subtle)] transition-colors outline-none hover:bg-active hover:text-fg-muted focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring"
         >
           <HugeiconsIcon icon={Search01Icon} className="size-[15px]" />
-          <span className="flex-1 text-left">Buscar tabelas</span>
+          <span className="flex-1 text-left">{t('sidebar.find_tables')}</span>
           {paletteKey && <Kbd>{paletteKey}</Kbd>}
         </button>
       </div>
 
       <div className="flex shrink-0 items-center justify-between px-4 py-1.5">
         <span className="font-display text-section font-semibold text-fg-subtle">
-          Conexões
+          {t('sidebar.connections')}
         </span>
         <span className="text-[11px] tabular-nums text-fg-subtle">
           {serverCount}
@@ -137,11 +139,14 @@ export const Sidebar = memo(() => {
         <span className="font-mono text-[11px] text-fg-subtle">
           v{__APP_VERSION__}
         </span>
-        <Tooltip content="Octapus no GitHub — deixe uma estrela" position="top">
+        <Tooltip
+          content={t('sidebar.octapus_on_github_give_us_a_star')}
+          position="top"
+        >
           <Button
             variant="ghost"
             size="icon-xs"
-            aria-label="Abrir o repositório no GitHub"
+            aria-label={t('sidebar.open_repository_on_github')}
             onClick={openRepository}
             className="text-fg-subtle hover:text-fg"
           >
@@ -149,11 +154,11 @@ export const Sidebar = memo(() => {
           </Button>
         </Tooltip>
         <span className="flex-1" />
-        <Tooltip content="Configurações" position="top">
+        <Tooltip content={t('sidebar.settings')} position="top">
           <Button
             variant="ghost"
             size="icon"
-            aria-label="Abrir as configurações"
+            aria-label={t('sidebar.open_settings')}
             onClick={() => setSettingsOpen(true)}
           >
             <HugeiconsIcon icon={Settings01Icon} />

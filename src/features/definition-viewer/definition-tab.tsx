@@ -1,3 +1,4 @@
+import { t, useLocale } from '@/i18n';
 import {
   Copy01Icon,
   FileCodeIcon,
@@ -24,6 +25,7 @@ const noop = () => {};
  * sintaxe e sem executar. A ação da área é levar o texto a uma aba de query.
  */
 export const DefinitionTab = memo(({ tab }: { tab: DefinitionTabState }) => {
+  useLocale();
   const {
     text,
     isLoading,
@@ -42,7 +44,7 @@ export const DefinitionTab = memo(({ tab }: { tab: DefinitionTabState }) => {
       <div className="flex h-11 shrink-0 items-center gap-1.5 border-b border-line-subtle px-2">
         <Button size="sm" onClick={openInQuery} disabled={!text}>
           <HugeiconsIcon icon={PencilEdit02Icon} />
-          Abrir em aba de query
+          {t('definition-viewer.open_in_query_tab')}
         </Button>
         <Button
           variant="ghost"
@@ -51,7 +53,7 @@ export const DefinitionTab = memo(({ tab }: { tab: DefinitionTabState }) => {
           disabled={!text}
         >
           <HugeiconsIcon icon={Copy01Icon} />
-          Copiar
+          {t('definition-viewer.copy')}
         </Button>
 
         <span aria-hidden className="mx-1 h-4 w-px shrink-0 bg-line" />
@@ -82,8 +84,8 @@ export const DefinitionTab = memo(({ tab }: { tab: DefinitionTabState }) => {
         <Button
           variant="ghost"
           size="icon"
-          aria-label="Recarregar a definição"
-          title="Recarregar a definição"
+          aria-label={t('definition-viewer.reload_definition')}
+          title={t('definition-viewer.reload_definition')}
           onClick={retry}
         >
           <HugeiconsIcon icon={Refresh01Icon} />
@@ -99,7 +101,7 @@ export const DefinitionTab = memo(({ tab }: { tab: DefinitionTabState }) => {
             actions={
               <Button variant="ghost" size="xs" onClick={retry}>
                 <HugeiconsIcon icon={Refresh01Icon} />
-                Tentar de novo
+                {t('definition-viewer.try_again')}
               </Button>
             }
           />

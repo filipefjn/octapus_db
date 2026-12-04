@@ -1,3 +1,4 @@
+import { nativeMessage } from '@/i18n/native-messages';
 import type { QueryMessage } from '@/api/types/query.types';
 import type { QueryLogEntry } from './query-messages-log.types';
 
@@ -17,8 +18,10 @@ export const messageExtras = (message: QueryMessage): string[] =>
     message.position != null && `POSITION: ${message.position}`,
   ].filter(Boolean) as string[];
 
-export const formatMessageText = (message: QueryMessage): string =>
-  message.message;
+export function formatMessageText(message: QueryMessage): string {
+  if (message.kind === 'status') return nativeMessage(message.message);
+  return message.message;
+}
 
 /** As mensagens de uma execução, uma depois da outra */
 export const formatEntryText = (entry: QueryLogEntry): string =>

@@ -49,7 +49,7 @@ pub fn delete(storage: &Mutex<Connection>, id: i64) -> Result<()> {
     )?;
     let affected = tx.execute("DELETE FROM server_groups WHERE id = ?", [id])?;
     if affected == 0 {
-        return Err(Error::NotFound(format!("Group with id {} not found", id)));
+        return Err(Error::NotFound(format!("Group with id {} not found", id)).localized(format!("Group with ID {} not found", id), format!("Grupo com ID {} não encontrado", id)));
     }
     tx.commit()?;
     Ok(())
@@ -80,11 +80,13 @@ fn valid_name(conn: &Connection, name: &str, except: Option<i64>) -> Result<Stri
     if name.is_empty() {
         return Err(Error::InvalidState(
             "O nome do grupo não pode ficar vazio".into(),
-        ));
+        ).localized("Group name cannot be empty".to_string(), "O nome do grupo não pode ficar vazio".to_string()));
     }
     if find_by_name(conn, name, except)?.is_some() {
         return Err(Error::AlreadyExists(format!(
             "Já existe um grupo chamado \"{name}\""
+        )).localized(format!("A group named \"{name}\" already exists"
+        ), format!("Já existe um grupo chamado \"{name}\""
         )));
     }
     Ok(name.to_string())
@@ -117,7 +119,7 @@ fn map_row(row: &Row<'_>) -> rusqlite::Result<ServerGroup> {
 fn not_found(e: rusqlite::Error, id: i64) -> Error {
     match e {
         rusqlite::Error::QueryReturnedNoRows => {
-            Error::NotFound(format!("Group with id {} not found", id))
+            Error::NotFound(format!("Group with id {} not found", id)).localized(format!("Group with ID {} not found", id), format!("Grupo com ID {} não encontrado", id))
         }
         _ => Error::Storage(e.to_string()),
     }
@@ -171,26 +173,26 @@ mod tests {
 
         assert!(matches!(
             create(&storage, "PRODUÇÃO"),
-            Err(Error::AlreadyExists(_))
+            Err(error) if matches!(error.source_error(), Error::AlreadyExists(_))
         ));
         assert!(matches!(
             create(&storage, "Local"),
-            Err(Error::AlreadyExists(_))
+            Err(error) if matches!(error.source_error(), Error::AlreadyExists(_))
         ));
         assert!(matches!(
             create(&storage, "   "),
-            Err(Error::InvalidState(_))
+            Err(error) if matches!(error.source_error(), Error::InvalidState(_))
         ));
 
         // Renomear para o próprio nome (outra caixa) não conflita consigo
         assert_eq!(rename(&storage, a.id, "produção").unwrap().name, "produção");
         assert!(matches!(
             rename(&storage, a.id, "LOCAL"),
-            Err(Error::AlreadyExists(_))
+            Err(error) if matches!(error.source_error(), Error::AlreadyExists(_))
         ));
         assert!(matches!(
             rename(&storage, 999, "x"),
-            Err(Error::NotFound(_))
+            Err(error) if matches!(error.source_error(), Error::NotFound(_))
         ));
 
         let names: Vec<_> = get_all(&storage)
@@ -227,7 +229,7 @@ mod tests {
         assert!(servers::set_group(&storage, id, Some(999)).is_err());
         assert!(matches!(
             servers::set_group(&storage, 999, Some(g1)),
-            Err(Error::NotFound(_))
+            Err(error) if matches!(error.source_error(), Error::NotFound(_))
         ));
 
         // Excluir o grupo devolve o servidor para fora de grupo, sem excluí-lo
@@ -237,7 +239,7 @@ mod tests {
             servers::get_by_id_meta(&storage, id).unwrap().group_id,
             None
         );
-        assert!(matches!(delete(&storage, g1), Err(Error::NotFound(_))));
+        assert!(matches!(delete(&storage, g1), Err(error) if matches!(error.source_error(), Error::NotFound(_))));
     }
 
     #[test]

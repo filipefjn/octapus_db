@@ -1,6 +1,4 @@
-const formatter = new Intl.NumberFormat('pt-BR');
+import { formatNumber } from '@/i18n';
 
-/** Contagem com separador de milhar (5.002) — schemas, tabelas, resultados */
-export function formatCount(value: number): string {
-  return formatter.format(value);
-}
+/** Counts use the current UI locale, including grouping separators. */
+export const formatCount = formatNumber;

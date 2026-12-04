@@ -1,3 +1,5 @@
+import { localizedNotice } from '@/i18n/notification';
+import { t, useLocale } from '@/i18n';
 import { readText, writeText } from '@tauri-apps/plugin-clipboard-manager';
 import type { RefObject } from 'react';
 import toast from 'react-hot-toast';
@@ -14,7 +16,7 @@ import type { FocusedCell, UseResultsTableReturn } from './results-table.types';
 const TOAST_ID = 'grid-clipboard';
 
 const linesLabel = (count: number) =>
-  `${count} ${count === 1 ? 'linha' : 'linhas'}`;
+  `${count} ${count === 1 ? t('results-table.row_2') : t('results-table.rows')}`;
 
 /** O sistema pode trocar `\n` por `\r\n` e aparar o fim ao guardar o texto */
 const sameText = (a: string, b: string) =>
@@ -66,16 +68,22 @@ export const useGridClipboard = ({
   rowCells,
   pasteRows,
 }: Options) => {
+  useLocale();
   const setCopied = useGridClipboardStore(state => state.setCopied);
 
-  const write = async (text: string, message: string) => {
+  const write = async (text: string, message: () => string) => {
     try {
       await writeText(text);
-      toast.success(message, { id: TOAST_ID });
+      toast.success(localizedNotice(message), { id: TOAST_ID });
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : String(error), {
-        id: TOAST_ID,
-      });
+      toast.error(
+        localizedNotice(() =>
+          error instanceof Error ? error.message : String(error),
+        ),
+        {
+          id: TOAST_ID,
+        },
+      );
     }
   };
 
@@ -96,7 +104,9 @@ export const useGridClipboard = ({
         columns: columns.map(c => c.name),
         rows: full,
       });
-      void write(text, `${linesLabel(rows.length)} copiadas`);
+      void write(text, () =>
+        t('results-table.copied', { arg0: linesLabel(rows.length) }),
+      );
       return;
     }
 
@@ -114,9 +124,10 @@ export const useGridClipboard = ({
       }
       setCopied(null);
       const count = matrix.length * columnIndices.length;
-      void write(
-        formatCellsText(matrix),
-        count === 1 ? 'Valor copiado' : `${count} valores copiados`,
+      void write(formatCellsText(matrix), () =>
+        count === 1
+          ? t('results-table.value_copied')
+          : t('results-table.values_copied', { arg0: count }),
       );
       return;
     }
@@ -143,9 +154,10 @@ export const useGridClipboard = ({
     // Células soltas não colam como linhas: a cópia anterior deixa de valer
     setCopied(null);
     const count = matrix.reduce((sum, row) => sum + row.length, 0);
-    void write(
-      formatCellsText(matrix),
-      count === 1 ? 'Valor copiado' : `${count} valores copiados`,
+    void write(formatCellsText(matrix), () =>
+      count === 1
+        ? t('results-table.value_copied')
+        : t('results-table.values_copied', { arg0: count }),
     );
   };
 
@@ -154,19 +166,31 @@ export const useGridClipboard = ({
     const text = await readText().catch(() => null);
     if (!copied || text === null || !sameText(text, copied.text)) {
       toast.error(
-        'Para colar linhas, copie-as inteiras de uma grade (marque pelo número da linha)',
+        localizedNotice(() =>
+          t('results-table.to_paste_rows_copy_entire_rows_from_a_grid'),
+        ),
         { id: TOAST_ID },
       );
       return;
     }
     const count = pasteRows(copied);
     if (count === 0) {
-      toast.error('Nenhuma coluna das linhas copiadas existe nesta tabela', {
-        id: TOAST_ID,
-      });
+      toast.error(
+        localizedNotice(() =>
+          t('results-table.none_of_the_copied_columns_exist_in_this_table'),
+        ),
+        {
+          id: TOAST_ID,
+        },
+      );
       return;
     }
-    toast.success(`${linesLabel(count)} coladas como novas`, { id: TOAST_ID });
+    toast.success(
+      localizedNotice(() =>
+        t('results-table.pasted_as_new_rows', { arg0: linesLabel(count) }),
+      ),
+      { id: TOAST_ID },
+    );
   };
 
   useShortcuts(

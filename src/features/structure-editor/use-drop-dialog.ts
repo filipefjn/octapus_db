@@ -1,4 +1,6 @@
-import { useMemo, useState } from 'react';
+import { useLocalizedMemo } from '@/i18n/use-localized-memo';
+import { t, useLocale } from '@/i18n';
+import { useState } from 'react';
 import type { CatalogNodeKind } from '@/api/types/catalog.types';
 import type {
   RelationKind,
@@ -20,27 +22,28 @@ const RELATION_KIND: Partial<Record<CatalogNodeKind, RelationKind>> = {
 
 /** O que o diálogo diz que vai remover */
 function subjectOf(dialog: DropDialog): string {
-  if (dialog.kind === 'dropColumn') return 'a coluna';
+  if (dialog.kind === 'dropColumn') return t('structure-editor.the_column');
   switch (dialog.relationKind) {
     case 'view':
-      return 'a view';
+      return t('structure-editor.the_view');
     case 'materializedView':
-      return 'a view materializada';
+      return t('structure-editor.the_materialized_view');
     case 'foreign':
-      return 'a tabela externa';
+      return t('structure-editor.the_foreign_table');
     default:
-      return 'a tabela';
+      return t('structure-editor.the_table');
   }
 }
 
 /** Excluir tabela, view ou coluna — no Postgres, com CASCADE opcional */
 export function useDropDialog(dialog: DropDialog) {
+  useLocale();
   const { target } = dialog;
   const [cascade, setCascade] = useState(false);
   const isColumn = dialog.kind === 'dropColumn';
   const name = isColumn ? dialog.column : dialog.table;
 
-  const change = useMemo<StructureChange>(
+  const change = useLocalizedMemo<StructureChange>(
     () =>
       dialog.kind === 'dropColumn'
         ? {
@@ -65,7 +68,7 @@ export function useDropDialog(dialog: DropDialog) {
   const subject = subjectOf(dialog);
   const capsByType = useDbCapabilities();
   const dialogState = useStructureChangeDialog(target, change, {
-    success: `${name} foi excluída.`,
+    success: () => t('structure-editor.was_dropped', { arg0: name }),
     // A aba da tabela que deixou de existir fecha
     onApplied: () => {
       if (dialog.kind === 'dropTable') {

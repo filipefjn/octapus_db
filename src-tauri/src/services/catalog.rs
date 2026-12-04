@@ -90,6 +90,7 @@ struct EntryState {
     syncing: bool,
     last_sync: Option<Instant>,
     error: Option<String>,
+    error_localized_messages: Option<std::collections::HashMap<String, String>>,
     /// Conteúdo veio do disco e ainda não foi revalidado
     from_disk: bool,
     server_version: Option<String>,
@@ -256,6 +257,7 @@ async fn run_sync(shared: Arc<Shared>, entry: Arc<CatalogEntry>) {
                 state.syncing = false;
                 state.last_sync = Some(Instant::now());
                 state.error = None;
+                state.error_localized_messages = None;
                 state.from_disk = false;
                 state.last_report = Some((report.clone(), chrono::Utc::now().timestamp_millis()));
             }
@@ -282,6 +284,7 @@ async fn run_sync(shared: Arc<Shared>, entry: Arc<CatalogEntry>) {
                 let mut state = entry.state.lock();
                 state.syncing = false;
                 state.error = Some(error.to_string());
+                state.error_localized_messages = error.localized_messages();
             }
             shared.emit(
                 &key,
@@ -481,7 +484,7 @@ impl CatalogService {
             let names = |schema: &str| {
                 catalog
                     .relation_names(schema)
-                    .ok_or_else(|| Error::NotFound(format!("Schema {schema} not found")))
+                    .ok_or_else(|| Error::NotFound(format!("Schema {schema} not found")).localized(format!("Schema {schema} not found"), format!("Schema {schema} não encontrado")))
             };
             (names(base)?, names(other)?)
         };
@@ -604,7 +607,7 @@ impl CatalogService {
         offset: usize,
         limit: usize,
     ) -> Result<Page<CatalogObject>> {
-        let not_found = || Error::NotFound(format!("schema {schema} in {}", entry.key.database));
+        let not_found = || Error::NotFound(format!("schema {schema} in {}", entry.key.database)).localized(format!("Schema {schema} in {}", entry.key.database), format!("Schema {schema} em {}", entry.key.database));
         if matches!(kind, ObjectKind::View | ObjectKind::MaterializedView) {
             self.ensure_schemas(entry, &[schema.to_string()]).await?;
             return entry
@@ -681,7 +684,7 @@ impl CatalogService {
         entry
             .read()
             .folders(schema, kinds)
-            .ok_or_else(|| Error::NotFound(format!("schema {schema} in {}", entry.key.database)))
+            .ok_or_else(|| Error::NotFound(format!("schema {schema} in {}", entry.key.database)).localized(format!("Schema {schema} in {}", entry.key.database), format!("Schema {schema} em {}", entry.key.database)))
     }
 
     /// A definição completa de um objeto, sob demanda e sem cache (a
@@ -694,7 +697,7 @@ impl CatalogService {
         if result.is_err() && source.is_closed() {
             *lane = None;
         }
-        result?.ok_or_else(|| Error::NotFound(format!("{:?} {}", target.kind, target.name)))
+        result?.ok_or_else(|| Error::NotFound(format!("{:?} {}", target.kind, target.name)).localized(format!("{:?} {}", target.kind, target.name), format!("{:?} {}", target.kind, target.name)))
     }
 
     /// Recarrega um schema (refresh manual): continua visível com o conteúdo
@@ -737,6 +740,7 @@ impl CatalogService {
             fetched_at: catalog.fetched_at(),
             from_disk: state.from_disk,
             error: state.error.clone(),
+            error_localized_messages: state.error_localized_messages.clone(),
             server_version: state.server_version.clone(),
             stats: catalog.stats(),
         }
@@ -1233,7 +1237,7 @@ mod tests {
             .objects(&entry, ObjectKind::Function, "t1", None, None, 0, 10)
             .await
             .unwrap_err();
-        assert!(matches!(error, Error::UnsupportedType(_)));
+        assert!(matches!(error.source_error(), Error::UnsupportedType(_)));
         // Schema que não existe, numa pasta de views
         assert!(service
             .objects(&entry, ObjectKind::View, "nope", None, None, 0, 10)

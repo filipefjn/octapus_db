@@ -1,3 +1,5 @@
+import { localizedNotice, notificationText } from '@/i18n/notification';
+import { t, useLocale } from '@/i18n';
 import {
   Alert02Icon,
   Cancel01Icon,
@@ -23,6 +25,7 @@ const MAX_VISIBLE = 3;
 
 /** Selo redondo com o ícone no tom do toast (DESIGN.md, Toast) */
 function ToastSeal({ toast }: { toast: Toast }) {
+  useLocale();
   if (toast.type === 'loading') {
     return (
       <span className="flex size-[30px] shrink-0 items-center justify-center rounded-full bg-tinta-soft text-tinta-text">
@@ -55,13 +58,17 @@ function ToastSeal({ toast }: { toast: Toast }) {
 async function copyToastText(text: string) {
   try {
     await writeText(text);
-    hotToast.success('Erro copiado', { duration: 1500 });
+    hotToast.success(
+      localizedNotice(() => t('Toaster.error_copied')),
+      { duration: 1500 },
+    );
   } catch {
     // Sem clipboard (permissão negada): o texto continua selecionável
   }
 }
 
 function useToastLimit() {
+  useLocale();
   const { toasts } = useToasterStore();
   useEffect(() => {
     toasts
@@ -77,6 +84,7 @@ function useToastLimit() {
  * porque o react-hot-toast aplica o próprio estilo inline por cima de classes.
  */
 export function CustomToaster(): React.JSX.Element {
+  useLocale();
   useToastLimit();
   return (
     <Toaster
@@ -124,21 +132,24 @@ export function CustomToaster(): React.JSX.Element {
               >
                 {message}
               </div>
-              {toast.type === 'error' && typeof toast.message === 'string' && (
-                <button
-                  type="button"
-                  aria-label="Copiar erro"
-                  title="Copiar erro"
-                  onClick={() => void copyToastText(toast.message as string)}
-                  className="inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-sm text-fg-subtle transition-colors hover:bg-hover hover:text-fg"
-                >
-                  <HugeiconsIcon icon={Copy01Icon} className="size-3.5" />
-                </button>
-              )}
+              {toast.type === 'error' &&
+                notificationText(toast.message) !== undefined && (
+                  <button
+                    type="button"
+                    aria-label={t('Toaster.copy_error')}
+                    title={t('Toaster.copy_error')}
+                    onClick={() =>
+                      void copyToastText(notificationText(toast.message) ?? '')
+                    }
+                    className="inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-sm text-fg-subtle transition-colors hover:bg-hover hover:text-fg"
+                  >
+                    <HugeiconsIcon icon={Copy01Icon} className="size-3.5" />
+                  </button>
+                )}
               {toast.type !== 'loading' && (
                 <button
                   type="button"
-                  aria-label="Fechar aviso"
+                  aria-label={t('Toaster.dismiss_notification')}
                   onClick={() => hotToast.dismiss(toast.id)}
                   className="inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-sm text-fg-subtle transition-colors hover:bg-hover hover:text-fg"
                 >

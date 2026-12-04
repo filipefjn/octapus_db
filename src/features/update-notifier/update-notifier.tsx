@@ -1,3 +1,4 @@
+import { t, useLocale } from '@/i18n';
 import { useEffect } from 'react';
 import toast from 'react-hot-toast';
 import { Button } from '@/components/ui/button';
@@ -7,6 +8,7 @@ import { useUpdateNotifier } from './use-update-notifier';
 const TOAST_ID = 'app-update';
 
 export function UpdateNotifier() {
+  useLocale();
   const { visible, status, version, progress, install, restart, dismiss } =
     useUpdateNotifier();
 
@@ -22,21 +24,29 @@ export function UpdateNotifier() {
           {status === 'available' && (
             <>
               <div>
-                <p className="text-body font-medium">Atualização disponível</p>
-                <p className="text-small text-fg-muted">Versão {version}</p>
+                <p className="text-body font-medium">
+                  {t('update-notifier.update_available')}
+                </p>
+                <p className="text-small text-fg-muted">
+                  {t('update-notifier.version')} {version}
+                </p>
               </div>
               <div className="flex justify-end gap-2">
                 <Button variant="ghost" onClick={dismiss}>
-                  Depois
+                  {t('update-notifier.later')}
                 </Button>
-                <Button onClick={install}>Atualizar agora</Button>
+                <Button onClick={install}>
+                  {t('update-notifier.update_now')}
+                </Button>
               </div>
             </>
           )}
 
           {status === 'downloading' && (
             <>
-              <p className="text-body font-medium">Baixando atualização…</p>
+              <p className="text-body font-medium">
+                {t('update-notifier.downloading_update')}
+              </p>
               <div className="h-1 overflow-hidden rounded-full bg-hover">
                 <div
                   className="h-full rounded-full bg-info transition-[width] duration-180"
@@ -50,16 +60,20 @@ export function UpdateNotifier() {
           {status === 'ready' && (
             <>
               <div>
-                <p className="text-body font-medium">Atualização instalada</p>
+                <p className="text-body font-medium">
+                  {t('update-notifier.update_installed')}
+                </p>
                 <p className="text-small text-fg-muted">
-                  Reinicie para usar a versão {version}.
+                  {t('update-notifier.restart_to_use_version')} {version}.
                 </p>
               </div>
               <div className="flex justify-end gap-2">
                 <Button variant="ghost" onClick={dismiss}>
-                  Depois
+                  {t('update-notifier.later')}
                 </Button>
-                <Button onClick={restart}>Reiniciar</Button>
+                <Button onClick={restart}>
+                  {t('update-notifier.restart')}
+                </Button>
               </div>
             </>
           )}

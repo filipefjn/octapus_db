@@ -1,3 +1,4 @@
+import { t, useLocale } from '@/i18n';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { ArrowDown01Icon } from '@hugeicons/core-free-icons';
 import { memo } from 'react';
@@ -22,10 +23,14 @@ import {
 } from '@/lib/value-format';
 
 export const VALUE_FORMAT_LABELS: Record<ValueFormat, string> = {
-  binary: 'Binário',
+  get binary() {
+    return t('results-table.binary');
+  },
   html: 'HTML',
   json: 'JSON',
-  text: 'Texto',
+  get text() {
+    return t('results-table.text');
+  },
   xml: 'XML',
 };
 
@@ -58,10 +63,15 @@ export const ValueFormatMenu = memo(
     onSaveCompactChange,
     onEncodingChange,
   }: ValueFormatMenuProps) => {
+    useLocale();
     return (
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="ghost" size="xs" title="Formato de exibição">
+          <Button
+            variant="ghost"
+            size="xs"
+            title={t('results-table.display_format')}
+          >
             {VALUE_FORMAT_LABELS[format]}
             <HugeiconsIcon icon={ArrowDown01Icon} className="size-3" />
           </Button>
@@ -87,28 +97,28 @@ export const ValueFormatMenu = memo(
             onCheckedChange={checked => onWordWrapChange(checked === true)}
             onSelect={event => event.preventDefault()}
           >
-            Quebra de linha
+            {t('results-table.wrap_lines')}
           </DropdownMenuCheckboxItem>
           <DropdownMenuCheckboxItem
             checked={autoFormat}
             onCheckedChange={checked => onAutoFormatChange(checked === true)}
             onSelect={event => event.preventDefault()}
           >
-            Formatar automaticamente
+            {t('results-table.format_automatically')}
           </DropdownMenuCheckboxItem>
           <DropdownMenuCheckboxItem
             checked={saveCompact}
             onCheckedChange={checked => onSaveCompactChange(checked === true)}
             onSelect={event => event.preventDefault()}
           >
-            Salvar compactado (minificado)
+            {t('results-table.save_compact_minified')}
           </DropdownMenuCheckboxItem>
 
           <DropdownMenuSeparator />
 
           <DropdownMenuSub>
             <DropdownMenuSubTrigger>
-              Codificação
+              {t('results-table.encoding')}
               <DropdownMenuShortcut>
                 {VALUE_ENCODINGS.find(e => e.value === encoding)?.label}
               </DropdownMenuShortcut>

@@ -1,3 +1,4 @@
+import { t, useLocale } from '@/i18n';
 import { useCallback, useState, type FormEvent } from 'react';
 import { hasErrorCode } from '@/api/client';
 import { useRedeemAssistantInvite } from '@/queries/use-assistant-session';
@@ -7,18 +8,19 @@ const MIN_INVITE_LENGTH = 8;
 
 function loginErrorMessage(error: unknown): string {
   if (hasErrorCode(error, 'ASSISTANT_UNAUTHORIZED')) {
-    return 'Convite inválido ou revogado.';
+    return t('assistant.invitation_is_invalid_or_revoked');
   }
   if (hasErrorCode(error, 'ASSISTANT_INVALID_REQUEST')) {
-    return 'Confira o código do convite.';
+    return t('assistant.check_your_invitation_code');
   }
   if (hasErrorCode(error, 'ASSISTANT_UNAVAILABLE')) {
-    return 'Sem conexão com o assistente. Tente de novo em instantes.';
+    return t('assistant.cannot_connect_to_the_assistant_try_again_shortly');
   }
   return error instanceof Error ? error.message : String(error);
 }
 
 export const useLoginForm = () => {
+  useLocale();
   const [inviteCode, setInviteCode] = useState('');
   const redeem = useRedeemAssistantInvite();
 

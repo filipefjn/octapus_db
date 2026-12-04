@@ -1,3 +1,4 @@
+import { t } from '@/i18n';
 import type { DatabaseType, SslMode } from '@/api/types/server.types';
 
 export interface SslModeOption {
@@ -9,31 +10,50 @@ export interface SslModeOption {
 const OPTIONS: Record<SslMode, SslModeOption> = {
   disable: {
     value: 'disable',
-    label: 'Desativado',
-    description: 'Conexão sem criptografia.',
+    get label() {
+      return t('shared.disabled');
+    },
+    get description() {
+      return t('shared.unencrypted_connection');
+    },
   },
   prefer: {
     value: 'prefer',
-    label: 'Preferir',
-    description:
-      'Usa TLS se o servidor aceitar; senão conecta sem. Não verifica o certificado.',
+    get label() {
+      return t('shared.prefer');
+    },
+    get description() {
+      return t('shared.uses_tls_if_the_server_supports_it_otherwise_connects');
+    },
   },
   require: {
     value: 'require',
-    label: 'Exigir, sem verificar',
-    description:
-      'Sempre cifrado, mas aceita qualquer certificado (servidor autoassinado).',
+    get label() {
+      return t('shared.require_without_verification');
+    },
+    get description() {
+      return t(
+        'shared.always_encrypted_but_accepts_any_certificate_including_self_signed',
+      );
+    },
   },
   'verify-ca': {
     value: 'verify-ca',
-    label: 'Verificar a CA',
-    description:
-      'O certificado precisa vir de uma CA confiável; o nome do host não é conferido.',
+    get label() {
+      return t('shared.verify_ca');
+    },
+    get description() {
+      return t('shared.the_certificate_must_be_issued_by_a_trusted_ca');
+    },
   },
   'verify-full': {
     value: 'verify-full',
-    label: 'Verificar tudo',
-    description: 'CA confiável e nome do host no certificado — o mais seguro.',
+    get label() {
+      return t('shared.verify_full');
+    },
+    get description() {
+      return t('shared.requires_a_trusted_ca_and_a_matching_hostname_in');
+    },
   },
 };
 

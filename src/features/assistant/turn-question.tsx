@@ -1,3 +1,4 @@
+import { t, useLocale } from '@/i18n';
 import { useId } from 'react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -23,6 +24,7 @@ export function TurnQuestion({
   finished,
   clientTurnId,
 }: TurnQuestionProps) {
+  useLocale();
   const reply = useTurnQuestion({ clientTurnId });
   const countId = useId();
 
@@ -40,7 +42,7 @@ export function TurnQuestion({
 
       {question.reply === null && waiting && (
         <form
-          aria-label="Responder ao assistente"
+          aria-label={t('assistant.reply_to_the_assistant')}
           className="flex flex-col gap-2"
           onSubmit={event => {
             event.preventDefault();
@@ -50,7 +52,7 @@ export function TurnQuestion({
           {question.choices.length > 0 && (
             <div
               role="group"
-              aria-label="Respostas sugeridas"
+              aria-label={t('assistant.suggested_replies')}
               className="flex flex-wrap gap-1.5"
             >
               {question.choices.map(choice => (
@@ -72,13 +74,13 @@ export function TurnQuestion({
               posicionado, ele escapava da rolagem da conversa e dava scroll
               ao documento */}
           <textarea
-            aria-label="Sua resposta"
+            aria-label={t('assistant.your_reply')}
             rows={2}
             value={reply.draft}
             placeholder={
               question.choices.length > 0
-                ? 'Ou escreva outra resposta…'
-                : 'Sua resposta…'
+                ? t('assistant.or_write_another_reply')
+                : t('assistant.your_reply_2')
             }
             onChange={event => reply.setDraft(event.target.value)}
             onKeyDown={event => {
@@ -109,18 +111,22 @@ export function TurnQuestion({
               )}
             >
               {reply.tooLong
-                ? `A resposta passou de ${reply.max} caracteres.`
-                : 'O assistente continua com a sua resposta.'}
+                ? t('assistant.the_reply_exceeds_characters', {
+                    arg0: reply.max,
+                  })
+                : t('assistant.the_assistant_will_continue_using_your_reply')}
             </span>
             <Button type="submit" size="xs" disabled={!reply.canSend}>
-              Responder
+              {t('assistant.reply')}
             </Button>
           </div>
         </form>
       )}
 
       {question.reply === null && !waiting && finished && (
-        <p className="text-small text-fg-subtle">Sem resposta.</p>
+        <p className="text-small text-fg-subtle">
+          {t('assistant.no_response')}
+        </p>
       )}
     </div>
   );

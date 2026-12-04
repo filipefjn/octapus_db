@@ -1,3 +1,4 @@
+import { t, useLocale } from '@/i18n';
 import { cn } from '@/lib/utils';
 
 interface LoadingStateProps {
@@ -13,10 +14,11 @@ const SKELETON_ROWS = [0.9, 0.7, 0.8, 0.6, 0.75, 0.5, 0.85, 0.65, 0.7, 0.55];
  * sem brilho correndo. Com movimento reduzido a barra continua (é informação).
  */
 export const LoadingState = ({ className }: LoadingStateProps) => {
+  useLocale();
   return (
     <div
       role="status"
-      aria-label="Executando consulta"
+      aria-label={t('results-table.running_query')}
       className={cn('relative flex h-full flex-col overflow-hidden', className)}
     >
       <div className="relative h-0.5 shrink-0 overflow-hidden bg-hover">

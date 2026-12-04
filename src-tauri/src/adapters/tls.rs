@@ -48,7 +48,7 @@ fn system_roots() -> Arc<RootCertStore> {
 
 /// CAs de um arquivo PEM (um ou mais certificados).
 fn file_roots(path: &str) -> Result<Arc<RootCertStore>> {
-    let invalid = |detail: String| Error::Connection(format!("CA {path}: {detail}"));
+    let invalid = |detail: String| Error::Connection(format!("CA {path}: {detail}")).localized(format!("CA {path}: {detail}"), format!("CA {path}: {detail}"));
     let mut roots = RootCertStore::empty();
     for cert in
         CertificateDer::pem_file_iter(Path::new(path)).map_err(|e| invalid(e.to_string()))?
@@ -75,7 +75,7 @@ pub fn client_config(mode: SslMode, root_cert: Option<&str>) -> Result<Option<Cl
             };
             let webpki = WebPkiServerVerifier::builder_with_provider(roots, provider())
                 .build()
-                .map_err(|e| Error::Connection(format!("TLS setup failed: {e}")))?;
+                .map_err(|e| Error::Connection(format!("TLS setup failed: {e}")).localized(format!("TLS setup failed: {e}"), format!("Falha ao configurar TLS: {e}")))?;
             if mode == SslMode::VerifyCa {
                 Arc::new(IgnoreHostname(webpki))
             } else {
@@ -86,7 +86,7 @@ pub fn client_config(mode: SslMode, root_cert: Option<&str>) -> Result<Option<Cl
 
     let config = ClientConfig::builder_with_provider(provider())
         .with_safe_default_protocol_versions()
-        .map_err(|e| Error::Connection(format!("TLS setup failed: {e}")))?
+        .map_err(|e| Error::Connection(format!("TLS setup failed: {e}")).localized(format!("TLS setup failed: {e}"), format!("Falha ao configurar TLS: {e}")))?
         .dangerous()
         .with_custom_certificate_verifier(verifier)
         .with_no_client_auth();

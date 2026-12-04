@@ -1,4 +1,6 @@
-import { useMemo, useState } from 'react';
+import { useLocalizedMemo } from '@/i18n/use-localized-memo';
+import { t, useLocale } from '@/i18n';
+import { useState } from 'react';
 import type { StructureChange } from '@/api/types/structure.types';
 import { encodeNodeId } from '@/lib/node-ref';
 import { useTabsStore } from '@/stores/tabs-store';
@@ -21,17 +23,19 @@ export function tableTabId(dialog: {
 
 /** Renomear tabela: a aba aberta com o nome antigo fecha */
 export function useRenameTableDialog(dialog: DialogOf<'renameTable'>) {
+  useLocale();
   const { target, table } = dialog;
   const [name, setName] = useState(table);
 
-  const change = useMemo<StructureChange | null>(() => {
+  const change = useLocalizedMemo<StructureChange | null>(() => {
     const newName = name.trim();
     if (!newName || newName === table) return null;
     return { type: 'renameTable', schema: target.schema, table, newName };
   }, [name, table, target.schema]);
 
   const dialogState = useStructureChangeDialog(target, change, {
-    success: `Tabela renomeada para ${name.trim()}.`,
+    success: () =>
+      t('structure-editor.table_renamed_to', { arg0: name.trim() }),
     onApplied: () => useTabsStore.getState().closeTab(tableTabId(dialog)),
   });
 

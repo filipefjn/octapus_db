@@ -1,4 +1,6 @@
-import { useCallback, useMemo } from 'react';
+import { useLocalizedMemo } from '@/i18n/use-localized-memo';
+import { t, useLocale } from '@/i18n';
+import { useCallback } from 'react';
 import { ApiError } from '@/api/client';
 import type {
   AssistantMe,
@@ -81,6 +83,7 @@ export const useConversationView = ({
   tab: ConversationTab;
   me: AssistantMe;
 }) => {
+  useLocale();
   const { data: servers } = useServers();
   const capsByType = useDbCapabilities();
   const { data: settings } = useSettings();
@@ -105,7 +108,7 @@ export const useConversationView = ({
   const turnContexts = useAssistantStore(state => state.turnContexts);
 
   const store = useAssistantStore.getState;
-  const onEvent = useMemo(() => turnEventHandler(tab.id), [tab.id]);
+  const onEvent = useLocalizedMemo(() => turnEventHandler(tab.id), [tab.id]);
   const create = useCreateAssistantConversation();
   const ask = useAskAssistant(onEvent);
   const cancel = useCancelAssistantTurn();
@@ -113,17 +116,17 @@ export const useConversationView = ({
   const freeChoice = me.modelSelection === 'free' && !tab.conversationId;
   const models = useAssistantModels(freeChoice);
 
-  const serverTurns = useMemo(
+  const serverTurns = useLocalizedMemo(
     () =>
       [...(conversation.data?.turns ?? [])].sort((a, b) => a.index - b.index),
     [conversation.data],
   );
-  const previousQuestions = useMemo(
+  const previousQuestions = useLocalizedMemo(
     () => serverTurns.map(turn => turn.question),
     [serverTurns],
   );
 
-  const turns = useMemo<ConversationTurn[]>(() => {
+  const turns = useLocalizedMemo<ConversationTurn[]>(() => {
     const list = serverTurns.map((turn, index) => ({
       // O turno desta sessão segue com a visão ao vivo: ela tem o que o
       // servidor não guarda (código do erro, mensagem do banco, recorte)
@@ -161,13 +164,13 @@ export const useConversationView = ({
 
   /** Por que ainda não dá para perguntar (ou `null`) */
   const blockedReason = !target
-    ? 'Escolha um servidor e um database.'
+    ? t('assistant.choose_a_server_and_database')
     : caps && !caps.supportsAssistant
-      ? 'O assistente ainda não atende este tipo de banco.'
+      ? t('assistant.the_assistant_does_not_support_this_database_type_yet')
       : catalog.isError
-        ? 'Não consegui conectar a este database.'
+        ? t('assistant.could_not_connect_to_this_database')
         : quotaExhausted
-          ? 'Sua cota de uso do assistente acabou.'
+          ? t('assistant.your_assistant_usage_quota_is_exhausted')
           : null;
 
   const send = useCallback(async () => {

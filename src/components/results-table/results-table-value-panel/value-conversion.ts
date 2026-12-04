@@ -1,3 +1,4 @@
+import { t } from '@/i18n';
 import { formatPgArray, parsePgArray } from '@/lib/pg-array';
 import {
   encodeText,
@@ -141,7 +142,9 @@ export function toStoredValue(
     if (!elements) {
       return {
         ok: false,
-        error: 'Lista inválida — use um array JSON de valores simples',
+        error: t(
+          'results-table.invalid_list_use_a_json_array_of_scalar_values',
+        ),
       };
     }
     return { ok: true, value: formatPgArray(elements) };
@@ -149,19 +152,30 @@ export function toStoredValue(
 
   // Coluna JSON só aceita JSON, qualquer que seja a visão escolhida.
   if (kind === 'json' && !isValidJson(text)) {
-    return { ok: false, error: 'JSON inválido — alteração não aplicada' };
+    return {
+      ok: false,
+      error: t('results-table.invalid_json_change_was_not_applied'),
+    };
   }
 
   if (format === 'json') {
     if (!isValidJson(text)) {
-      return { ok: true, value: text, warning: 'Conteúdo não é JSON válido' };
+      return {
+        ok: true,
+        value: text,
+        warning: t('results-table.content_is_not_valid_json'),
+      };
     }
     return { ok: true, value: saveCompact ? (minifyJson(text) ?? text) : text };
   }
 
   if (format === 'xml') {
     if (!isValidXml(text)) {
-      return { ok: true, value: text, warning: 'Conteúdo não é XML válido' };
+      return {
+        ok: true,
+        value: text,
+        warning: t('results-table.content_is_not_valid_xml'),
+      };
     }
     return { ok: true, value: saveCompact ? (minifyXml(text) ?? text) : text };
   }

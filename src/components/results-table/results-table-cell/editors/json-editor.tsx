@@ -1,3 +1,4 @@
+import { t, useLocale } from '@/i18n';
 import { memo, useEffect, useId, useState } from 'react';
 import { EditorFooter } from './editor-footer';
 
@@ -14,6 +15,7 @@ export const JsonEditor = memo(function JsonEditor({
   onCancel,
   onSetNull,
 }: JsonEditorProps) {
+  useLocale();
   const [editValue, setEditValue] = useState(value);
   const fieldId = useId();
   const [error, setError] = useState<string | null>(null);
@@ -28,7 +30,7 @@ export const JsonEditor = memo(function JsonEditor({
       setError(null);
       return true;
     } catch {
-      setError('JSON inválido');
+      setError(t('results-table.invalid_json'));
       return false;
     }
   };
@@ -39,7 +41,7 @@ export const JsonEditor = memo(function JsonEditor({
       setEditValue(JSON.stringify(parsed, null, 2));
       setError(null);
     } catch {
-      setError('JSON inválido — não foi possível formatar');
+      setError(t('results-table.invalid_json_could_not_format'));
     }
   };
 
@@ -49,7 +51,7 @@ export const JsonEditor = memo(function JsonEditor({
       setEditValue(JSON.stringify(parsed));
       setError(null);
     } catch {
-      setError('JSON inválido — não foi possível minificar');
+      setError(t('results-table.invalid_json_could_not_minify'));
     }
   };
 
@@ -84,7 +86,7 @@ export const JsonEditor = memo(function JsonEditor({
           htmlFor={fieldId}
           className="font-display text-section font-semibold text-fg-subtle"
         >
-          Editar JSON
+          {t('results-table.edit_json')}
         </label>
         <div className="flex gap-1">
           <button
@@ -92,14 +94,14 @@ export const JsonEditor = memo(function JsonEditor({
             className="inline-flex h-6 items-center rounded-sm border border-control-border bg-control px-2 text-small text-fg shadow-control transition-colors hover:bg-active"
             onClick={handleFormat}
           >
-            Formatar
+            {t('results-table.format')}
           </button>
           <button
             type="button"
             className="inline-flex h-6 items-center rounded-sm border border-control-border bg-control px-2 text-small text-fg shadow-control transition-colors hover:bg-active"
             onClick={handleMinify}
           >
-            Minificar
+            {t('results-table.minify')}
           </button>
         </div>
       </div>

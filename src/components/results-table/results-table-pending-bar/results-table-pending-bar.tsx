@@ -1,3 +1,5 @@
+import { countText } from '@/i18n/counts';
+import { t, useLocale } from '@/i18n';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { Undo02Icon } from '@hugeicons/core-free-icons';
 import { memo } from 'react';
@@ -26,6 +28,7 @@ export const ResultsTablePendingBar = memo(
     onDiscard,
     onSave,
   }: ResultsTablePendingBarProps) => {
+    useLocale();
     const total = changesCount + addedCount + removedCount;
     const saveKey = useShortcutLabel('grid.save');
 
@@ -36,24 +39,24 @@ export const ResultsTablePendingBar = memo(
         className="glass pointer-events-auto flex h-11 items-center gap-2.5 rounded-lg pr-1.5 pl-3.5 animate-in fade-in-0 slide-in-from-bottom-3 duration-240 ease-out"
       >
         <span className="text-body font-medium whitespace-nowrap text-fg">
-          {total} alteraç{total === 1 ? 'ão' : 'ões'}
+          {countText('changes', total)}
         </span>
         {changesCount > 0 && (
           <Badge variant="warning">
             <Dot className="bg-warning" />
-            {changesCount} editada{changesCount === 1 ? '' : 's'}
+            {countText('edited', changesCount)}
           </Badge>
         )}
         {addedCount > 0 && (
           <Badge variant="success">
             <Dot className="bg-success" />
-            {addedCount} nova{addedCount === 1 ? '' : 's'}
+            {countText('added', addedCount)}
           </Badge>
         )}
         {removedCount > 0 && (
           <Badge variant="danger">
             <Dot className="bg-danger" />
-            {removedCount} removida{removedCount === 1 ? '' : 's'}
+            {countText('removed', removedCount)}
           </Badge>
         )}
         <span aria-hidden className="mx-0.5 h-4 w-px bg-line" />
@@ -64,17 +67,17 @@ export const ResultsTablePendingBar = memo(
           onClick={onDiscard}
         >
           <HugeiconsIcon icon={Undo02Icon} />
-          Descartar
+          {t('results-table.discard')}
         </Button>
         <Button size="sm" disabled={isSaving} onClick={onSave}>
           {isSaving ? (
             <>
               <Spinner className="size-3.5" />
-              Salvando…
+              {t('results-table.saving')}
             </>
           ) : (
             <>
-              Salvar
+              {t('results-table.save')}
               {saveKey && <Kbd variant="inverse">{saveKey}</Kbd>}
             </>
           )}

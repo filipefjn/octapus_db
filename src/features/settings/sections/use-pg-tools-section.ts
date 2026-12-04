@@ -1,3 +1,5 @@
+import { localizedNotice } from '@/i18n/notification';
+import { t, useLocale } from '@/i18n';
 import { open } from '@tauri-apps/plugin-dialog';
 import { useCallback } from 'react';
 import toast from 'react-hot-toast';
@@ -5,9 +7,14 @@ import { useSettings } from '@/queries/use-settings';
 import { usePgToolsDetection, useSetPgToolsDir } from '@/queries/use-pg-tools';
 
 const toastError = (error: unknown) =>
-  toast.error(error instanceof Error ? error.message : String(error));
+  toast.error(
+    localizedNotice(() =>
+      error instanceof Error ? error.message : String(error),
+    ),
+  );
 
 export const usePgToolsSection = () => {
+  useLocale();
   const { data: settings } = useSettings();
   const detection = usePgToolsDetection();
   const { mutate, isPending: isSaving } = useSetPgToolsDir();
@@ -27,7 +34,7 @@ export const usePgToolsSection = () => {
   const chooseDir = useCallback(async () => {
     const dir = await open({
       directory: true,
-      title: 'Pasta com o pg_dump',
+      title: t('settings.folder_containing_pg_dump'),
       defaultPath: configuredDir ?? selected?.dir,
     });
     if (typeof dir === 'string') setDir(dir);

@@ -80,7 +80,7 @@ pub async fn execute_query(
     let trimmed = statement_body(query);
 
     if trimmed.is_empty() {
-        return Err(Error::InvalidQuery("Empty query".into()));
+        return Err(Error::InvalidQuery("Empty query".into()).localized("Query is empty".to_string(), "A consulta está vazia".to_string()));
     }
 
     // A conexão do pool pode ser reutilizada por outra aba. O search_path é
@@ -413,7 +413,7 @@ async fn update_in_tx(
             return Err(Error::InvalidQuery(
                 "Primary key value count does not match primary key columns"
                     .into(),
-            ));
+            ).localized("The number of primary key values does not match the number of primary key columns".to_string(), "A quantidade de valores da chave primária não corresponde à quantidade de colunas".to_string()));
         }
 
         let mut param_idx: usize = 1;
@@ -424,7 +424,7 @@ async fn update_in_tx(
         // ── SET clause ───────────────────────────────────────────────
         for (col_name, value) in &edit.changes {
             let col_type = type_map.get(col_name.as_str()).ok_or_else(|| {
-                Error::InvalidQuery(format!("Unknown column: {col_name}"))
+                Error::InvalidQuery(format!("Unknown column: {col_name}")).localized(format!("Unknown column: {col_name}"), format!("Coluna desconhecida: {col_name}"))
             })?;
 
             set_clauses.push(format!(
@@ -444,6 +444,8 @@ async fn update_in_tx(
             let col_type = type_map.get(pk_col.as_str()).ok_or_else(|| {
                 Error::InvalidQuery(format!(
                     "Unknown primary key column: {pk_col}"
+                )).localized(format!("Unknown primary key column: {pk_col}"
+                ), format!("Coluna de chave primária desconhecida: {pk_col}"
                 ))
             })?;
 
@@ -500,7 +502,7 @@ async fn insert_in_tx(
 
         for (i, (col_name, value)) in row.values.iter().enumerate() {
             let col_type = type_map.get(col_name.as_str()).ok_or_else(|| {
-                Error::InvalidQuery(format!("Unknown column: {col_name}"))
+                Error::InvalidQuery(format!("Unknown column: {col_name}")).localized(format!("Unknown column: {col_name}"), format!("Coluna desconhecida: {col_name}"))
             })?;
 
             columns.push(quote_ident(col_name));
@@ -543,7 +545,7 @@ async fn delete_in_tx(
             return Err(Error::InvalidQuery(
                 "Primary key value count does not match primary key columns"
                     .into(),
-            ));
+            ).localized("The number of primary key values does not match the number of primary key columns".to_string(), "A quantidade de valores da chave primária não corresponde à quantidade de colunas".to_string()));
         }
 
         let mut where_clauses: Vec<String> = Vec::new();
@@ -555,6 +557,8 @@ async fn delete_in_tx(
             let col_type = type_map.get(pk_col.as_str()).ok_or_else(|| {
                 Error::InvalidQuery(format!(
                     "Unknown primary key column: {pk_col}"
+                )).localized(format!("Unknown primary key column: {pk_col}"
+                ), format!("Coluna de chave primária desconhecida: {pk_col}"
                 ))
             })?;
 

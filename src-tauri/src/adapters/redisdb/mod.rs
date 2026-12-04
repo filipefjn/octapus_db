@@ -46,6 +46,8 @@ impl RedisAdapter {
         let db_index: i64 = database.parse().map_err(|_| {
             Error::InvalidState(format!(
                 "Redis database must be a numeric index, got '{database}'"
+            )).localized(format!("Redis database must be a numeric index, received '{database}'"
+            ), format!("O banco Redis deve ser um índice numérico, recebido '{database}'"
             ))
         })?;
 
@@ -53,7 +55,7 @@ impl RedisAdapter {
             // URI carries host/credentials/TLS (redis:// or rediss://);
             // the selected database index still takes precedence
             let base = redis::Client::open(uri)
-                .map_err(|e| Error::Connection(format!("Invalid Redis URI: {e}")))?;
+                .map_err(|e| Error::Connection(format!("Invalid Redis URI: {e}")).localized(format!("Invalid Redis URI: {e}"), format!("URI do Redis inválida: {e}")))?;
             let mut info = base.get_connection_info().clone();
             info.redis.db = db_index;
             redis::Client::open(info).map_err(|e| Error::Connection(e.to_string()))?
@@ -84,7 +86,7 @@ impl RedisAdapter {
             match server.ssl_root_cert.as_deref().filter(|_| server.ssl_mode.verifies()) {
                 Some(path) => {
                     let root_cert = std::fs::read(path)
-                        .map_err(|e| Error::Connection(format!("CA {path}: {e}")))?;
+                        .map_err(|e| Error::Connection(format!("CA {path}: {e}")).localized(format!("CA {path}: {e}"), format!("CA {path}: {e}")))?;
                     let certs = TlsCertificates {
                         client_tls: None,
                         root_cert: Some(root_cert),
@@ -156,6 +158,10 @@ impl DatabaseAdapter for RedisAdapter {
             return Err(Error::UnsupportedType(format!(
                 "Redis runs only redis plans read-only, not {:?}",
                 op.language()
+            )).localized(format!("Redis read-only execution requires a Redis plan, received {:?}",
+                op.language()
+            ), format!("A execução somente leitura no Redis exige um plano Redis, recebido {:?}",
+                op.language()
             )));
         };
         let mut conn = self.conn().await?;
@@ -166,6 +172,10 @@ impl DatabaseAdapter for RedisAdapter {
         let ReadOnlyOp::RedisPlan(text) = op else {
             return Err(Error::UnsupportedType(format!(
                 "Redis plans only redis plans, not {:?}",
+                op.language()
+            )).localized(format!("Redis can only plan Redis operations, received {:?}",
+                op.language()
+            ), format!("O Redis só gera planos para operações Redis, recebido {:?}",
                 op.language()
             )));
         };

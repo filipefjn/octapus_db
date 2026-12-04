@@ -1,3 +1,4 @@
+import { t, useLocale } from '@/i18n';
 import { useEffect } from 'react';
 import {
   ResizableHandle,
@@ -38,17 +39,20 @@ const ASSISTANT_MAX_PERCENT = 55;
 
 /** Os atalhos configurados (preferências) chegam ao store dos listeners */
 const KeybindingsSync = () => {
+  useLocale();
   useSyncKeybindings();
   return null;
 };
 
 /** Estado da webview no log do app (rede, volta depois de muito tempo) */
 const WebviewDiagnostics = () => {
+  useLocale();
   useWebviewDiagnostics();
   return null;
 };
 
 const App = () => {
+  useLocale();
   const theme = useUiStore(state => state.theme);
   const accent = useUiStore(state => state.accent);
   const density = useUiStore(state => state.density);
@@ -95,7 +99,11 @@ const App = () => {
           eles abrem na hora, sem piscar ao atravessar a toolbar. */}
       <TooltipProvider delayDuration={500}>
         {/* Último limite: o que escapar dos de baixo não deixa a janela vazia */}
-        <ErrorBoundary area="no app" offerReload className="h-screen bg-bg">
+        <ErrorBoundary
+          area={t('app.in_the_app')}
+          offerReload
+          className="h-screen bg-bg"
+        >
           {/* A moldura de 8 px em volta dos painéis também arrasta a janela.
               No modo agente o grupo só se esconde: a árvore e as abas de
               query continuam montadas (editor, resultados, scroll). */}
@@ -117,7 +125,7 @@ const App = () => {
                 {...sidebar.panelProps}
                 className="overflow-hidden rounded-lg border border-line bg-surface-1"
               >
-                <ErrorBoundary area="na barra lateral">
+                <ErrorBoundary area={t('app.in_the_sidebar')}>
                   <Sidebar />
                 </ErrorBoundary>
               </ResizablePanel>
@@ -149,7 +157,7 @@ const App = () => {
                     className="overflow-hidden"
                   >
                     {!agentMode && (
-                      <ErrorBoundary area="no assistente">
+                      <ErrorBoundary area={t('app.in_the_assistant')}>
                         <AssistantPanel />
                       </ErrorBoundary>
                     )}
@@ -167,7 +175,7 @@ const App = () => {
               data-tauri-drag-region
               className="h-screen w-full bg-bg p-2 text-fg"
             >
-              <ErrorBoundary area="no assistente">
+              <ErrorBoundary area={t('app.in_the_assistant')}>
                 <AssistantPanel />
               </ErrorBoundary>
             </div>

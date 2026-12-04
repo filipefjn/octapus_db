@@ -1,3 +1,4 @@
+import { t, useLocale } from '@/i18n';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import { Switch } from '@/components/ui/switch';
@@ -5,6 +6,7 @@ import { SettingRow } from '../setting-row';
 import { useUpdatesSection } from './use-updates-section';
 
 export function UpdatesSection() {
+  useLocale();
   const {
     betaUpdates,
     canChooseBeta,
@@ -23,8 +25,10 @@ export function UpdatesSection() {
       {canChooseBeta && (
         <SettingRow
           htmlFor="settings-beta-updates"
-          label="Participar das versões beta"
-          description="Recebe também as pre-releases, com novidades antes da versão estável (como o assistente) — e mais chance de bugs. Desligar não volta a versão já instalada: a próxima estável chega quando for mais nova."
+          label={t('settings.receive_beta_versions')}
+          description={t(
+            'settings.also_receive_prereleases_with_new_features_before_the_stable',
+          )}
         >
           <Switch
             id="settings-beta-updates"
@@ -34,11 +38,11 @@ export function UpdatesSection() {
           />
         </SettingRow>
       )}
-      <SettingRow label="Versão nova" description={statusText}>
+      <SettingRow label={t('settings.new_version')} description={statusText}>
         {status === 'available' ? (
-          <Button onClick={install}>Atualizar agora</Button>
+          <Button onClick={install}>{t('settings.update_now')}</Button>
         ) : status === 'ready' ? (
-          <Button onClick={restart}>Reiniciar</Button>
+          <Button onClick={restart}>{t('settings.restart')}</Button>
         ) : (
           <Button
             variant="outline"
@@ -46,11 +50,11 @@ export function UpdatesSection() {
             onClick={checkNow}
           >
             {checking && <Spinner className="size-3.5" />}
-            Verificar agora
+            {t('settings.check_now')}
           </Button>
         )}
       </SettingRow>
-      <SettingRow label="Versão instalada">
+      <SettingRow label={t('settings.installed_version')}>
         <span className="font-mono text-small text-fg-muted">
           v{__APP_VERSION__}
         </span>

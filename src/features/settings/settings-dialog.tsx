@@ -1,3 +1,4 @@
+import { t, useLocale } from '@/i18n';
 import { HugeiconsIcon } from '@hugeicons/react';
 import {
   Dialog,
@@ -14,6 +15,7 @@ import { useSettingsDialog } from './use-settings-dialog';
  * A altura é fixa para o diálogo não pular ao trocar de seção; o conteúdo rola.
  */
 export function SettingsDialog({ open, onOpenChange }: SettingsDialogProps) {
+  useLocale();
   const { sections, active, setActiveId } = useSettingsDialog();
   const Section = active.Component;
 
@@ -21,11 +23,11 @@ export function SettingsDialog({ open, onOpenChange }: SettingsDialogProps) {
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="flex h-[440px] gap-0 overflow-hidden p-0 sm:max-w-[680px]">
         <nav
-          aria-label="Seções das configurações"
+          aria-label={t('settings.settings_sections')}
           className="flex w-48 shrink-0 flex-col gap-0.5 border-r border-line-subtle bg-surface-2 p-2"
         >
           <DialogTitle className="px-2.5 pt-2 pb-3 text-heading">
-            Configurações
+            {t('settings.settings')}
           </DialogTitle>
           {sections.map(section => {
             const isActive = section.id === active.id;

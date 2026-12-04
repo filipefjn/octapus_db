@@ -1,3 +1,4 @@
+import { t, useLocale } from '@/i18n';
 import { memo } from 'react';
 
 import {
@@ -41,6 +42,7 @@ export const DataTableCell = memo(
     searchMatcher = null,
     isCurrentMatch = false,
   }: DataTableCellProps) => {
+    useLocale();
     const editorType = resolveCellEditor(columnType);
 
     // Olha o valor exibido (inclui mudança pendente), não só o original —
@@ -106,7 +108,7 @@ export const DataTableCell = memo(
           {isEditable && !isNull && (
             <button
               type="button"
-              title="Definir NULL"
+              title={t('results-table.set_to_null')}
               className="ml-auto hidden size-4 items-center justify-center rounded-xs text-xs text-fg-subtle group-hover:inline-flex hover:bg-hover hover:text-fg"
               onClick={() => updateCell(rowIndex, columnName, value, null)}
             >

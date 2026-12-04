@@ -58,7 +58,7 @@ impl SqliteAdapter {
 
         tokio::task::spawn_blocking(move || work(&mut conn.lock()))
             .await
-            .map_err(|e| Error::InvalidState(format!("SQLite task failed: {e}")))?
+            .map_err(|e| Error::InvalidState(format!("SQLite task failed: {e}")).localized(format!("SQLite task failed: {e}"), format!("Falha na tarefa SQLite: {e}")))?
     }
 }
 
@@ -71,7 +71,7 @@ fn resolve_path(server: &Server) -> Result<String> {
         .map(str::trim)
         .filter(|uri| !uri.is_empty())
         .ok_or_else(|| {
-            Error::InvalidState("SQLite requires the path to the database file".into())
+            Error::InvalidState("SQLite requires the path to the database file".into()).localized("SQLite requires the path to the database file".to_string(), "O SQLite exige o caminho do arquivo do banco".to_string())
         })?;
 
     let path = raw
@@ -103,6 +103,8 @@ fn open(path: &str) -> Result<Connection> {
     if !in_memory && !Path::new(path).exists() {
         return Err(Error::Connection(format!(
             "Database file not found: {path}"
+        )).localized(format!("Database file not found: {path}"
+        ), format!("Arquivo do banco não encontrado: {path}"
         )));
     }
 
@@ -113,12 +115,12 @@ fn open(path: &str) -> Result<Connection> {
     };
 
     let conn = Connection::open_with_flags(path, flags)
-        .map_err(|e| Error::Connection(format!("Failed to open {path}: {e}")))?;
+        .map_err(|e| Error::Connection(format!("Failed to open {path}: {e}")).localized(format!("Failed to open {path}: {e}"), format!("Falha ao abrir {path}: {e}")))?;
 
     // O busy_timeout evita o "database is locked" na primeira colisão com outro
     // processo escrevendo; as foreign keys vêm desligadas por padrão no SQLite.
     conn.execute_batch("PRAGMA busy_timeout = 5000; PRAGMA foreign_keys = ON;")
-        .map_err(|e| Error::Connection(format!("Failed to configure {path}: {e}")))?;
+        .map_err(|e| Error::Connection(format!("Failed to configure {path}: {e}")).localized(format!("Failed to configure {path}: {e}"), format!("Falha ao configurar {path}: {e}")))?;
 
     Ok(conn)
 }
@@ -168,6 +170,10 @@ impl DatabaseAdapter for SqliteAdapter {
             return Err(Error::UnsupportedType(format!(
                 "SQLite runs SQL, not {:?}",
                 op.language()
+            )).localized(format!("SQLite requires SQL, received {:?}",
+                op.language()
+            ), format!("O SQLite exige SQL, recebido {:?}",
+                op.language()
             )));
         };
         let sql = sql.clone();
@@ -182,6 +188,10 @@ impl DatabaseAdapter for SqliteAdapter {
         let ReadOnlyOp::Sql(sql) = op else {
             return Err(Error::UnsupportedType(format!(
                 "SQLite runs SQL, not {:?}",
+                op.language()
+            )).localized(format!("SQLite requires SQL, received {:?}",
+                op.language()
+            ), format!("O SQLite exige SQL, recebido {:?}",
                 op.language()
             )));
         };
